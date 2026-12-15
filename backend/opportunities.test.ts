@@ -94,10 +94,7 @@ describe('opportunities repository', () => {
 
   it('treats same source+title as a duplicate when neither item has a URL', () => {
     insertOpportunity(db, normalized({ title: 'Same Offer', source: 'seed' }));
-    const duplicate = insertOpportunity(
-      db,
-      normalized({ title: 'same   offer', source: 'SEED' }),
-    );
+    const duplicate = insertOpportunity(db, normalized({ title: 'same   offer', source: 'SEED' }));
     expect(duplicate.outcome).toBe('duplicate');
     expect(countOpportunities(db)).toBe(1);
   });

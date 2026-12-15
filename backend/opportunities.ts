@@ -93,9 +93,9 @@ function findDuplicateId(
   keys: ReturnType<typeof computeDedupKeys>,
 ): string | undefined {
   if (keys.urlKey !== '') {
-    const byUrl = db.prepare('SELECT id FROM opportunities WHERE dedup_url = ?').get(
-      keys.urlKey,
-    ) as { id: string } | undefined;
+    const byUrl = db
+      .prepare('SELECT id FROM opportunities WHERE dedup_url = ?')
+      .get(keys.urlKey) as { id: string } | undefined;
     return byUrl?.id;
   }
   const byTitle = db
