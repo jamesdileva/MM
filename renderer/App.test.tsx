@@ -131,6 +131,24 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     exportDatabaseBackup: async () => ({ cancelled: true }),
     exportOpportunitiesJson: async () => ({ cancelled: true }),
     importOpportunitiesJson: async () => ({ cancelled: true }),
+    getAnalytics: async () => ({
+      total: 0,
+      open: 0,
+      completed: 0,
+      ignored: 0,
+      favorites: 0,
+      scored: 0,
+      potentialReward: 0,
+      avgHourlyValue: null,
+      completionRate: 0,
+      avgTimeToCompleteDays: null,
+      addedLast7Days: 0,
+      addedPrior7Days: 0,
+      byCategory: [],
+      bySource: [],
+      addedByWeek: [],
+      expiringSoon: [],
+    }),
     ...overrides,
   };
   return { searchOpportunities, setOpportunityStatus, runScrapers };
@@ -319,6 +337,45 @@ describe('Money OS dashboard', () => {
 
     fireEvent.click(screen.getByLabelText(/Steam specials/));
     await waitFor(() => expect(setSourceEnabled).toHaveBeenCalledWith('steam-specials', true));
+  });
+
+  it('renders analytics categories and completion stats', async () => {
+    installBridge({
+      getAnalytics: async () => ({
+        total: 4,
+        open: 3,
+        completed: 1,
+        ignored: 0,
+        favorites: 0,
+        scored: 3,
+        potentialReward: 410,
+        avgHourlyValue: 202.5,
+        completionRate: 0.25,
+        avgTimeToCompleteDays: 7.5,
+        addedLast7Days: 1,
+        addedPrior7Days: 0,
+        byCategory: [
+          {
+            category: 'Cashback',
+            total: 2,
+            open: 1,
+            completed: 1,
+            completionRate: 0.5,
+            rewardSum: 150,
+            avgScore: 2.25,
+            avgHourlyValue: 270,
+          },
+        ],
+        bySource: [],
+        addedByWeek: [{ weekStart: '2026-12-14', count: 1 }],
+        expiringSoon: [],
+      }),
+    });
+    render(<App />);
+    const analyticsPanel = await screen.findByLabelText('Analytics');
+    expect(within(analyticsPanel).getByText('Cashback')).toBeTruthy();
+    expect(within(analyticsPanel).getByText(/50% done/)).toBeTruthy();
+    expect(within(analyticsPanel).getByText('7.5d')).toBeTruthy();
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {

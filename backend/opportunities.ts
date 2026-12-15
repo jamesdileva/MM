@@ -166,6 +166,9 @@ export function insertOpportunity(
     }
     throw err;
   }
+  db.prepare(
+    'INSERT INTO status_history (opportunity_id, from_status, to_status, changed_at) VALUES (?, NULL, ?, ?)',
+  ).run(id, opportunity.status, opportunity.createdAt);
   return { outcome: 'inserted', id };
 }
 
@@ -218,17 +221,67 @@ export function listAllOpportunities(db: Database.Database): Opportunity[] {
   return rows.map(rowToOpportunity);
 }
 
-/** Updates status + updated_at. Returns the updated row, or undefined if no such id. */
+/** Updates status + updated_at and records real transitions in status_history. */
 export function updateOpportunityStatus(
   db: Database.Database,
   id: string,
   status: OpportunityStatus,
   updatedAt: string = new Date().toISOString(),
 ): Opportunity | undefined {
-  const result = db
-    .prepare('UPDATE opportunities SET status = ?, updated_at = ? WHERE id = ?')
-    .run(status, updatedAt, id);
-  return result.changes > 0 ? getOpportunityById(db, id) : undefined;
+  const current = getOpportunityById(db, id);
+  if (!current) {
+    return undefined;
+  }
+  const apply = db.transaction(() => {
+    db.prepare('UPDATE opportunities SET status = ?, updated_at = ? WHERE id = ?').run(
+      status,
+      updatedAt,
+      id,
+    );
+    if (current.status !== status) {
+      db.prepare(
+        'INSERT INTO status_history (opportunity_id, from_status, to_status, changed_at) VALUES (?, ?, ?, ?)',
+      ).run(id, current.status, status, updatedAt);
+    }
+  });
+  apply();
+  return getOpportunityById(db, id);
+}
+
+export interface StatusHistoryEntry {
+  id: number;
+  opportunityId: string;
+  fromStatus: OpportunityStatus | null;
+  toStatus: OpportunityStatus;
+  changedAt: string;
+}
+
+export function listStatusHistory(
+  db: Database.Database,
+  opportunityId?: string,
+): StatusHistoryEntry[] {
+  const rows = (
+    opportunityId
+      ? db
+          .prepare(
+            'SELECT * FROM status_history WHERE opportunity_id = ? ORDER BY changed_at ASC, id ASC',
+          )
+          .all(opportunityId)
+      : db.prepare('SELECT * FROM status_history ORDER BY changed_at ASC, id ASC').all()
+  ) as {
+    id: number;
+    opportunity_id: string;
+    from_status: OpportunityStatus | null;
+    to_status: OpportunityStatus;
+    changed_at: string;
+  }[];
+  return rows.map((row) => ({
+    id: row.id,
+    opportunityId: row.opportunity_id,
+    fromStatus: row.from_status,
+    toStatus: row.to_status,
+    changedAt: row.changed_at,
+  }));
 }
 
 /**

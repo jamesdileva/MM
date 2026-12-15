@@ -34,6 +34,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 13 planning: historical analytics
+
+- **Why:** Completion/time-to-complete claims need real transition history, not just current status + updated_at (which any edit overwrites).
+- **Decision:** `status_history` (migration v7) written transactionally by the repository on insert (from=null) and on actual status changes; analytics computed on read from opportunities + history + created_at buckets (no stored aggregates). Dashboard section uses CSS bars only.
+- **Alternatives considered:** Deriving from `updated_at` (lossy — rejected); stored rollup tables (drift risk, no need at this scale); chart library (bundle/weight for a dozen bars — rejected).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 14 recommendations will consume this history (completed-category affinity).
+
 ## 2026-12-14 — Phase 3 planning + Sprint 12 scope
 
 - **Why:** Phase 2 produces 124 opportunities but ranking still uses guessed category priors and shows no $/hour. Phase 3 makes intelligence *yours*: editable probability, hourly value, auditable history, explainable recommendations — all local/deterministic.

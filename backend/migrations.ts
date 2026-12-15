@@ -124,4 +124,19 @@ export const migrations: Migration[] = [
         CHECK (probability IS NULL OR (probability > 0 AND probability <= 1));
     `,
   },
+  {
+    version: 7,
+    name: 'create_status_history',
+    sql: `
+      CREATE TABLE IF NOT EXISTS status_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        opportunity_id TEXT NOT NULL,
+        from_status TEXT,
+        to_status TEXT NOT NULL,
+        changed_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_status_history_opportunity
+        ON status_history (opportunity_id, changed_at);
+    `,
+  },
 ];

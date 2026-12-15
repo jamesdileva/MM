@@ -1,6 +1,7 @@
 /** IPC channel names + bridge types shared by main, preload, and renderer. */
 
 import type { Opportunity, OpportunityStatus } from './opportunity';
+import type { AnalyticsSummary } from './analytics';
 import type { SchedulerStatus, ScraperRunSummary, ScraperSourceStatus } from './scraper';
 import type { AppSettings } from './settings';
 
@@ -13,6 +14,7 @@ export const ScrapersRunChannel = 'scrapers:run';
 export const ScrapersListChannel = 'scrapers:list';
 export const ScrapersSetEnabledChannel = 'scrapers:set-enabled';
 export const SchedulerStatusChannel = 'scheduler:status';
+export const AnalyticsGetChannel = 'analytics:get';
 export const SettingsGetChannel = 'settings:get';
 export const SettingsSetChannel = 'settings:set';
 export const BackupExportChannel = 'backup:export-db';
@@ -84,6 +86,7 @@ export interface MoneyOSBridge {
   listScrapers: () => Promise<ScraperSourceStatus[]>;
   setSourceEnabled: (id: string, enabled: boolean) => Promise<ScraperSourceStatus[]>;
   getSchedulerStatus: () => Promise<SchedulerStatus>;
+  getAnalytics: () => Promise<AnalyticsSummary>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;

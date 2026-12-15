@@ -137,6 +137,7 @@ Local-first intelligence only: deterministic rules over the user's own data (no 
 - **Status:** ✅ Done 2026-12-14 — probability column (v6), shared scoring with override precedence, hourly value on cards/details/stats, DetailsPanel editor. Verified: 132 tests; CDP live edit moved bank-bonus score 2.83→0.83 at 25% and Auto restored 2.83.
 
 ## Sprint 13 — Historical analytics + category insights
+**Status:** Active (2026-12-14) — `status_history` (v7) written by insert + status transitions; analytics computed on read (no stored aggregates to drift); CSS-bar UI, no chart library.
 **Goal:** See your own funnel: by category/source/status, completion, reward pipeline, freshness.
 - **In:** `status_history` tracking (migration v7; repo writes transitions, including from seed/import) so completion/time-to-complete are real; analytics service (counts, reward sums, avg score/hourly by category, completion rate, items added per week ×8, expiring pipeline); IPC + dashboard Analytics section with CSS-bar category breakdown (no chart lib).
 - **Out:** Cross-user benchmarking (impossible local-first); predictive ML.

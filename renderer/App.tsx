@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { OpportunityFilter } from '../shared/ipc';
 import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
+import type { AnalyticsSummary } from '../shared/analytics';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import DetailsPanel from './components/DetailsPanel';
 import FilterBar from './components/FilterBar';
 import OpportunityCard from './components/OpportunityCard';
+import AnalyticsPanel from './components/AnalyticsPanel';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
 import { useOpportunities } from './hooks/useOpportunities';
@@ -88,6 +90,7 @@ export default function App() {
   const [dataMessage, setDataMessage] = useState<string | null>(null);
   const [scraperSources, setScraperSources] = useState<ScraperSourceStatus[]>([]);
   const [schedulerStatus, setSchedulerStatus] = useState<SchedulerStatus | null>(null);
+  const [analyticsSummary, setAnalyticsSummary] = useState<AnalyticsSummary | null>(null);
 
   const { feed, openItems, allItems, loading, error, reload } = useOpportunities(filter);
 
@@ -97,12 +100,14 @@ export default function App() {
       return;
     }
     try {
-      const [loadedSources, loadedStatus] = await Promise.all([
+      const [loadedSources, loadedStatus, loadedAnalytics] = await Promise.all([
         bridge.listScrapers(),
         bridge.getSchedulerStatus(),
+        bridge.getAnalytics(),
       ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
+      setAnalyticsSummary(loadedAnalytics);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
     }
@@ -207,6 +212,7 @@ export default function App() {
     try {
       await bridge.setOpportunityStatus(id, nextStatus);
       await reload();
+      await loadSources();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err));
     }
@@ -221,6 +227,7 @@ export default function App() {
     try {
       await bridge.setOpportunityProbability(id, probability);
       await reload();
+      await loadSources();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err));
     }
@@ -424,6 +431,8 @@ export default function App() {
           <span className={styles.statLabel}>Avg est. hourly</span>
         </div>
       </section>
+
+      <AnalyticsPanel summary={analyticsSummary} currency={settings.currency} />
 
       <FilterBar
         filter={filter}

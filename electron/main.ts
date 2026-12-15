@@ -35,6 +35,7 @@ import {
   ScrapersListChannel,
   ScrapersSetEnabledChannel,
   SchedulerStatusChannel,
+  AnalyticsGetChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -47,6 +48,8 @@ import {
   importOpportunitiesJson,
 } from '../backend/backup';
 import { getSettings, setSettings, setSourceEnabled } from '../backend/settings';
+import { getAnalytics } from '../backend/analytics';
+import { emptyAnalytics } from '../shared/analytics';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import type { OpportunityStatus } from '../shared/opportunity';
 
@@ -289,6 +292,8 @@ app.whenReady().then(() => {
     setSourceEnabled(db, id, enabled);
     return listScraperStatuses(db);
   });
+
+  ipcMain.handle(AnalyticsGetChannel, () => (db ? getAnalytics(db) : emptyAnalytics()));
 
   ipcMain.handle(SchedulerStatusChannel, () => ({
     frequency: db ? getSettings(db).scraperFrequency : 'manual',
