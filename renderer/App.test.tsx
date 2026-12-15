@@ -46,6 +46,8 @@ describe('App smoke test', () => {
     window.moneyOS = {
       pingDb: async () => ({ initialized: true, schemaVersion: 2 }),
       listOpportunities: async () => [sampleOpportunity],
+      searchOpportunities: async () => [sampleOpportunity],
+      setOpportunityStatus: async () => null,
       runScrapers: async () => [],
     };
     render(<App />);
@@ -58,6 +60,8 @@ describe('App smoke test', () => {
     window.moneyOS = {
       pingDb: async () => ({ initialized: true, schemaVersion: 2 }),
       listOpportunities: async () => [sampleOpportunity],
+      searchOpportunities: async () => [sampleOpportunity],
+      setOpportunityStatus: async () => null,
       runScrapers: async () => [
         {
           sourceId: 'federal-register',

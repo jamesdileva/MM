@@ -66,7 +66,7 @@ Maps `architecture.md` Phase 1 (Foundation) into sprints. Phases 2–7 stay as a
 - **In:** Dashboard (Today's Best, Highest Reward, Quickest Money, Expiring Soon, Recently Added, Completed, stats); Opportunity Card (title, reward, difficulty, time, score, category, source, expiration; Open/Completed/Ignore/Favorite); Details Panel; filters wired to Sprint 2 service via preload IPC; dark mode default.
 - **Out:** Settings page; charts/analytics (Phase 3); notifications.
 - **Acceptance:** Smoke tests per page; filters/sort/status work end-to-end through IPC; renderer has no direct DB/Node access (security checklist in `agents.md`).
-- **Status:** Not started
+- **Status:** Active (2026-12-14) — single-page dashboard (no router this sprint): sections derived from Engine results client-side, main feed via `searchOpportunities` IPC, status via validated `set-status` IPC, official-page links open in the system browser (`shell.openExternal`, https only). "Today's Best" = top computed scores among open items right now.
 
 ## Sprint 5 — Settings + Phase 1 hardening/release
 **Goal:** Phase 1 is usable daily and tagged.

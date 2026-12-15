@@ -1,15 +1,68 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { getSchemaVersion, initializeDatabase } from '../backend/database';
-import { rescoreAll } from '../backend/engine';
+import { rescoreAll, searchOpportunities, setOpportunityStatus } from '../backend/engine';
 import { listOpportunities } from '../backend/opportunities';
 import { loadSeedOpportunities } from '../backend/seed';
 import { PoliteHttpClient, MONEY_OS_USER_AGENT } from '../backend/scrapers/http';
 import { createRobotPolicyFetcher } from '../backend/scrapers/robots';
 import { createFederalRegisterScraper } from '../backend/scrapers/federalRegister';
 import { runScrapers } from '../backend/scrapers/runner';
-import { DbPingChannel, OpportunitiesListChannel, ScrapersRunChannel } from '../shared/ipc';
+import {
+  DbPingChannel,
+  OpportunitiesListChannel,
+  OpportunitiesSearchChannel,
+  OpportunitiesSetStatusChannel,
+  ScrapersRunChannel,
+  type OpportunityFilter,
+} from '../shared/ipc';
+import type { OpportunityStatus } from '../shared/opportunity';
+
+const OPPORTUNITY_STATUSES: OpportunityStatus[] = ['open', 'completed', 'ignored', 'favorite'];
+
+/** Validates/sanitizes an untrusted renderer filter payload (agents.md IPC rule). */
+function sanitizeOpportunityFilter(value: unknown): OpportunityFilter {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return {};
+  }
+  const raw = value as Record<string, unknown>;
+  const filter: OpportunityFilter = {};
+  const stringKeys = ['keyword', 'category', 'source', 'country', 'expiresBefore'] as const;
+  for (const key of stringKeys) {
+    if (typeof raw[key] === 'string') {
+      filter[key] = raw[key];
+    }
+  }
+  const numberKeys = [
+    'minReward',
+    'maxReward',
+    'maxMinutes',
+    'maxDifficulty',
+    'maxRisk',
+    'expiringWithinDays',
+    'minScore',
+  ] as const;
+  for (const key of numberKeys) {
+    if (typeof raw[key] === 'number' && Number.isFinite(raw[key])) {
+      filter[key] = raw[key];
+    }
+  }
+  if (
+    typeof raw.status === 'string' &&
+    OPPORTUNITY_STATUSES.includes(raw.status as OpportunityStatus)
+  ) {
+    filter.status = raw.status as OpportunityStatus;
+  }
+  return filter;
+}
+
+function sanitizeStatus(value: unknown): OpportunityStatus {
+  if (typeof value === 'string' && OPPORTUNITY_STATUSES.includes(value as OpportunityStatus)) {
+    return value as OpportunityStatus;
+  }
+  throw new Error(`Invalid opportunity status: ${String(value)}`);
+}
 
 let db: Database.Database | null = null;
 
@@ -28,6 +81,16 @@ function createWindow(): void {
   });
 
   win.once('ready-to-show', () => win.show());
+
+  // Official-page links open in the system browser, never in-app (D7 link-out).
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) {
+      void shell.openExternal(url).catch((err: unknown) => {
+        console.error('[money-os] failed to open external link', url, err);
+      });
+    }
+    return { action: 'deny' };
+  });
 
   const devUrl = process.env.ELECTRON_DEV_URL;
   if (devUrl) {
@@ -55,6 +118,17 @@ app.whenReady().then(() => {
   }));
 
   ipcMain.handle(OpportunitiesListChannel, () => (db ? listOpportunities(db) : []));
+
+  ipcMain.handle(OpportunitiesSearchChannel, (_event, filter: unknown) =>
+    db ? searchOpportunities(db, sanitizeOpportunityFilter(filter)) : [],
+  );
+
+  ipcMain.handle(OpportunitiesSetStatusChannel, (_event, id: unknown, status: unknown) => {
+    if (!db || typeof id !== 'string' || id === '' || id.length > 200) {
+      return null;
+    }
+    return setOpportunityStatus(db, id, sanitizeStatus(status)) ?? null;
+  });
 
   // Manual-refresh scrapers (D7 allowlist: Federal Register pilot).
   // Robots policy is fetched through a plain GET; the API call itself

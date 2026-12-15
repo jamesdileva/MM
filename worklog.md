@@ -30,6 +30,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 4 planning: dashboard UI
+
+- **Why:** Engine/search/status exist backend-only; the user needs the actual decision surface ("highest-value opportunity right now").
+- **Decision:** Single-page dashboard, no router. Sections (Today's Best, Highest Reward, Quickest Money, Expiring Soon, Recently Added, Completed) derived client-side from Engine results via pure selector functions (unit-tested); main feed uses `searchOpportunities` IPC with the Sprint 2 filter shape (now a shared type in `shared/ipc.ts`); status changes via validated `set-status` IPC (enum-checked in main). Official links open in the system browser via `shell.openExternal` (https only, in-app windows denied). Renderer keeps zero DB/Node access.
+- **Alternatives considered:** Router/pages split (premature — one surface this sprint), server-side section queries (Engine already returns scored/sorted sets; local data is small), in-app BrowserView for official pages (cookies/popups/ToS surface — link-out is the D7-consistent choice).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Keep CDP DOM verification per sprint (Sprint 2 blank-window lesson).
+
 ## 2026-12-14 — Sprint 3 planning: polite fetch layer + Federal Register pilot
 
 - **Why:** First real source, under the D7 protocol — prove the scraper interface (new source ≠ UI/DB changes) without hammering anyone or touching live sites in tests.
