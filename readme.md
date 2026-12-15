@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** Phases 1–6 complete (`v0.1.0`–`v0.6.0`); Phase 7 underway — Sprint 28 done (income ledger, knowledge graph + learning center; 191 tests green, CDP-verified). Next: Sprint 29 local assistant + today briefing. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** 🎉 All phases complete — `v0.7.0` (Phase 7: income tracking, knowledge graph + learning center, local assistant + today briefing; 199 tests green, final CDP matrix over 155 live items). The full architecture roadmap (§§1–7) is shipped; future work is polish and new gated sources. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 

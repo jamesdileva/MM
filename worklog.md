@@ -47,13 +47,24 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Sprint 30: Phase 7 release (v0.7.0)
+
+- **Outcome:** ✅ Done — audit revisited (non-force fix no-op; residual 16 = tar high + cheerio/builder transitives, build-time or hardcoded-selector only, documented), installer rebuilt at 0.7.0 (364.8 MB, unsigned; signing/auto-update remain future polish), final CDP matrix: assistant ask answered live, all 13 sources ran (CoinDesk +1 new), market snapshots recorded, 155 items. 199/199 tests.
+- **Commits:** _this docs/version commit_
+- **Lesson / follow-up:** Phase 7 retrospective below. All seven architecture phases are shipped; remaining work is polish (signing, digest tuning, gated APIs like eBay Browse with user credentials) scoped only on explicit go-ahead.
+
+### Phase 7 retrospective (2026-12-15)
+
+- **What held:** "AI" stayed honest — deterministic intents with citations to real rows beat a black-box chatbot for trust; the graph reused Sprint 10/14 matching primitives instead of inventing embeddings; every new system (income, graph, assistant) reads existing tables before adding new ones.
+- **What's next debt:** LLM assistant only behind an explicit credentials/privacy decision (currently deferred by design); installer signing + auto-update; notification digest tuning beyond burst-collapse; probability priors still guessed until personal history volume justifies learning; audit-major cycle for builder/cheerio transitives.
+
 ## 2026-12-15 — Sprint 29 planning: local assistant + today briefing
 
 - **Why:** Fifteen sprints of surfaces (dashboard, analytics, recommendations, graph, portfolio) only unify if the user can ask across them in one place.
 - **Decision:** Deterministic intent parser in the backend (expiring / best-in-category / income / dividends / completed / watch-symbol / keyword fallback / help), answers grounded in existing services (search, analytics, income summary, dividend list, watch snapshots) with opportunity ids for click-through. No LLM: credentials/privacy gate from Sprint 22 applies unchanged.
 - **Alternatives considered:** Cloud LLM chat (keys + sends personal corpus off-device — rejects local-first); renderer-only keyword filter (duplicates engine semantics, no income/dividend context).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
+- **Outcome:** ✅ Done — deterministic intents (expiring/best-category/income/dividends/completed/watch/help/keyword) with opportunity-id citations, today briefing (freshness + expiries + top pick + income), assistant panel with clickable results. Verified: 199-test suite green at Sprint 29 commit time; CDP live ask answered from real data.
+- **Commits:** `c0700e0` backend, `bc68bcb` ipc, `671a3da` ui, `4d3ceeb` style
 - **Lesson / follow-up:** Sprint 30 closes Phase 7: audit, installer at 0.7.0, final CDP matrix, retrospective, tag.
 
 ## 2026-12-15 — Sprint 28: knowledge graph + learning center

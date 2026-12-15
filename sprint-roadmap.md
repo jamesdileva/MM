@@ -155,6 +155,7 @@ Local-first intelligence only: deterministic rules over the user's own data (no 
 - **In:** Notification digest/batching (from Sprint 9 burst lesson); installer (nsis) attempt with signing decision recorded; audit-major revisit (electron-builder transitives); full regression + CDP matrix; README Phase 3 docs; Phase 3 retrospective; tag `v0.3.0`.
 - **Out:** Content Engine / Marketplace / Investment phases.
 - **Acceptance:** All prior criteria pass; digest proven deduped in tests; tag pushed.
+- **Status:** ✅ Done 2026-12-15 — audit revisited (16 residual, build-time/transitive only, documented), installer rebuilt at 0.7.0, final CDP matrix green (assistant ask, 13-source refresh, market snapshots, 155 items). **Phase 7 complete — tagged `v0.7.0`. All architecture phases (1–7) now shipped.**
 - **Status:** ✅ Done 2026-12-15 — full regression (181 tests), CDP matrix over 154 live items (all panels, 13 sources idempotent/new news inserted, market snapshots recorded), installer rebuilt at 0.6.0, audit residual 16 documented. **Phase 6 complete — tagged `v0.6.0`.**
 - **Status:** ✅ Done 2026-12-14 — digest shipped (burst ⇒ one toast, fingerprints still claimed individually); NSIS installer builds unsigned (`Money OS Setup 0.3.0.exe`, 364.7 MB; not executed on dev machine); final audit: 142 tests, IPC surface reviewed, zero TODO/FIXME, audit residual 16 documented. **Phase 3 complete — tagged `v0.3.0`.**
 
@@ -273,7 +274,7 @@ Unification phase: the dashboard, analytics, recommendations, watchlists, and po
 - **Acceptance:** Graph builder tests (counts, thresholds, empty DB); lessons render; CDP explorer spot-check.
 
 ## Sprint 29 — Local assistant + unified today briefing
-**Status:** Active (2026-12-15) — deterministic intents over local data only (no LLM/cloud/keys); every answer cites opportunity ids the UI can open. Briefing line is computed from the same services (analytics windows + top recommendation).
+**Status:** ✅ Done 2026-12-15 — deterministic intents (expiring/best/income/dividends/completed/watch/help/search) + today briefing shipped; CDP ask round-trip verified live.
 **Goal:** Ask Money OS questions in plain words and get grounded answers with links to your data.
 - **In:** Deterministic assistant intents (expiring, best-in-category, completed/income totals, upcoming dividends, help) returning answer + opportunity ids; assistant panel (input, answer, clickable results); today briefing line (new this week, expiring ≤7d, top recommendation); command list in help.
 - **Out:** LLM/cloud AI (credentials + privacy gate; revisit only by explicit decision).
