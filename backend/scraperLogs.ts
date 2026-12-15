@@ -71,6 +71,14 @@ export function recordScraperRun(db: Database.Database, summary: ScraperRunSumma
   return Number(result.lastInsertRowid);
 }
 
+/** Most recent finished_at across all runs (scheduler due calculation), or null. */
+export function getLatestFinishedAt(db: Database.Database): string | null {
+  const row = db.prepare('SELECT MAX(finished_at) AS latest FROM scraper_logs').get() as {
+    latest: string | null;
+  };
+  return row.latest;
+}
+
 export function listRecentScraperRuns(db: Database.Database, limit = 20): ScraperLogEntry[] {
   const safeLimit = limit > 0 ? Math.floor(limit) : 20;
   const rows = db

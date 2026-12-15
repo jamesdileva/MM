@@ -50,6 +50,44 @@ export function getSettings(db: Database.Database): AppSettings {
   return settings as AppSettings;
 }
 
+export function getSettingValue(db: Database.Database, key: string): string | null {
+  const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as
+    | { value: string }
+    | undefined;
+  return row ? row.value : null;
+}
+
+export function setSettingValue(
+  db: Database.Database,
+  key: string,
+  value: string,
+  updatedAt: string = new Date().toISOString(),
+): void {
+  db.prepare('INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)').run(
+    key,
+    value,
+    updatedAt,
+  );
+}
+
+export function sourceEnabledKey(sourceId: string): string {
+  return `source:${sourceId}:enabled`;
+}
+
+/** Per-source enable toggle (default enabled; stored as 'true'/'false'). */
+export function isSourceEnabled(db: Database.Database, sourceId: string): boolean {
+  return getSettingValue(db, sourceEnabledKey(sourceId)) !== 'false';
+}
+
+export function setSourceEnabled(
+  db: Database.Database,
+  sourceId: string,
+  enabled: boolean,
+  updatedAt?: string,
+): void {
+  setSettingValue(db, sourceEnabledKey(sourceId), enabled ? 'true' : 'false', updatedAt);
+}
+
 /** Persists the provided settings (sanitized). Returns the full updated settings. */
 export function setSettings(
   db: Database.Database,
