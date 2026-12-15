@@ -7,6 +7,7 @@ import { initializeDatabase } from './database';
 import { normalizeOpportunity, type RawOpportunityInput } from './normalize';
 import { insertOpportunity } from './opportunities';
 import {
+  adjustContentScore,
   dismissPossibleDuplicate,
   findPossibleDuplicates,
   getCategoryTrends,
@@ -115,6 +116,65 @@ describe('recommendations + trends + duplicate review', () => {
 
     const expiring = recs.find((r) => r.opportunity.title === 'Expiring deal');
     expect(expiring?.reasons.join(' ')).toContain('Expires in 2d');
+  });
+
+  it('adjustContentScore boosts demand, discounts competition, leaves others unchanged', () => {
+    const content = {
+      id: 'c1',
+      title: 'Rebates guide',
+      description: '',
+      category: 'Content',
+      reward: 80,
+      rewardType: 'cash',
+      estimatedMinutes: 240,
+      difficulty: 3,
+      risk: 2,
+      country: 'US',
+      requirements: '',
+      expiration: null,
+      url: '',
+      source: 'seed',
+      tags: ['rebates'],
+      probability: null,
+      score: 2,
+      status: 'open' as const,
+      createdAt: '2026-12-13T00:00:00.000Z',
+      updatedAt: '2026-12-13T00:00:00.000Z',
+    };
+    expect(adjustContentScore(content, { demandDelta: 3, similarCount: 1 })).toBeCloseTo(
+      (2 * 1.3) / 1.15,
+    );
+    expect(adjustContentScore(content, { demandDelta: 0, similarCount: 0 })).toBe(2);
+    expect(
+      adjustContentScore({ ...content, category: 'Cashback' }, { demandDelta: 5, similarCount: 9 }),
+    ).toBe(2);
+    expect(
+      adjustContentScore({ ...content, score: null }, { demandDelta: 5, similarCount: 0 }),
+    ).toBeNull();
+  });
+
+  it('recommends a content idea with demand-adjusted reason', () => {
+    insertAt(db, { title: 'Rebate roundup alpha', category: 'Government', source: 'energy-gov', tags: ['rebates'] }, '2026-12-13T00:00:00.000Z');
+    insertAt(db, { title: 'Rebate roundup beta', category: 'Government', source: 'energy-gov', tags: ['rebates'] }, '2026-12-12T00:00:00.000Z');
+    insertAt(db, { title: 'Rebate roundup gamma', category: 'Government', source: 'energy-gov', tags: ['rebates'] }, '2026-12-11T00:00:00.000Z');
+    insertAt(
+      db,
+      {
+        title: 'Rebates stacking guide',
+        category: 'Content',
+        reward: 80,
+        estimatedMinutes: 240,
+        difficulty: 3,
+        risk: 2,
+        source: 'seed',
+        tags: ['rebates'],
+      },
+      '2026-12-13T00:00:00.000Z',
+    );
+    const recs = getRecommendations(db, { now: NOW, limit: 5 });
+    const content = recs.find((r) => r.opportunity.title === 'Rebates stacking guide');
+    expect(content?.reasons.join(' ')).toContain('Content idea');
+    expect(content?.reasons.join(' ')).toContain('demand +');
   });
 
   it('trends compare last 7d vs prior 7d by category', () => {

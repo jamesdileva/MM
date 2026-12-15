@@ -172,12 +172,14 @@ Local-first content intelligence: content topics ride the existing Opportunity p
 - **Status:** Active (2026-12-15)
 
 ## Sprint 17 — Trend discovery + topic clustering (internal signals)
+**Status:** Active (2026-12-15) — clusters from title tokens + tags over the local corpus (7d vs prior-7d velocity); candidates are suggestions the user adds explicitly (no auto-publishing, no external trend scraping this sprint).
 **Goal:** Emerging topics surface from the user's own corpus, not scraped social feeds.
 - **In:** Token/tag clustering over opportunity titles+tags (same-source grouping patterns from Sprint 10); velocity by category/tag (7d vs prior 7d, reusing Sprint 14 trends); generated content-topic candidates with provenance reasons ("12 opportunities mention ‘rebate’ this week"); optional manual trend-seed import (existing JSON import, Content category).
 - **Out:** YouTube/TikTok/Reddit scraping (each needs its own D7 review + official RSS/API where available); external trend APIs requiring keys.
 - **Acceptance:** Clustering/velocity unit tests incl. false-positive guards (generic tokens); generated candidates dedupe against existing content by URL/title; CDP renders clustered trends.
 
 ## Sprint 18 — Content scoring + recommendations integration
+**Status:** Active (2026-12-15) — demand/competition adjustment applies to Content ranking *inside recommendations only* (feed scores stay pure v2); adjusted value and factors are spelled out in the reason string.
 **Goal:** Content topics rank by demand, competition, monetization, and personal fit — with reasons.
 - **In:** Content-aware factors layered on v2 (demand velocity, competition = similar existing titles inversely, affinity from completed categories/preferred country); recommendations gain `content` kind with explanation strings; details show platform/effort fields already present.
 - **Out:** Auto-publishing or scheduling posts (participation is always the user, D7); analytics dashboards for external channels.

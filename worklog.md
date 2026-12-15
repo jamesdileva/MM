@@ -34,6 +34,24 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-15 — Sprint 18 planning: content-aware recommendations
+
+- **Why:** Pure v2 score under-ranks timely content (demand velocity invisible) and over-ranks topics already saturated by similar items.
+- **Decision:** Recommendations-only adjustment for Content items: `adjusted = base × (1 + clamp(demandDelta,-2,5)×0.1) ÷ (1 + similarCount×0.15)` — displayed score in the recommendation card is the adjusted value with base shown in the reason. Feed/search scores stay pure v2 (no silent divergence between surfaces beyond the labeled recommendation context).
+- **Alternatives considered:** Baking demand into persisted scores (mutates on corpus changes, unauditable); separate content scoring system (fragmentation Sprint 16 avoided).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 19 finishes Phase 4: icon, installer rebuild at 0.4.0, final audit.
+
+## 2026-12-15 — Sprint 17 planning: internal trend clustering
+
+- **Why:** External trend sources are gate-heavy (Sprint 9 Epic lesson); the user's own 130-item corpus already contains velocity signals (Steam specials weekly, settlement deadlines, rebate appliances).
+- **Decision:** Cluster title tokens + tags (min 3 items), rank by 7d-vs-prior-7d delta; generate content candidates only for clusters not already represented by an existing Content item; user clicks to add (stored as Content opportunity, source `content-trends`). No external fetches in this sprint.
+- **Alternatives considered:** Scraping YouTube/Reddit/Google Trends pages (each needs D7 review + official feed; several 403); opaque ML topic model (unexplainable, oversized); auto-creating candidates (pollutes library — user confirms).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 18 layers demand/competition factors into recommendation ranking with reasons.
+
 ## 2026-12-15 — Sprint 16: content topics model
 
 - **Outcome:** ✅ Done — `Content` category (normalizer canonicalization), scoring prior 0.6, 4 sample seed topics (blog/SEO, short-form gaming, energy-rebates blog, benefits short-form) with platform tags, `contentOpportunities` selector + dashboard section. Verified: 144/144 tests; live launch seeded exactly the 4 new topics (130 total, 12 scored), Content section renders ranked topics; possible-duplicate panel also live-verified incidentally (FR generic-title pairs listed for dismiss).

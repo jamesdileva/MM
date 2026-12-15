@@ -13,6 +13,7 @@ import {
   titleSimilarity,
 } from './normalize';
 import { getSettingValue, getSettings, setSettingValue } from './settings';
+import { getTrendClusters } from './contentTrends';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -31,6 +32,37 @@ function daysUntil(expiration: string | null, now: Date): number | null {
     return null;
   }
   return utcDayNumber(expires) - utcDayNumber(now);
+}
+
+/**
+ * Content-aware adjustment used only for recommendation ranking:
+ * demand velocity boosts, similar-title competition discounts.
+ * Non-Content items and unscored items pass through unchanged.
+ */
+export function adjustContentScore(
+  opportunity: Opportunity,
+  factors: { demandDelta: number; similarCount: number },
+): number | null {
+  if (opportunity.score === null) {
+    return null;
+  }
+  if (opportunity.category.toLowerCase() !== 'content') {
+    return opportunity.score;
+  }
+  const demandDelta = Math.max(-2, Math.min(5, factors.demandDelta));
+  const demandFactor = 1 + demandDelta * 0.1;
+  const competitionFactor = 1 / (1 + Math.max(0, factors.similarCount) * 0.15);
+  return opportunity.score * demandFactor * competitionFactor;
+}
+
+function contentTokens(opportunity: Opportunity): Set<string> {
+  const tokens = new Set<string>(opportunity.title.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+  for (const tag of opportunity.tags) {
+    for (const token of tag.toLowerCase().match(/[a-z0-9]+/g) ?? []) {
+      tokens.add(token);
+    }
+  }
+  return tokens;
 }
 
 function byScore(a: Opportunity, b: Opportunity): number {
@@ -98,6 +130,46 @@ export function getRecommendations(
   if (quickWins.length > 0) {
     const top = quickWins[0];
     add(top.opportunity, `Quick win: ~$${(top.hourly as number).toFixed(2)}/hr est.`);
+  }
+
+  // Content-aware rule: demand velocity boosts, similar-title competition discounts.
+  const demandByToken = new Map(
+    getTrendClusters(db, { now }).map((cluster) => [cluster.key, cluster.delta]),
+  );
+  const contentCandidates = open
+    .filter((o) => o.category.toLowerCase() === 'content' && o.score !== null)
+    .map((opportunity) => {
+      const tokens = contentTokens(opportunity);
+      let demandDelta = 0;
+      for (const token of tokens) {
+        demandDelta = Math.max(demandDelta, demandByToken.get(token) ?? 0);
+      }
+      const similarCount = open.filter(
+        (other) =>
+          other.id !== opportunity.id &&
+          titleSimilarity(opportunity.title, other.title) >= POSSIBLE_DUPLICATE_SIMILARITY,
+      ).length;
+      return {
+        opportunity,
+        demandDelta,
+        similarCount,
+        adjusted: adjustContentScore(opportunity, { demandDelta, similarCount }),
+      };
+    })
+    .filter((x) => x.adjusted !== null)
+    .sort((a, b) => (b.adjusted as number) - (a.adjusted as number));
+  if (contentCandidates.length > 0) {
+    const top = contentCandidates[0];
+    const adjustedCopy = { ...top.opportunity, score: top.adjusted as number };
+    const existing = byId.get(adjustedCopy.id);
+    if (existing) {
+      existing.opportunity = adjustedCopy;
+    }
+    add(
+      adjustedCopy,
+      `Content idea · demand ${top.demandDelta >= 0 ? '+' : ''}${top.demandDelta} this week · ` +
+        `adjusted score ${(top.adjusted as number).toFixed(2)} (base ${(top.opportunity.score as number).toFixed(2)})`,
+    );
   }
 
   if (preferredCountry) {
