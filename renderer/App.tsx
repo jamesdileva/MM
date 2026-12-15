@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { OpportunityFilter } from '../shared/ipc';
 import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
 import type { AnalyticsSummary } from '../shared/analytics';
+import type { ContentCandidate, TrendsSummary } from '../shared/content';
 import type { PossibleDuplicatePair, RecommendationsSummary } from '../shared/recommendations';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
@@ -10,6 +11,7 @@ import FilterBar from './components/FilterBar';
 import OpportunityCard from './components/OpportunityCard';
 import AnalyticsPanel from './components/AnalyticsPanel';
 import RecommendationsPanel from './components/RecommendationsPanel';
+import TrendsPanel from './components/TrendsPanel';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
 import { useOpportunities } from './hooks/useOpportunities';
@@ -97,6 +99,8 @@ export default function App() {
   const [recommendationsSummary, setRecommendationsSummary] =
     useState<RecommendationsSummary | null>(null);
   const [possibleDuplicates, setPossibleDuplicates] = useState<PossibleDuplicatePair[]>([]);
+  const [trendsSummary, setTrendsSummary] = useState<TrendsSummary | null>(null);
+  const [addedCandidateKeys, setAddedCandidateKeys] = useState<string[]>([]);
 
   const { feed, openItems, allItems, loading, error, reload } = useOpportunities(filter);
 
@@ -106,19 +110,27 @@ export default function App() {
       return;
     }
     try {
-      const [loadedSources, loadedStatus, loadedAnalytics, loadedRecs, loadedDuplicates] =
-        await Promise.all([
-          bridge.listScrapers(),
-          bridge.getSchedulerStatus(),
-          bridge.getAnalytics(),
-          bridge.getRecommendations(),
-          bridge.listPossibleDuplicates(),
-        ]);
+      const [
+        loadedSources,
+        loadedStatus,
+        loadedAnalytics,
+        loadedRecs,
+        loadedDuplicates,
+        loadedTrends,
+      ] = await Promise.all([
+        bridge.listScrapers(),
+        bridge.getSchedulerStatus(),
+        bridge.getAnalytics(),
+        bridge.getRecommendations(),
+        bridge.listPossibleDuplicates(),
+        bridge.getTrends(),
+      ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
       setAnalyticsSummary(loadedAnalytics);
       setRecommendationsSummary(loadedRecs);
       setPossibleDuplicates(loadedDuplicates);
+      setTrendsSummary(loadedTrends);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
     }
@@ -327,6 +339,25 @@ export default function App() {
     }
   }
 
+  async function handleAddCandidate(candidate: ContentCandidate): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) {
+      return;
+    }
+    try {
+      const result = await bridge.createContentCandidate(candidate);
+      if (result.inserted > 0 || result.duplicates > 0) {
+        setAddedCandidateKeys((prev) =>
+          prev.includes(candidate.key) ? prev : [...prev, candidate.key],
+        );
+      }
+      await reload();
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function handleExportBackup(): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
@@ -464,6 +495,13 @@ export default function App() {
         onDismissDuplicate={handleDismissDuplicate}
         selectedId={selectedId}
         currency={settings.currency}
+        disabled={status.state !== 'ready'}
+      />
+
+      <TrendsPanel
+        summary={trendsSummary}
+        addedKeys={addedCandidateKeys}
+        onAddCandidate={handleAddCandidate}
         disabled={status.state !== 'ready'}
       />
 

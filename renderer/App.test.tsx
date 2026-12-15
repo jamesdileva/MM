@@ -131,6 +131,8 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     exportDatabaseBackup: async () => ({ cancelled: true }),
     exportOpportunitiesJson: async () => ({ cancelled: true }),
     importOpportunitiesJson: async () => ({ cancelled: true }),
+    getTrends: async () => ({ clusters: [], candidates: [] }),
+    createContentCandidate: async () => ({ inserted: 1, duplicates: 0, failures: [] }),
     getRecommendations: async () => ({ recommendations: [], trends: [] }),
     listPossibleDuplicates: async () => [],
     dismissPossibleDuplicate: async () => [],
@@ -418,6 +420,52 @@ describe('Money OS dashboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     await waitFor(() =>
       expect(dismissPossibleDuplicate).toHaveBeenCalledWith('a-id|b-id'),
+    );
+  });
+
+  it('adds a trending content candidate through the bridge', async () => {
+    const candidate = {
+      key: 'rebates',
+      title: "Rebates: what's new this week",
+      description: '4 tracked opportunities mention "rebates".',
+      tags: ['content', 'trend', 'rebates'],
+      evidenceCount: 4,
+      delta: 2,
+    };
+    const createContentCandidate = vi.fn(async () => ({
+      inserted: 1,
+      duplicates: 0,
+      failures: [],
+    }));
+    installBridge({
+      getTrends: async () => ({
+        clusters: [
+          {
+            key: 'rebates',
+            label: 'rebates',
+            kind: 'tag' as const,
+            itemCount: 4,
+            last7Days: 3,
+            prior7Days: 1,
+            delta: 2,
+          },
+        ],
+        candidates: [candidate],
+      }),
+      createContentCandidate,
+    });
+    render(<App />);
+    expect(await screen.findByText(/rebates: what's new this week/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add topic' }));
+    await waitFor(() =>
+      expect(createContentCandidate).toHaveBeenCalledWith(
+        expect.objectContaining({ key: 'rebates' }),
+      ),
+    );
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Added' }) as HTMLButtonElement).disabled,
+      ).toBe(true),
     );
   });
 
