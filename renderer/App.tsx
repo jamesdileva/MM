@@ -108,6 +108,7 @@ export default function App() {
   const [trendsSummary, setTrendsSummary] = useState<TrendsSummary | null>(null);
   const [addedCandidateKeys, setAddedCandidateKeys] = useState<string[]>([]);
   const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
+  const [marketplaceMessage, setMarketplaceMessage] = useState<string | null>(null);
 
   const { feed, openItems, allItems, loading, error, reload } = useOpportunities(filter);
 
@@ -420,6 +421,25 @@ export default function App() {
     }
   }
 
+  async function handleImportComps(): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      const result = await bridge.importSoldComps();
+      setMarketplaceMessage(
+        result.cancelled
+          ? 'Comp import cancelled.'
+          : `Comps: parsed ${result.parsed}, skipped ${result.skipped}, ` +
+              `matched ${result.matched.length} watch(es), ${result.unmatched} unmatched.`,
+      );
+      await loadSources();
+    } catch (err) {
+      setMarketplaceMessage(
+        `Comp import failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
   async function handleExportBackup(): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
@@ -575,6 +595,8 @@ export default function App() {
         onUpdateStatus={handleUpdateMarketplaceStatus}
         onUpdatePrices={handleUpdateMarketplacePrices}
         onDelete={handleDeleteMarketplaceItem}
+        onImportComps={handleImportComps}
+        importMessage={marketplaceMessage}
       />
 
       <FilterBar

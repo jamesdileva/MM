@@ -46,6 +46,7 @@ import {
   MarketplaceUpdateStatusChannel,
   MarketplaceUpdatePricesChannel,
   MarketplaceDeleteChannel,
+  MarketplaceImportCompsChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -74,6 +75,7 @@ import {
   type CreateMarketplaceItemInput,
   type UpdateMarketplacePricesInput,
 } from '../backend/marketplace';
+import { importSoldCompsFile } from '../backend/comps';
 import {
   PLATFORM_FEES,
   type MarketplacePlatform,
@@ -495,6 +497,33 @@ app.whenReady().then(() => {
       return false;
     }
     return deleteMarketplaceItem(db, id);
+  });
+
+  ipcMain.handle(MarketplaceImportCompsChannel, async () => {
+    if (!db) {
+      return { cancelled: true, parsed: 0, skipped: 0, matched: [], unmatched: 0 };
+    }
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      title: 'Import sold comps CSV (your own export)',
+      properties: ['openFile'],
+      filters: [{ name: 'CSV', extensions: ['csv', 'txt'] }],
+    });
+    const filePath = filePaths[0];
+    if (canceled || !filePath) {
+      return { cancelled: true, parsed: 0, skipped: 0, matched: [], unmatched: 0 };
+    }
+    const result = importSoldCompsFile(db, filePath);
+    const claimed = notifyAfterRun(db, [], { display: displayAlert });
+    console.info(
+      `[money-os] comps import: parsed=${result.parsed} matched=${result.matched.length} notifications=${claimed.length} sent`,
+    );
+    return {
+      cancelled: false,
+      parsed: result.parsed,
+      skipped: result.skipped,
+      matched: result.matched,
+      unmatched: result.unmatched,
+    };
   });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({

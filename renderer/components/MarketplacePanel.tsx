@@ -21,6 +21,8 @@ interface MarketplacePanelProps {
   onUpdateStatus: (id: string, status: MarketplaceStatus) => void;
   onUpdatePrices: (id: string, patch: UpdateMarketplacePricesPayload) => void;
   onDelete: (id: string) => void;
+  onImportComps: () => void;
+  importMessage: string | null;
 }
 
 const PLATFORMS = Object.keys(PLATFORM_FEES) as MarketplacePlatform[];
@@ -166,6 +168,8 @@ export default function MarketplacePanel({
   onUpdateStatus,
   onUpdatePrices,
   onDelete,
+  onImportComps,
+  importMessage,
 }: MarketplacePanelProps) {
   const [title, setTitle] = useState('');
   const [platform, setPlatform] = useState<MarketplacePlatform>('ebay');
@@ -293,7 +297,23 @@ export default function MarketplacePanel({
         <button type="submit" className={styles.addButton} disabled={disabled}>
           Add watch
         </button>
+        <button
+          type="button"
+          className={styles.addButton}
+          disabled={disabled}
+          onClick={onImportComps}
+        >
+          Import sold comps CSV…
+        </button>
       </form>
+      {importMessage ? (
+        <p role="status" className={styles.note}>
+          {importMessage}
+        </p>
+      ) : null}
+      <p className={styles.note}>
+        Estimates update from comps you exported yourself (≥2 similar sold items set the median).
+      </p>
 
       {items.length === 0 ? (
         <p className={styles.empty}>No watched listings yet.</p>

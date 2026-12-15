@@ -23,6 +23,7 @@ import {
   MarketplaceUpdateStatusChannel,
   MarketplaceUpdatePricesChannel,
   MarketplaceDeleteChannel,
+  MarketplaceImportCompsChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type MoneyOSBridge,
@@ -55,6 +56,7 @@ const bridge: MoneyOSBridge = {
   updateMarketplacePrices: (id, patch) =>
     ipcRenderer.invoke(MarketplaceUpdatePricesChannel, id, patch),
   deleteMarketplaceItem: (id) => ipcRenderer.invoke(MarketplaceDeleteChannel, id),
+  importSoldComps: () => ipcRenderer.invoke(MarketplaceImportCompsChannel),
   getSettings: () => ipcRenderer.invoke(SettingsGetChannel),
   setSettings: (partial) => ipcRenderer.invoke(SettingsSetChannel, partial),
   exportDatabaseBackup: () => ipcRenderer.invoke(BackupExportChannel),

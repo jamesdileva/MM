@@ -28,6 +28,15 @@ export const MarketplaceCreateChannel = 'marketplace:create';
 export const MarketplaceUpdateStatusChannel = 'marketplace:update-status';
 export const MarketplaceUpdatePricesChannel = 'marketplace:update-prices';
 export const MarketplaceDeleteChannel = 'marketplace:delete';
+export const MarketplaceImportCompsChannel = 'marketplace:import-comps';
+
+export interface ImportCompsResult {
+  cancelled: boolean;
+  parsed: number;
+  skipped: number;
+  matched: { itemId: string; title: string; medianPrice: number; compCount: number }[];
+  unmatched: number;
+}
 
 export interface CreateMarketplaceItemPayload {
   title: string;
@@ -148,6 +157,7 @@ export interface MoneyOSBridge {
     patch: UpdateMarketplacePricesPayload,
   ) => Promise<MarketplaceItem | null>;
   deleteMarketplaceItem: (id: string) => Promise<boolean>;
+  importSoldComps: () => Promise<ImportCompsResult>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;

@@ -138,6 +138,13 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     updateMarketplaceStatus: async () => null,
     updateMarketplacePrices: async () => null,
     deleteMarketplaceItem: async () => false,
+    importSoldComps: async () => ({
+      cancelled: true,
+      parsed: 0,
+      skipped: 0,
+      matched: [],
+      unmatched: 0,
+    }),
     getRecommendations: async () => ({ recommendations: [], trends: [] }),
     listPossibleDuplicates: async () => [],
     dismissPossibleDuplicate: async () => [],
@@ -515,6 +522,20 @@ describe('Money OS dashboard', () => {
         expect.objectContaining({ title: 'Another console', askingPrice: 80, platform: 'ebay' }),
       ),
     );
+  });
+
+  it('imports sold comps through the bridge and reports matches', async () => {
+    const importSoldComps = vi.fn(async () => ({
+      cancelled: false,
+      parsed: 12,
+      skipped: 1,
+      matched: [{ itemId: 'm1', title: 'Retro console', medianPrice: 200, compCount: 3 }],
+      unmatched: 0,
+    }));
+    installBridge({ importSoldComps });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Import sold comps/ }));
+    expect(await screen.findByText(/Comps: parsed 12, skipped 1, matched 1 watch/)).toBeTruthy();
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {
