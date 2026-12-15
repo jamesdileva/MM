@@ -20,15 +20,24 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 | # | Decision | Options | Needed by |
 |---|---|---|---|
-| D1 | Language | TypeScript from the start (recommended) vs plain JS +types later | Sprint 0 scaffold |
-| D2 | SQLite access | Drizzle ORM vs better-sqlite3 (direct) | Sprint 0/1 |
-| D3 | Styling | CSS Modules vs Tailwind | Sprint 0 |
+| D1 | Language | **Tentative: TypeScript** — used extensively across other projects (TS 5.x/6.x); not installed globally, will be project-local in Sprint 0 | Sprint 0 scaffold |
+| D2 | SQLite access | **Tentative: better-sqlite3** — used in Agents/Card-Game/AI-Playground/airadio/cognitive-gym (v12–13), incl. an Electron app; Drizzle has **never** been used (0 matches in `Projects/**/package.json`). Node 24 `node:sqlite` exists but is experimental — not recommended for Electron main | Sprint 0/1 |
+| D3 | Styling | **Tentative: CSS Modules** (per preference; Tailwind v3/v4 experience exists in Card-Game/betsim/cognitive-gym if revisited) | Sprint 0 |
 | D4 | License | e.g. MIT vs proprietary/all-rights-reserved | Before first public release |
-| D5 | Test runner + lint/format | e.g. Vitest + ESLint + Prettier | Sprint 0 |
+| D5 | Test runner + lint/format | **Tentative: Vitest + ESLint + Prettier** — Vitest is the standard across other projects; typescript-eslint also used (betsim, AI-Playground, cognitive-gym). Nothing installed globally (`tsc`/`vitest`/`eslint`/`prettier` not on PATH) — all project-local in Sprint 0 | Sprint 0 |
 | D6 | Folder naming | Architecture shows `money-os/` root; repo root is the project root — keep diagrams aspirational, code lives at repo root | Sprint 0 |
 | D7 | Driver-in-loop automation scope (deferred) | Tentative: aids/guides/pre-fills with the user as driver/submitter; ToS safety judged per source. Full participation automation rejected for now (contradicts `architecture.md:13`). See entry below | Discuss before Sprint 3/4 scraper+UI work |
 
 ---
+
+## 2026-12-14 — Environment inventory for D1–D5
+
+- **Why:** Decisions D1–D5 should follow actual machine/experience, not guesses.
+- **Findings:** Node `v24.14.1`, npm `11.11.0`. Globals: only `@opencode/cli`, `opencode-ai`, `openclaw`, `wscat`, `windows-build-tools` — **no** `tsc`, `tailwindcss`, `vitest`, `jest`, `eslint`, `prettier`, `drizzle-kit`, pnpm/yarn/bun on PATH. MM itself has no `package.json`/`node_modules` yet. Across `C:\Users\j\Projects\*\package.json`: TypeScript and Vitest are everywhere; better-sqlite3 in 5+ projects (incl. Electron); Tailwind in Card-Game/betsim/cognitive-gym; Drizzle in **none**. Node 24 built-in `node:sqlite` loads but warns experimental.
+- **Decision (tentative, confirm at commit):** D1 TypeScript, D2 better-sqlite3, D3 CSS Modules, D5 Vitest + ESLint + Prettier — all installed project-locally in Sprint 0. Global installs avoided (pinned per-project deps are best practice anyway).
+- **Outcome:** D1–D3, D5 marked tentative in the table above.
+- **Commits:** _pending_
+- **Lesson / follow-up:** "Have I used X" ≠ "X is installed globally" — check both; Sprint 0 installs locally regardless.
 
 ## 2026-12-14 — Automation scope discussion (deferred)
 
