@@ -47,6 +47,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Sprint 31 planning: optional Ollama-powered assistant
+
+- **Why:** User asked to activate the deferred LLM item via local Ollama (llama3.1:8b verified installed + serving on this machine 2026-12-15), toggleable, to sort/show best offers with explanations.
+- **Decision:** Opt-in only (`llmEnabled` default false). Context is a compact JSON digest of already-local data (top scored/expiring items, watches, income total) sent solely to 127.0.0.1:11434. Deterministic refs (top context items) ground the UI chips regardless of model prose. Any failure (off, model missing, timeout, HTTP error) falls back to the Sprint 29 deterministic assistant with a visible warning — the LLM never becomes a hard dependency. Models are never auto-downloaded.
+- **Alternatives considered:** Cloud LLM APIs (keys + data leaving device — rejected); always-on LLM (surprise network/process dependency); renderer-side fetch to Ollama (CORS/blocked from file:// origin — main-process client is correct).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Release as patch v0.7.1 if the live matrix passes; otherwise fold into next minor.
+
 ## 2026-12-15 — Sprint 30: Phase 7 release (v0.7.0)
 
 - **Outcome:** ✅ Done — audit revisited (non-force fix no-op; residual 16 = tar high + cheerio/builder transitives, build-time or hardcoded-selector only, documented), installer rebuilt at 0.7.0 (364.8 MB, unsigned; signing/auto-update remain future polish), final CDP matrix: assistant ask answered live, all 13 sources ran (CoinDesk +1 new), market snapshots recorded, 155 items. 199/199 tests.

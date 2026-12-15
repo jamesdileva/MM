@@ -39,6 +39,8 @@ describe('settings service', () => {
       currency: 'EUR',
       scraperFrequency: 'daily',
       notificationsEnabled: true,
+      llmEnabled: false,
+      llmModel: 'llama3.1:8b',
     });
     expect(getSettings(db)).toEqual(updated);
   });
@@ -54,6 +56,21 @@ describe('settings service', () => {
     expect(settings.theme).toBe('dark');
     expect(settings.currency).toBe('USD');
     expect(settings.country).toBe('');
+  });
+
+  it('persists LLM settings and sanitizes invalid stored models', () => {
+    const updated = setSettings(db, { llmEnabled: true, llmModel: 'qwen2.5:7b' }, NOW);
+    expect(updated.llmEnabled).toBe(true);
+    expect(updated.llmModel).toBe('qwen2.5:7b');
+
+    const upsert = db.prepare(
+      'INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)',
+    );
+    upsert.run('llmModel', 'bad model!; rm', NOW);
+    upsert.run('llmEnabled', 'junk', NOW);
+    const sanitized = getSettings(db);
+    expect(sanitized.llmModel).toBe('llama3.1:8b');
+    expect(sanitized.llmEnabled).toBe(false);
   });
 
   it('only changes provided keys', () => {

@@ -288,6 +288,14 @@ Unification phase: the dashboard, analytics, recommendations, watchlists, and po
 
 ---
 
+## Sprint 31 — Optional local LLM assistant (Ollama)
+**Status:** Active (2026-12-15) — off by default; sends only a compact summary of the user's local opportunities to their own Ollama process (127.0.0.1:11434) when explicitly enabled and asked. Any Ollama/model/network failure falls back to the Sprint 29 deterministic assistant with a visible warning. Default model `llama3.1:8b` (verified present on the dev machine 2026-12-15; settings-editable, never downloaded automatically).
+- **In:** Ollama client (chat + tags, timeouts, typed errors); settings `llmEnabled`/`llmModel`; `askAssistantWithLlm` (context = top scored + expiring + watches + income; deterministic refs); IPC ask-llm/status (validated); Assistant panel toggle + model/status display + mode badge; fixture tests with fake fetch.
+- **Out:** Auto-downloading models; cloud LLMs; sending data anywhere but localhost; background LLM runs (only on explicit Ask).
+- **Acceptance:** Disabled ⇒ zero LLM calls (test); fake-Ollama success ⇒ mode=llm with ranked refs; failure ⇒ deterministic fallback + warning; CDP live: toggle on, ask "best offers", real llama3.1:8b answer or graceful fallback shown.
+
+---
+
 ## Parking lot (do not scope until Phase 1 ships)
 
 | Phase (architecture.md) | Contents | Trigger to plan |

@@ -2,8 +2,10 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { askAssistant, buildTodayBriefing } from './assistant';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { askAssistant, askAssistantWithLlm, buildTodayBriefing } from './assistant';
+import { setSettings } from './settings';
+import type { FetchLike } from './scrapers/http';
 import { initializeDatabase } from './database';
 import { addIncomeEntry } from './income';
 import { addMarketWatch, recordSnapshots } from './marketData';
@@ -139,6 +141,52 @@ describe('local assistant', () => {
 
     const none = askAssistant(db, 'zzzqqq nothing matches', { now: NOW });
     expect(none.answer).toContain('No open matches');
+  });
+
+  it('LLM disabled: zero model calls, deterministic fallback with warning', async () => {
+    const fetchFn = vi.fn<FetchLike>(async () => {
+      throw new Error('must not be called');
+    });
+    const answer = await askAssistantWithLlm(db, 'what is expiring?', {
+      fetchFn,
+      now: NOW,
+    });
+    expect(fetchFn).not.toHaveBeenCalled();
+    expect(answer.mode).toBe('fallback');
+    expect(answer.warning).toContain('Local LLM is off');
+    expect(answer.answer).toContain('expire within 7 days');
+  });
+
+  it('LLM enabled: local model answer with deterministic refs on success', async () => {
+    setSettings(db, { llmEnabled: true, llmModel: 'llama3.1:8b' });
+    const fetchFn: FetchLike = async () =>
+      ({
+        status: 200,
+        headers: { get: () => null },
+        text: async () =>
+          JSON.stringify({
+            message: { content: 'Best now: Quick cashback card — high score and expires soon.' },
+          }),
+      }) as Awaited<ReturnType<FetchLike>>;
+    const answer = await askAssistantWithLlm(db, 'show best offers', { fetchFn, now: NOW });
+    expect(answer.mode).toBe('llm');
+    expect(answer.model).toBe('llama3.1:8b');
+    expect(answer.answer).toContain('Quick cashback card');
+    expect(answer.results.length).toBeGreaterThan(0);
+  });
+
+  it('LLM failure falls back deterministically with warning', async () => {
+    setSettings(db, { llmEnabled: true });
+    const fetchFn: FetchLike = async () =>
+      ({
+        status: 500,
+        headers: { get: () => null },
+        text: async () => 'server boom',
+      }) as Awaited<ReturnType<FetchLike>>;
+    const answer = await askAssistantWithLlm(db, 'what is expiring?', { fetchFn, now: NOW });
+    expect(answer.mode).toBe('fallback');
+    expect(answer.warning).toContain('HTTP 500');
+    expect(answer.answer).toContain('expire within 7 days');
   });
 
   it('briefing aggregates freshness, expiry, top rec, and income', () => {

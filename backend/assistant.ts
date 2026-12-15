@@ -7,8 +7,11 @@ import { listMarketWatches, listMarketWatchesWithLatest } from './marketData';
 import { listAllOpportunities } from './opportunities';
 import { listDividendEvents } from './portfolio';
 import { getRecommendations } from './recommendations';
-import { withScore } from './scoring';
+import { expectedHourlyValue, withScore } from './scoring';
 import { watchKeywords } from './scrapers/watchNews';
+import { searchOpportunities } from './engine';
+import { getSettings } from './settings';
+import { chatWithOllama, type OllamaClientOptions } from './ollama';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HELP_TEXT =
@@ -220,4 +223,100 @@ export function buildTodayBriefing(
     topRecommendationTitle: recommendations[0]?.opportunity.title ?? null,
     incomeThisMonth: getIncomeSummary(db, now).totalThisMonth,
   };
+}
+
+function round2(value: number | null): number | null {
+  return value === null ? null : Math.round(value * 100) / 100;
+}
+
+/**
+ * LLM-backed assistant (Sprint 31): when enabled in settings, sends a
+ * compact digest of the user's own top/expiring opportunities to their
+ * local Ollama process only. Any failure falls back to the deterministic
+ * assistant with a visible warning — the LLM is never a hard dependency.
+ */
+export async function askAssistantWithLlm(
+  db: Database.Database,
+  question: string,
+  options: OllamaClientOptions & { now?: Date | string } = {},
+): Promise<AssistantAnswer> {
+  const settings = getSettings(db);
+  const fallback = (warning: string): AssistantAnswer => ({
+    ...askAssistant(db, question, { now: options.now }),
+    mode: 'fallback',
+    warning,
+  });
+
+  if (!settings.llmEnabled) {
+    return fallback('Local LLM is off — showing the deterministic answer.');
+  }
+
+  try {
+    const top = searchOpportunities(db, { status: 'open' }).slice(0, 8);
+    const expiring = searchOpportunities(db, {
+      status: 'open',
+      expiringWithinDays: 7,
+    }).slice(0, 5);
+    const byId = new Map<string, Opportunity>();
+    for (const item of [...top, ...expiring]) {
+      byId.set(item.id, item);
+    }
+    const contextItems = [...byId.values()];
+    const context = {
+      opportunities: contextItems.map((o) => ({
+        id: o.id,
+        title: o.title,
+        category: o.category,
+        reward: o.reward,
+        rewardType: o.rewardType,
+        minutes: o.estimatedMinutes,
+        difficulty: o.difficulty,
+        risk: o.risk,
+        probability: o.probability,
+        score: round2(o.score),
+        hourlyEstimate: round2(expectedHourlyValue(o)),
+        expiresAt: o.expiration,
+        source: o.source,
+      })),
+      watches: listMarketWatchesWithLatest(db)
+        .slice(0, 10)
+        .map((w) => ({
+          symbol: w.symbol,
+          kind: w.kind,
+          latestValue: w.latestValue,
+          unit: w.latestUnit,
+          observedAt: w.latestObservedAt,
+        })),
+      incomeThisMonth: getIncomeSummary(db, options.now).totalThisMonth,
+    };
+
+    const answerText = await chatWithOllama(
+      { fetchFn: options.fetchFn, baseUrl: options.baseUrl, model: settings.llmModel },
+      [
+        {
+          role: 'system',
+          content:
+            'You are the Money OS assistant running locally. Answer using ONLY the JSON context provided. ' +
+            'Rank the best opportunities for the user and explain each pick in one sentence citing its score, hourly value, probability, or expiry from the context. ' +
+            'Never invent prices, urls, or deadlines. Be concise.',
+        },
+        {
+          role: 'user',
+          content: `Question: ${question}\nContext:\n${JSON.stringify(context)}`,
+        },
+      ],
+    );
+
+    return {
+      intent: 'llm',
+      answer: answerText,
+      results: contextItems.slice(0, 3).map((o) => ({ id: o.id, title: o.title })),
+      mode: 'llm',
+      model: settings.llmModel,
+    };
+  } catch (err) {
+    return fallback(
+      `Local LLM unavailable (${settings.llmModel}): ${err instanceof Error ? err.message : String(err)} — showing deterministic answer.`,
+    );
+  }
 }

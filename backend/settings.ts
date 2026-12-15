@@ -34,6 +34,12 @@ function sanitizeValue(key: SettingsKey, value: string): string {
     case 'notificationsEnabled':
       // Anything but an explicit 'false' falls back to the enabled default.
       return value === 'false' ? 'false' : 'true';
+    case 'llmEnabled':
+      return value === 'true' ? 'true' : 'false';
+    case 'llmModel': {
+      const trimmed = value.trim();
+      return /^[A-Za-z0-9._:-]{1,100}$/.test(trimmed) ? trimmed : DEFAULT_SETTINGS.llmModel;
+    }
   }
 }
 
@@ -50,6 +56,8 @@ export function getSettings(db: Database.Database): AppSettings {
     currency: DEFAULT_SETTINGS.currency,
     scraperFrequency: DEFAULT_SETTINGS.scraperFrequency,
     notificationsEnabled: String(DEFAULT_SETTINGS.notificationsEnabled),
+    llmEnabled: String(DEFAULT_SETTINGS.llmEnabled),
+    llmModel: DEFAULT_SETTINGS.llmModel,
   };
   (Object.keys(DEFAULT_SETTINGS) as SettingsKey[]).forEach((key) => {
     const raw = stored.get(key);
@@ -63,6 +71,8 @@ export function getSettings(db: Database.Database): AppSettings {
     currency: storage.currency,
     scraperFrequency: storage.scraperFrequency as ScraperFrequency,
     notificationsEnabled: storage.notificationsEnabled === 'true',
+    llmEnabled: storage.llmEnabled === 'true',
+    llmModel: storage.llmModel,
   };
 }
 
@@ -115,7 +125,7 @@ export function setSettings(
   const apply = db.transaction(() => {
     (Object.keys(DEFAULT_SETTINGS) as SettingsKey[]).forEach((key) => {
       const value = partial[key];
-      if (key === 'notificationsEnabled' && typeof value === 'boolean') {
+      if ((key === 'notificationsEnabled' || key === 'llmEnabled') && typeof value === 'boolean') {
         upsert.run(key, String(value), updatedAt);
       } else if (typeof value === 'string') {
         upsert.run(key, sanitizeValue(key, value), updatedAt);

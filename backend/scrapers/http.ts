@@ -8,7 +8,12 @@ export interface FetchLikeResponse {
 
 export type FetchLike = (
   url: string,
-  init?: { method?: string; headers?: Record<string, string>; signal?: AbortSignal },
+  init?: {
+    method?: string;
+    headers?: Record<string, string>;
+    body?: string;
+    signal?: AbortSignal;
+  },
 ) => Promise<FetchLikeResponse>;
 
 export class ScraperHttpError extends Error {

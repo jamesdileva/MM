@@ -112,6 +112,8 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
       currency: 'USD',
       scraperFrequency: 'manual',
       notificationsEnabled: true,
+      llmEnabled: false,
+      llmModel: 'llama3.1:8b',
     }),
     setSettings: async () => ({
       theme: 'dark',
@@ -119,6 +121,8 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
       currency: 'USD',
       scraperFrequency: 'manual',
       notificationsEnabled: true,
+      llmEnabled: false,
+      llmModel: 'llama3.1:8b',
     }),
     listScrapers: async () => [],
     setSourceEnabled: async () => [],
@@ -297,6 +301,8 @@ describe('Money OS dashboard', () => {
         currency: 'USD',
         scraperFrequency: 'manual' as const,
         notificationsEnabled: true,
+        llmEnabled: false,
+        llmModel: 'llama3.1:8b',
         ...partial,
       }),
     );
@@ -317,6 +323,8 @@ describe('Money OS dashboard', () => {
         currency: 'USD',
         scraperFrequency: 'manual' as const,
         notificationsEnabled: true,
+        llmEnabled: false,
+        llmModel: 'llama3.1:8b',
         ...partial,
       }),
     );

@@ -13,6 +13,10 @@ export interface AppSettings {
   scraperFrequency: ScraperFrequency;
   /** Local OS notifications after refresh runs (new scored items, ≤7d expiries). Off claims nothing. */
   notificationsEnabled: boolean;
+  /** Optional local Ollama assistant (1234-style localhost only); off by default, never auto-downloads models. */
+  llmEnabled: boolean;
+  /** Ollama model name, e.g. 'llama3.1:8b'. */
+  llmModel: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -21,6 +25,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   currency: 'USD',
   scraperFrequency: 'manual',
   notificationsEnabled: true,
+  llmEnabled: false,
+  llmModel: 'llama3.1:8b',
 };
 
 export const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD'] as const;

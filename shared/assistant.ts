@@ -9,6 +9,10 @@ export interface AssistantAnswer {
   intent: string;
   answer: string;
   results: AssistantResultRef[];
+  /** 'llm' when generated locally by Ollama; 'fallback' when deterministic ran after an LLM failure/off state. */
+  mode?: 'llm' | 'fallback';
+  model?: string;
+  warning?: string;
 }
 
 export interface TodayBriefing {
