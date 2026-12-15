@@ -55,17 +55,6 @@ Examples:
 
 ---
 
-## Safe
-
-Money OS assists users.
-
-It does NOT:
-
-- automate account creation
-- bypass terms of service
-- create fake accounts
-- exploit reward systems
-- automate financial transactions
 
 ---
 
