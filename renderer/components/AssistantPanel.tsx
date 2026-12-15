@@ -46,11 +46,8 @@ export default function AssistantPanel({
       <h2 className={styles.title}>Assistant</h2>
       {briefing ? (
         <p className={styles.briefing}>
-          Today: {briefing.newLast7Days} new this week · {briefing.expiringSoon7Days} expiring
-          ≤7d
-          {briefing.topRecommendationTitle
-            ? ` · Top pick: ${briefing.topRecommendationTitle}`
-            : ''}
+          Today: {briefing.newLast7Days} new this week · {briefing.expiringSoon7Days} expiring ≤7d
+          {briefing.topRecommendationTitle ? ` · Top pick: ${briefing.topRecommendationTitle}` : ''}
           {briefing.incomeThisMonth > 0
             ? ` · Income this month ${formatMoneyAmount(briefing.incomeThisMonth, currency)}`
             : ''}

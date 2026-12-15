@@ -13,15 +13,8 @@ import { addDividendEvent } from './portfolio';
 
 const NOW = '2026-12-14T12:00:00.000Z';
 
-function insertAt(
-  db: Database.Database,
-  raw: RawOpportunityInput,
-  createdAt: string,
-): string {
-  const result = insertOpportunity(
-    db,
-    normalizeOpportunity(raw, { now: () => createdAt }),
-  );
+function insertAt(db: Database.Database, raw: RawOpportunityInput, createdAt: string): string {
+  const result = insertOpportunity(db, normalizeOpportunity(raw, { now: () => createdAt }));
   if (result.outcome !== 'inserted') {
     throw new Error('expected insert');
   }
@@ -79,7 +72,14 @@ describe('local assistant', () => {
 
     const btc = addMarketWatch(db, { symbol: 'BTC', kind: 'crypto' });
     recordSnapshots(db, [
-      { symbol: 'BTC', kind: 'crypto', value: 50000, unit: 'USD', observedAt: '2026-12-14', source: 'coinbase-rates' },
+      {
+        symbol: 'BTC',
+        kind: 'crypto',
+        value: 50000,
+        unit: 'USD',
+        observedAt: '2026-12-14',
+        source: 'coinbase-rates',
+      },
     ]);
     void btc;
 
@@ -116,7 +116,9 @@ describe('local assistant', () => {
   });
 
   it('income and dividend intents use ledger/schedules', () => {
-    expect(askAssistant(db, 'how much income this month?', { now: NOW }).answer).toContain('$25.00');
+    expect(askAssistant(db, 'how much income this month?', { now: NOW }).answer).toContain(
+      '$25.00',
+    );
     const div = askAssistant(db, 'upcoming dividends', { now: NOW });
     expect(div.intent).toBe('dividends');
     expect(div.answer).toContain('2026-12-17');

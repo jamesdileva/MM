@@ -52,10 +52,7 @@ export function askAssistant(
   questionRaw: string,
   options: { now?: Date | string } = {},
 ): AssistantAnswer {
-  const now =
-    options.now instanceof Date
-      ? options.now
-      : new Date(options.now ?? Date.now());
+  const now = options.now instanceof Date ? options.now : new Date(options.now ?? Date.now());
   const question = questionRaw.trim();
   const lower = question.toLowerCase();
   const help: AssistantAnswer = { intent: 'help', answer: HELP_TEXT, results: [] };
@@ -71,7 +68,9 @@ export function askAssistant(
     const expiring = open
       .map((o) => ({ opportunity: o, days: daysUntil(o.expiration, now) }))
       .filter((x) => x.days !== null && x.days >= 0 && x.days <= 7)
-      .sort((a, b) => (a.days as number) - (b.days as number) || byScore(a.opportunity, b.opportunity))
+      .sort(
+        (a, b) => (a.days as number) - (b.days as number) || byScore(a.opportunity, b.opportunity),
+      )
       .map((x) => x.opportunity);
     return {
       intent: 'expiring',
@@ -95,7 +94,10 @@ export function askAssistant(
         upcoming.length === 0
           ? 'No upcoming dividends tracked. Add schedules in the Paper portfolio panel.'
           : `Upcoming dividends: ${upcoming
-              .map((d) => `${d.symbol} ex ${d.exDate} $${d.amountPerShare.toFixed(2)}/share (pay ${d.payDate})`)
+              .map(
+                (d) =>
+                  `${d.symbol} ex ${d.exDate} $${d.amountPerShare.toFixed(2)}/share (pay ${d.payDate})`,
+              )
               .join('; ')}.`,
       results: [],
     };
@@ -158,9 +160,7 @@ export function askAssistant(
   }
 
   // Best-in-category intent.
-  const categories = [...new Set(all.map((o) => o.category))].sort(
-    (a, b) => b.length - a.length,
-  );
+  const categories = [...new Set(all.map((o) => o.category))].sort((a, b) => b.length - a.length);
   const category = categories.find((c) => lower.includes(c.toLowerCase()));
   if (category && /\b(best|top)\b/.test(lower)) {
     const ranked = open
@@ -211,10 +211,7 @@ export function buildTodayBriefing(
   db: Database.Database,
   options: { now?: Date | string } = {},
 ): TodayBriefing {
-  const now =
-    options.now instanceof Date
-      ? options.now
-      : new Date(options.now ?? Date.now());
+  const now = options.now instanceof Date ? options.now : new Date(options.now ?? Date.now());
   const analytics = getAnalytics(db, { now });
   const recommendations = getRecommendations(db, { now, limit: 1 });
   return {
