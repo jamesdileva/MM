@@ -25,22 +25,21 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function DetailsPanel({
-  opportunity,
-  onClose,
-  onStatusChange,
-}: DetailsPanelProps) {
+export default function DetailsPanel({ opportunity, onClose, onStatusChange }: DetailsPanelProps) {
   return (
     <aside className={styles.panel} aria-label="Opportunity details">
       <div className={styles.headingRow}>
         <h2 className={styles.title}>{opportunity.title}</h2>
-        <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close details">
+        <button
+          type="button"
+          className={styles.closeButton}
+          onClick={onClose}
+          aria-label="Close details"
+        >
           ×
         </button>
       </div>
-      <p className={styles.description}>
-        {opportunity.description || 'No description provided.'}
-      </p>
+      <p className={styles.description}>{opportunity.description || 'No description provided.'}</p>
       <dl className={styles.rows}>
         <Row label="Reward" value={`${formatReward(opportunity)} (${opportunity.rewardType})`} />
         <Row label="Score" value={formatScore(opportunity.score)} />
@@ -58,12 +57,7 @@ export default function DetailsPanel({
         <Row label="Updated" value={formatDate(opportunity.updatedAt)} />
       </dl>
       {opportunity.url ? (
-        <a
-          className={styles.sourceLink}
-          href={opportunity.url}
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a className={styles.sourceLink} href={opportunity.url} target="_blank" rel="noreferrer">
           Open official page
         </a>
       ) : (

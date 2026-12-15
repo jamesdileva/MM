@@ -155,9 +155,7 @@ describe('Money OS dashboard', () => {
     expect(screen.getByRole('link', { name: /Open official page/ })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Close details' }));
-    await waitFor(() =>
-      expect(screen.queryByText('Everyday card bonus description')).toBeNull(),
-    );
+    await waitFor(() => expect(screen.queryByText('Everyday card bonus description')).toBeNull());
   });
 
   it('changes status through the bridge and reloads', async () => {
@@ -171,9 +169,7 @@ describe('Money OS dashboard', () => {
 
     await waitFor(() => expect(setOpportunityStatus).toHaveBeenCalled());
     expect(setOpportunityStatus).toHaveBeenCalledWith(expect.any(String), 'favorite');
-    await waitFor(() =>
-      expect(searchOpportunities.mock.calls.length).toBeGreaterThan(callsBefore),
-    );
+    await waitFor(() => expect(searchOpportunities.mock.calls.length).toBeGreaterThan(callsBefore));
   });
 
   it('runs scrapers on refresh click and reports the summary', async () => {
@@ -194,9 +190,7 @@ describe('Money OS dashboard', () => {
     render(<App />);
     const button = await screen.findByRole('button', { name: /Refresh government notices/ });
     fireEvent.click(button);
-    expect(
-      await screen.findByText(/Refreshed: fetched 3, inserted 2, duplicates 1/),
-    ).toBeTruthy();
+    expect(await screen.findByText(/Refreshed: fetched 3, inserted 2, duplicates 1/)).toBeTruthy();
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {

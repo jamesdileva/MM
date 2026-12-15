@@ -15,12 +15,13 @@ interface OpportunityCardProps {
   selected?: boolean;
 }
 
-const STATUS_ACTIONS: { status: OpportunityStatus; label: string; hideWhen: OpportunityStatus }[] = [
-  { status: 'completed', label: 'Completed', hideWhen: 'completed' },
-  { status: 'ignored', label: 'Ignore', hideWhen: 'ignored' },
-  { status: 'favorite', label: 'Favorite', hideWhen: 'favorite' },
-  { status: 'open', label: 'Reopen', hideWhen: 'open' },
-];
+const STATUS_ACTIONS: { status: OpportunityStatus; label: string; hideWhen: OpportunityStatus }[] =
+  [
+    { status: 'completed', label: 'Completed', hideWhen: 'completed' },
+    { status: 'ignored', label: 'Ignore', hideWhen: 'ignored' },
+    { status: 'favorite', label: 'Favorite', hideWhen: 'favorite' },
+    { status: 'open', label: 'Reopen', hideWhen: 'open' },
+  ];
 
 export function StatusButtons({
   opportunity,

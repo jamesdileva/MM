@@ -36,10 +36,7 @@ function byExpiringAsc(a: Opportunity, b: Opportunity): number {
   return ea - eb || byScoreDesc(a, b);
 }
 
-export function sortOpportunities(
-  items: Opportunity[],
-  sort: DashboardSort,
-): Opportunity[] {
+export function sortOpportunities(items: Opportunity[], sort: DashboardSort): Opportunity[] {
   const sorted = [...items];
   switch (sort) {
     case 'reward':

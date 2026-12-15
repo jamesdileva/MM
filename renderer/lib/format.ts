@@ -48,7 +48,9 @@ function toDate(value: Date | string): Date {
 }
 
 function utcDayNumber(date: Date): number {
-  return Math.floor(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86400000);
+  return Math.floor(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) / 86400000,
+  );
 }
 
 /** Whole calendar days from `now` until expiration (negative = past), or null. */

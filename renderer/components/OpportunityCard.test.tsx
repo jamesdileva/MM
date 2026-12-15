@@ -40,11 +40,7 @@ describe('OpportunityCard', () => {
     const onSelect = vi.fn();
     const onStatusChange = vi.fn();
     render(
-      <OpportunityCard
-        opportunity={sample}
-        onSelect={onSelect}
-        onStatusChange={onStatusChange}
-      />,
+      <OpportunityCard opportunity={sample} onSelect={onSelect} onStatusChange={onStatusChange} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Quick card cashback' }));
     expect(onSelect).toHaveBeenCalledWith(sample);

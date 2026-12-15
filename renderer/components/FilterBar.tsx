@@ -43,14 +43,14 @@ export default function FilterBar({
   onSortChange,
 }: FilterBarProps) {
   const expiringValue =
-    filter.expiringWithinDays === 7
-      ? '7'
-      : filter.expiringWithinDays === 30
-        ? '30'
-        : '';
+    filter.expiringWithinDays === 7 ? '7' : filter.expiringWithinDays === 30 ? '30' : '';
 
   return (
-    <form className={styles.bar} aria-label="Opportunity filters" onSubmit={(e) => e.preventDefault()}>
+    <form
+      className={styles.bar}
+      aria-label="Opportunity filters"
+      onSubmit={(e) => e.preventDefault()}
+    >
       <label className={styles.field}>
         <span>Search</span>
         <input
