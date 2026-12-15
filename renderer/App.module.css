@@ -36,3 +36,18 @@
   font-size: 1rem;
   font-weight: 600;
 }
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.listItem {
+  color: var(--text-muted);
+}
+
+.listItem strong {
+  color: var(--text);
+}

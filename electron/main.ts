@@ -2,7 +2,9 @@ import { app, BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { getSchemaVersion, initializeDatabase } from '../backend/database';
-import { DbPingChannel } from '../shared/ipc';
+import { listOpportunities } from '../backend/opportunities';
+import { loadSeedOpportunities } from '../backend/seed';
+import { DbPingChannel, OpportunitiesListChannel } from '../shared/ipc';
 
 let db: Database.Database | null = null;
 
@@ -33,11 +35,17 @@ function createWindow(): void {
 app.whenReady().then(() => {
   const dbPath = join(app.getPath('userData'), 'money-os.db');
   db = initializeDatabase(dbPath);
+  const seedSummary = loadSeedOpportunities(db);
+  console.info(
+    `[money-os] seed loaded: ${seedSummary.inserted} inserted, ${seedSummary.duplicates} duplicates, ${seedSummary.failures.length} failures`,
+  );
 
   ipcMain.handle(DbPingChannel, () => ({
     initialized: db !== null,
     schemaVersion: db ? getSchemaVersion(db) : 0,
   }));
+
+  ipcMain.handle(OpportunitiesListChannel, () => (db ? listOpportunities(db) : []));
 
   createWindow();
 
