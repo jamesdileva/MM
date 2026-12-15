@@ -152,7 +152,7 @@ describe('Money OS dashboard', () => {
     }
     const stats = screen.getByLabelText('Statistics');
     expect(within(stats).getByText('$410')).toBeTruthy();
-    expect(within(stats).getByText('Open reward potential')).toBeTruthy();
+    expect(within(stats).getByText('Open rewards (stated caps)')).toBeTruthy();
     expect(screen.getByText(/Local SQLite database ready/)).toBeTruthy();
   });
 
@@ -263,6 +263,49 @@ describe('Money OS dashboard', () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: /Backup database/ }));
     expect(await screen.findByText(/Database backup saved to/)).toBeTruthy();
+  });
+
+  it('lists sources with last-run info and toggles them through the bridge', async () => {
+    const enabledSteam = {
+      id: 'steam-specials',
+      name: 'Steam specials',
+      homepageUrl: 'https://store.steampowered.com',
+      enabled: true,
+      lastRunAt: '2026-12-14T12:00:00.000Z',
+      lastInserted: 10,
+      lastError: null,
+    };
+    const setSourceEnabled = vi.fn(async () => [
+      { ...enabledSteam, enabled: true },
+    ]);
+    installBridge({
+      listScrapers: async () => [
+        {
+          id: 'federal-register',
+          name: 'Federal Register (IRS)',
+          homepageUrl: 'https://www.federalregister.gov',
+          enabled: true,
+          lastRunAt: '2026-12-14T10:00:00.000Z',
+          lastInserted: 5,
+          lastError: null,
+        },
+        { ...enabledSteam, enabled: false, lastRunAt: null, lastInserted: null },
+      ],
+      setSourceEnabled,
+      getSchedulerStatus: async () => ({
+        frequency: 'hourly',
+        running: false,
+        nextRunAt: '2026-12-14T13:00:00.000Z',
+        lastRunAt: '2026-12-14T12:00:00.000Z',
+      }),
+    });
+    render(<App />);
+    expect(await screen.findByText(/Federal Register \(IRS\)/)).toBeTruthy();
+    expect(screen.getByText(/Last run 2026-12-14 · \+5 new/)).toBeTruthy();
+    expect(screen.getByText(/Next scheduled refresh:/)).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText(/Steam specials/));
+    await waitFor(() => expect(setSourceEnabled).toHaveBeenCalledWith('steam-specials', true));
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {

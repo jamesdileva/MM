@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { OpportunityFilter } from '../shared/ipc';
+import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import DetailsPanel from './components/DetailsPanel';
 import FilterBar from './components/FilterBar';
 import OpportunityCard from './components/OpportunityCard';
 import SettingsPanel from './components/SettingsPanel';
+import SourcesPanel from './components/SourcesPanel';
 import { useOpportunities } from './hooks/useOpportunities';
 import { formatReward } from './lib/format';
 import {
@@ -84,8 +86,44 @@ export default function App() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [settings, setSettings] = useState<AppSettings>({ ...DEFAULT_SETTINGS });
   const [dataMessage, setDataMessage] = useState<string | null>(null);
+  const [scraperSources, setScraperSources] = useState<ScraperSourceStatus[]>([]);
+  const [schedulerStatus, setSchedulerStatus] = useState<SchedulerStatus | null>(null);
 
   const { feed, openItems, allItems, loading, error, reload } = useOpportunities(filter);
+
+  const loadSources = useCallback(async (): Promise<void> => {
+    const bridge = window.moneyOS;
+    if (!bridge) {
+      return;
+    }
+    try {
+      const [loadedSources, loadedStatus] = await Promise.all([
+        bridge.listScrapers(),
+        bridge.getSchedulerStatus(),
+      ]);
+      setScraperSources(loadedSources);
+      setSchedulerStatus(loadedStatus);
+    } catch {
+      // Status panel is best-effort; dashboard data errors surface separately.
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSources();
+  }, [loadSources]);
+
+  const schedulerLine = useMemo(() => {
+    if (!schedulerStatus) {
+      return 'Scheduled refresh status unavailable.';
+    }
+    if (schedulerStatus.running) {
+      return 'Refresh running…';
+    }
+    if (schedulerStatus.nextRunAt) {
+      return `Next scheduled refresh: ${new Date(schedulerStatus.nextRunAt).toLocaleString()}`;
+    }
+    return 'Scheduled refresh: manual only.';
+  }, [schedulerStatus]);
 
   useEffect(() => {
     const bridge = window.moneyOS;
@@ -197,6 +235,7 @@ export default function App() {
         );
       }
       await reload();
+      await loadSources();
     } catch (err) {
       setRefreshMessage(`Refresh failed: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
@@ -227,6 +266,18 @@ export default function App() {
     }
     try {
       setSettings(await bridge.setSettings({ [key]: value } as Partial<AppSettings>));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleToggleSource(id: string, enabled: boolean): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) {
+      return;
+    }
+    try {
+      setScraperSources(await bridge.setSourceEnabled(id, enabled));
     } catch (err) {
       setActionError(err instanceof Error ? err.message : String(err));
     }
@@ -320,6 +371,13 @@ export default function App() {
         disabled={status.state !== 'ready'}
       />
 
+      <SourcesPanel
+        sources={scraperSources}
+        schedulerLine={schedulerLine}
+        onToggleSource={handleToggleSource}
+        disabled={status.state !== 'ready'}
+      />
+
       <section className={styles.statsGrid} aria-label="Statistics">
         <div className={styles.stat}>
           <span className={styles.statValue}>{stats.open}</span>
@@ -337,7 +395,7 @@ export default function App() {
           <span className={styles.statValue}>
             {formatReward({ reward: stats.potentialReward, rewardType: 'cash' }, settings.currency)}
           </span>
-          <span className={styles.statLabel}>Open reward potential</span>
+          <span className={styles.statLabel}>Open rewards (stated caps)</span>
         </div>
         <div className={styles.stat}>
           <span className={styles.statValue}>{stats.expiringSoon}</span>
