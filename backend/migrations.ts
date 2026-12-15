@@ -55,4 +55,24 @@ export const migrations: Migration[] = [
         ON opportunities (score DESC);
     `,
   },
+  {
+    version: 2,
+    name: 'create_scraper_logs',
+    sql: `
+      CREATE TABLE IF NOT EXISTS scraper_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_id TEXT NOT NULL,
+        started_at TEXT NOT NULL,
+        finished_at TEXT NOT NULL,
+        fetched INTEGER NOT NULL DEFAULT 0,
+        inserted INTEGER NOT NULL DEFAULT 0,
+        duplicates INTEGER NOT NULL DEFAULT 0,
+        failures TEXT NOT NULL DEFAULT '[]',
+        not_modified INTEGER NOT NULL DEFAULT 0 CHECK (not_modified IN (0, 1)),
+        error TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_scraper_logs_source_started
+        ON scraper_logs (source_id, started_at DESC);
+    `,
+  },
 ];
