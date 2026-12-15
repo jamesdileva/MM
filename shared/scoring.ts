@@ -22,6 +22,7 @@ const CATEGORY_PROBABILITIES: Record<string, number> = {
   investment: 0.5,
   education: 0.7,
   software: 0.8,
+  content: 0.6,
   other: 0.7,
 };
 

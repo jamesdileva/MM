@@ -159,13 +159,44 @@ Local-first intelligence only: deterministic rules over the user's own data (no 
 
 ---
 
+## Phase 4 — Content Engine (planned 2026-12-15, after v0.3.0)
+
+Local-first content intelligence: content topics ride the existing Opportunity pipeline (scoring, dedup, notifications, dashboard) instead of a second system. Trend signals are deterministic and consent-based: manual/imported trend seeds first, then velocity computed over the user's own collected corpus — no social-media scraping without per-source D7 reviews, no trend-API keys.
+
+## Sprint 16 — Content topics model + seed topics
+**Goal:** Content opportunities exist as first-class scored items.
+- **In:** `Content` category (normalizer + scoring prior 0.6); seed content topics (blog/YouTube/short-form, sample-labeled); dashboard Content Opportunities section (top scored open content items); platform tags preserved through details.
+- **Out:** External trend ingestion (Sprint 17); content-specific scoring factors (Sprint 18).
+- **Acceptance:** Category/prior/seed/selector tests; live launch seeds new topics idempotently; section renders via CDP.
+- **Status:** Active (2026-12-15)
+
+## Sprint 17 — Trend discovery + topic clustering (internal signals)
+**Goal:** Emerging topics surface from the user's own corpus, not scraped social feeds.
+- **In:** Token/tag clustering over opportunity titles+tags (same-source grouping patterns from Sprint 10); velocity by category/tag (7d vs prior 7d, reusing Sprint 14 trends); generated content-topic candidates with provenance reasons ("12 opportunities mention ‘rebate’ this week"); optional manual trend-seed import (existing JSON import, Content category).
+- **Out:** YouTube/TikTok/Reddit scraping (each needs its own D7 review + official RSS/API where available); external trend APIs requiring keys.
+- **Acceptance:** Clustering/velocity unit tests incl. false-positive guards (generic tokens); generated candidates dedupe against existing content by URL/title; CDP renders clustered trends.
+
+## Sprint 18 — Content scoring + recommendations integration
+**Goal:** Content topics rank by demand, competition, monetization, and personal fit — with reasons.
+- **In:** Content-aware factors layered on v2 (demand velocity, competition = similar existing titles inversely, affinity from completed categories/preferred country); recommendations gain `content` kind with explanation strings; details show platform/effort fields already present.
+- **Out:** Auto-publishing or scheduling posts (participation is always the user, D7); analytics dashboards for external channels.
+- **Acceptance:** Scoring/recommendation tests incl. competition-inverse fixtures; comparison table in worklog; CDP content section shows reasons.
+
+## Sprint 19 — Phase 4 release (v0.4.0)
+**Goal:** Content Engine usable daily and tagged.
+- **In:** Icon + code-signing decision (from Sprint 15 debt); possible-duplicate merge review if Sprint 17 data warrants; full regression + CDP matrix; README Phase 4 docs; retrospective; tag `v0.4.0`.
+- **Out:** Marketplace/Investment phases.
+- **Acceptance:** All prior criteria pass; audit state documented; tag pushed.
+
+---
+
 ## Parking lot (do not scope until Phase 1 ships)
 
 | Phase (architecture.md) | Contents | Trigger to plan |
 |---|---|---|
 | Phase 2 — Additional sources | **Planned as Sprints 6–11 above** (upgrades+scheduler, notifications, 2 source waves to ≥10, scoring/dedup v2, v0.2.0) | After v0.1.0 ✅ |
 | Phase 3 — Intelligence | **Done as Sprints 12–15 above** (personalized scoring/hourly, analytics, recommendations/trends, v0.3.0) | After Phase 2 stable ✅ |
-| Phase 4 — Content Engine | Trend discovery, topic clustering, SEO/YouTube/short-form ideas | Explicit go-ahead |
+| Phase 4 — Content Engine | **Planned as Sprints 16–19 above** (content model, internal trend clustering, content scoring, v0.4.0) | Explicit go-ahead ✅ |
 | Phase 5 — Marketplace Intelligence | Price monitoring, arbitrage, inventory alerts, profit calculator | Explicit go-ahead |
 | Phase 6 — Investment Research | News aggregation, dividends, economic calendar, watchlists (not trading) | Explicit go-ahead |
 | Phase 7 — Money OS | Unified dashboard, income tracking, learning center, knowledge graph, AI recommendations | Explicit go-ahead |

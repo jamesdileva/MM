@@ -88,6 +88,12 @@ describe('normalizeOpportunity', () => {
     expect(result.risk).toBe(0);
   });
 
+  it('canonicalizes the Content category case-insensitively', () => {
+    expect(normalizeOpportunity({ title: 'X', category: 'content' }, opts).category).toBe(
+      'Content',
+    );
+  });
+
   it('maps unknown categories to Other and unknown statuses to open', () => {
     const result = normalizeOpportunity(
       { title: 'X', category: 'Something New', status: 'archived' },

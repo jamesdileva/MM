@@ -32,6 +32,7 @@ const KNOWN_CATEGORIES = [
   'Investment',
   'Education',
   'Software',
+  'Content',
   'Other',
 ];
 

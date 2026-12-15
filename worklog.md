@@ -34,6 +34,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-15 — Phase 4 planning + Sprint 16 scope
+
+- **Why:** The corpus (124+ items) already contains tomorrow's content angles; Phase 4 turns collected signals into scored, explainable content opportunities without new scraping surface.
+- **Decision:** Content topics are Opportunities with a new `Content` category (prior 0.6) — reusing scoring/dedup/notifications/dashboard instead of a parallel content system. Sprint 16 ships model + sample seed topics (labeled samples); Sprint 17 derives trends/clusters from the user's own corpus (+ manual imports); Sprint 18 layers demand/competition/affinity factors with reasons; Sprint 19 releases. External trend/social sources (YouTube, TikTok, Reddit, Google Trends) are *not* in scope until each passes its own D7 review with an official feed/API.
+- **Alternatives considered:** Separate content_topics table + pipeline (duplicates scoring/dedup/UI for no gain); scraping trending pages now (ToS/403 reality from Epic/Steam research — evidence over enthusiasm); AI topic generation service (cloud/keys violate local-first).
+- **Outcome:** _Sprint 16 in progress; 17–19 planned_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Your free-games interest maps naturally here: Steam specials velocity is already a content signal (Sprint 17 clustering will surface it).
+
 ## 2026-12-14 — Sprint 15: digest, installer, release hardening (v0.3.0)
 
 - **Why:** Phase 3 features existed individually; release needs calm notifications, a shippable artifact, and a final audit across all 15 sprints.

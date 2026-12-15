@@ -63,6 +63,7 @@ describe('scoreOpportunity (v2 with v1 fallback)', () => {
     // Unknown category uses the 0.7 prior.
     expect(probabilityForCategory('Something Else')).toBe(0.7);
     expect(probabilityForCategory('cashback')).toBe(0.9);
+    expect(probabilityForCategory('Content')).toBe(0.6);
   });
 
   it('returns null (unscored) for zero/negative reward, time, or difficulty', () => {
