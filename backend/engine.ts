@@ -3,6 +3,7 @@ import type { OpportunityFilter } from '../shared/ipc';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
 import {
   listAllOpportunities,
+  setOpportunityProbability as setOpportunityProbabilityRow,
   updateOpportunityScore,
   updateOpportunityStatus,
 } from './opportunities';
@@ -160,6 +161,16 @@ export function setOpportunityStatus(
   options: EngineOptions = {},
 ): Opportunity | undefined {
   return updateOpportunityStatus(db, id, status, options.now?.());
+}
+
+/** Sets/clears the per-item probability override; undefined for unknown ids. */
+export function setOpportunityProbability(
+  db: Database.Database,
+  id: string,
+  probability: number | null,
+  options: EngineOptions = {},
+): Opportunity | undefined {
+  return setOpportunityProbabilityRow(db, id, probability, options.now?.());
 }
 
 export interface RescoreSummary {

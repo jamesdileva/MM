@@ -21,6 +21,7 @@ const sample: Opportunity = {
   url: 'https://example.com/offer',
   source: 'seed',
   tags: ['card'],
+  probability: null,
   score: 2.5,
   status: 'open',
   createdAt: '2026-12-14T00:00:00.000Z',

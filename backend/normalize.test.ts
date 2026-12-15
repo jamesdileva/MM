@@ -63,6 +63,14 @@ describe('normalizeOpportunity', () => {
     expect(result.status).toBe('open');
   });
 
+  it('parses probability fractions and percents, null when unspecified/invalid', () => {
+    expect(normalizeOpportunity({ title: 'X', probability: 0.5 }, opts).probability).toBe(0.5);
+    expect(normalizeOpportunity({ title: 'X', probability: '75' }, opts).probability).toBe(0.75);
+    expect(normalizeOpportunity({ title: 'X', probability: 0 }, opts).probability).toBeNull();
+    expect(normalizeOpportunity({ title: 'X', probability: 'soon' }, opts).probability).toBeNull();
+    expect(normalizeOpportunity({ title: 'X' }, opts).probability).toBeNull();
+  });
+
   it('throws when the title is missing or blank', () => {
     expect(() => normalizeOpportunity({}, opts)).toThrow(/title is required/);
     expect(() => normalizeOpportunity({ title: '   ' }, opts)).toThrow(/title is required/);

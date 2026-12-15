@@ -125,12 +125,42 @@ Ordering rationale: platform upgrades + scheduler first (Electron 37 audit debt;
 
 ---
 
+## Phase 3 — Intelligence (planned 2026-12-14, after v0.2.0)
+
+Local-first intelligence only: deterministic rules over the user's own data (no ML services, no cloud, no telemetry). Diagnostics before recommendations: personalization you control (per-item probability you set), then history you can audit, then recommendations you can explain.
+
+## Sprint 12 — Personalized scoring + estimated hourly value
+**Goal:** The user can override payout probability per opportunity; every scored item shows expected $/hour.
+- **In:** `probability` column (migration v6, nullable = category prior); normalizer preserves raw probability (0..1, percents >1 divided by 100, invalid → null); scoring precedence override > category prior; `expectedHourlyValue` in shared scoring; engine `setOpportunityProbability` (validated) + IPC; DetailsPanel probability select (Auto/25/50/75/90/100%); hourly row in details + avg-hourly stat.
+- **Out:** Learned priors from history (Sprint 13 data first); preferred-category boosts.
+- **Acceptance:** Scoring tests for override precedence + hourly; repository round-trip; migration applies on existing DBs; UI test: selecting 25% persists via bridge; CDP spot-check score changes.
+
+## Sprint 13 — Historical analytics + category insights
+**Goal:** See your own funnel: by category/source/status, completion, reward pipeline, freshness.
+- **In:** `status_history` tracking (migration v7; repo writes transitions, including from seed/import) so completion/time-to-complete are real; analytics service (counts, reward sums, avg score/hourly by category, completion rate, items added per week ×8, expiring pipeline); IPC + dashboard Analytics section with CSS-bar category breakdown (no chart lib).
+- **Out:** Cross-user benchmarking (impossible local-first); predictive ML.
+- **Acceptance:** Analytics unit tests on seeded histories (incl. empty DB); CDP renders analytics over the real 124-item DB.
+
+## Sprint 14 — Recommendations + trend detection
+**Goal:** A "Recommended for you" surface where every suggestion explains itself.
+- **In:** Deterministic recommendation rules over personalized scores (top scored open, expiring ≤7d, quick wins by hourly value, categories user completes historically, preferred-country matches) with reason strings; trend buckets (new items last 7d vs prior 7d by category/source); possible-duplicate review surfacing from Sprint 10 flags (list + dismiss; merge only if trivially safe).
+- **Out:** Opaque ranking; auto-actions on recommendations.
+- **Acceptance:** Recommendation/trend unit tests (incl. empty/fresh DB); UI renders reasons; CDP check.
+
+## Sprint 15 — Phase 3 release (v0.3.0)
+**Goal:** Intelligence is usable daily and tagged.
+- **In:** Notification digest/batching (from Sprint 9 burst lesson); installer (nsis) attempt with signing decision recorded; audit-major revisit (electron-builder transitives); full regression + CDP matrix; README Phase 3 docs; Phase 3 retrospective; tag `v0.3.0`.
+- **Out:** Content Engine / Marketplace / Investment phases.
+- **Acceptance:** All prior criteria pass; digest proven deduped in tests; tag pushed.
+
+---
+
 ## Parking lot (do not scope until Phase 1 ships)
 
 | Phase (architecture.md) | Contents | Trigger to plan |
 |---|---|---|
 | Phase 2 — Additional sources | **Planned as Sprints 6–11 above** (upgrades+scheduler, notifications, 2 source waves to ≥10, scoring/dedup v2, v0.2.0) | After v0.1.0 ✅ |
-| Phase 3 — Intelligence | Recommendations, personalized scoring, historical analytics, trends, estimated hourly value | After Phase 2 stable |
+| Phase 3 — Intelligence | **Planned as Sprints 12–15 above** (personalized scoring/hourly, analytics, recommendations/trends, v0.3.0) | After Phase 2 stable ✅ |
 | Phase 4 — Content Engine | Trend discovery, topic clustering, SEO/YouTube/short-form ideas | Explicit go-ahead |
 | Phase 5 — Marketplace Intelligence | Price monitoring, arbitrage, inventory alerts, profit calculator | Explicit go-ahead |
 | Phase 6 — Investment Research | News aggregation, dividends, economic calendar, watchlists (not trading) | Explicit go-ahead |

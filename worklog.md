@@ -34,6 +34,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Phase 3 planning + Sprint 12 scope
+
+- **Why:** Phase 2 produces 124 opportunities but ranking still uses guessed category priors and shows no $/hour. Phase 3 makes intelligence *yours*: editable probability, hourly value, auditable history, explainable recommendations — all local/deterministic.
+- **Decision:** Sprints 12–15 as scoped in the roadmap. Sprint 12 first because recommendations (14) need trustworthy per-item signals and analytics (13) needs status history worth trusting. Probability stays a nullable column (null = category prior) — user override via DetailsPanel select; hourly value = `reward × probability ÷ hours` (difficulty is effort, already reflected in minutes).
+- **Alternatives considered:** Learned priors from completion history in Sprint 12 (no transition history exists yet — Sprint 13 builds it; learning from nothing would be fake precision); ML/recommender service (violates local-first/simplicity); scoring-only changes without UI (personalization you can't touch isn't personalization).
+- **Outcome:** _Sprint 12 in progress; 13–15 planned_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Pure scoring lives in `shared/` from this sprint so renderer and backend share one implementation (no UI/DB re-derivation).
+
 ## 2026-12-14 — Sprint 11 planning: Phase 2 release (v0.2.0)
 
 - **Why:** Phase 2 features exist individually; release needs operability (which sources ran, what's enabled, when's the next run) and data-confidence (settings travel with exports) before tagging.

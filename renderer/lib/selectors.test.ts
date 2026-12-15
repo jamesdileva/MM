@@ -29,6 +29,7 @@ function sample(overrides: Partial<Opportunity>): Opportunity {
     url: '',
     source: 'seed',
     tags: [],
+    probability: null,
     score: 2.5,
     status: 'open',
     createdAt: '2026-12-14T00:00:00.000Z',

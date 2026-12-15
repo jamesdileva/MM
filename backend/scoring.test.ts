@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { probabilityForCategory, scoreOpportunity, withScore } from './scoring';
+import {
+  expectedHourlyValue,
+  probabilityForCategory,
+  scoreOpportunity,
+  withScore,
+} from './scoring';
 import type { Opportunity } from '../shared/opportunity';
 
 const base: Opportunity = {
@@ -18,6 +23,7 @@ const base: Opportunity = {
   url: '',
   source: 'seed',
   tags: [],
+  probability: null,
   score: null,
   status: 'open',
   createdAt: '2026-12-14T00:00:00.000Z',
@@ -71,6 +77,30 @@ describe('scoreOpportunity (v2 with v1 fallback)', () => {
   it('returns null for non-finite inputs', () => {
     expect(scoreOpportunity({ reward: NaN, estimatedMinutes: 20, difficulty: 2 })).toBeNull();
     expect(scoreOpportunity({ reward: 100, estimatedMinutes: Infinity, difficulty: 2 })).toBeNull();
+  });
+});
+
+describe('per-item probability override + hourly value', () => {
+  it('user probability overrides the category prior', () => {
+    const input = {
+      reward: 100,
+      estimatedMinutes: 20,
+      difficulty: 2,
+      risk: 1,
+      category: 'Cashback',
+      probability: 0.25,
+    };
+    // (100 × 0.25) / (20 × 2 × 1) = 0.625 (prior 0.9 would give 2.25)
+    expect(scoreOpportunity(input)).toBeCloseTo(0.625);
+    expect(scoreOpportunity({ ...input, probability: null })).toBeCloseTo(2.25);
+  });
+
+  it('expectedHourlyValue probability-weights reward over hours', () => {
+    expect(
+      expectedHourlyValue({ reward: 100, estimatedMinutes: 20, difficulty: 2, category: 'Cashback' }),
+    ).toBeCloseTo(270);
+    expect(expectedHourlyValue({ reward: 0, estimatedMinutes: 20, difficulty: 1 })).toBeNull();
+    expect(expectedHourlyValue({ reward: 10, estimatedMinutes: 0, difficulty: 1 })).toBeNull();
   });
 });
 

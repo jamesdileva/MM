@@ -10,6 +10,7 @@ import {
   getOpportunityById,
   insertOpportunity,
   listOpportunities,
+  setOpportunityProbability,
 } from './opportunities';
 
 const FIXED_NOW = '2026-12-14T00:00:00.000Z';
@@ -141,6 +142,29 @@ describe('opportunities repository', () => {
     );
     expect(other.outcome).toBe('inserted');
     expect(countOpportunities(db)).toBe(2);
+  });
+
+  it('round-trips probability and updates/clears it with validation', () => {
+    const inserted = insertOpportunity(
+      db,
+      normalized({ title: 'Probable', probability: 0.5, source: 'seed' }),
+    );
+    expect(inserted.outcome).toBe('inserted');
+    if (inserted.outcome !== 'inserted') {
+      return;
+    }
+    expect(getOpportunityById(db, inserted.id)?.probability).toBe(0.5);
+
+    const updated = setOpportunityProbability(db, inserted.id, 0.25, FIXED_NOW);
+    expect(updated?.probability).toBe(0.25);
+    expect(updated?.updatedAt).toBe(FIXED_NOW);
+
+    const cleared = setOpportunityProbability(db, inserted.id, null);
+    expect(cleared?.probability).toBeNull();
+
+    expect(() => setOpportunityProbability(db, inserted.id, 1.5)).toThrow(RangeError);
+    expect(() => setOpportunityProbability(db, inserted.id, 0)).toThrow(RangeError);
+    expect(setOpportunityProbability(db, 'missing-id', 0.5)).toBeUndefined();
   });
 
   it('lists newest first and filters by status', () => {

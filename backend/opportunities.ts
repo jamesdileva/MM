@@ -24,6 +24,7 @@ interface OpportunityRow {
   url: string;
   source: string;
   tags: string;
+  probability: number | null;
   score: number | null;
   status: OpportunityStatus;
   created_at: string;
@@ -46,6 +47,7 @@ const COLUMNS = [
   'url',
   'source',
   'tags',
+  'probability',
   'score',
   'status',
   'created_at',
@@ -78,6 +80,7 @@ function rowToOpportunity(row: OpportunityRow): Opportunity {
     url: row.url,
     source: row.source,
     tags: parseTags(row.tags),
+    probability: row.probability,
     score: row.score,
     status: row.status,
     createdAt: row.created_at,
@@ -128,7 +131,7 @@ export function insertOpportunity(
   try {
     db.prepare(
       `INSERT INTO opportunities (${COLUMNS}, dedup_url, source_key, title_key)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       id,
       opportunity.title,
@@ -145,6 +148,7 @@ export function insertOpportunity(
       opportunity.url,
       opportunity.source,
       JSON.stringify(opportunity.tags),
+      opportunity.probability,
       opportunity.score,
       opportunity.status,
       opportunity.createdAt,
@@ -246,6 +250,29 @@ export function updateOpportunityScore(
     .prepare('UPDATE opportunities SET score = ?, updated_at = ? WHERE id = ?')
     .run(score, updatedAt, id);
   return result.changes > 0;
+}
+
+/**
+ * Sets (or clears, with null) the per-item probability override.
+ * Throws RangeError for values outside (0, 1]. Returns the updated
+ * row, or undefined when the id is unknown.
+ */
+export function setOpportunityProbability(
+  db: Database.Database,
+  id: string,
+  probability: number | null,
+  updatedAt: string = new Date().toISOString(),
+): Opportunity | undefined {
+  if (
+    probability !== null &&
+    (!Number.isFinite(probability) || probability <= 0 || probability > 1)
+  ) {
+    throw new RangeError(`Invalid probability: ${String(probability)}`);
+  }
+  const result = db
+    .prepare('UPDATE opportunities SET probability = ?, updated_at = ? WHERE id = ?')
+    .run(probability, updatedAt, id);
+  return result.changes > 0 ? getOpportunityById(db, id) : undefined;
 }
 
 export interface PossibleDuplicate {

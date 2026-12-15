@@ -116,4 +116,12 @@ export const migrations: Migration[] = [
         ON notifications_log (created_at DESC);
     `,
   },
+  {
+    version: 6,
+    name: 'add_opportunity_probability',
+    sql: `
+      ALTER TABLE opportunities ADD COLUMN probability REAL
+        CHECK (probability IS NULL OR (probability > 0 AND probability <= 1));
+    `,
+  },
 ];

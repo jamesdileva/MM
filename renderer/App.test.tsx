@@ -30,6 +30,7 @@ function sample(overrides: Partial<Opportunity>): Opportunity {
     url: 'https://example.com/offer',
     source: 'seed',
     tags: ['card'],
+    probability: null,
     score: 2.5,
     status: 'open',
     createdAt: new Date().toISOString(),

@@ -21,6 +21,8 @@ export interface Opportunity {
   url: string;
   source: string;
   tags: string[];
+  /** Per-item payout probability override (0..1); null = category prior. */
+  probability: number | null;
   score: number | null;
   status: OpportunityStatus;
   createdAt: string;

@@ -156,6 +156,18 @@ function parseRequirements(value: unknown): string {
   return asTrimmedString(value);
 }
 
+/** 0..1 fractions pass through; percents (1,100] divide by 100; else null (category prior). */
+function parseProbability(value: unknown): number | null {
+  const parsed = parseNumber(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return null;
+  }
+  if (parsed <= 1) {
+    return parsed;
+  }
+  return parsed <= 100 ? parsed / 100 : null;
+}
+
 function parseStatus(value: unknown): OpportunityStatus {
   const text = asTrimmedString(value).toLowerCase();
   return STATUSES.includes(text as OpportunityStatus) ? (text as OpportunityStatus) : 'open';
@@ -199,6 +211,7 @@ export function normalizeOpportunity(
     url: normalizeUrl(raw.url),
     source,
     tags: parseTags(raw.tags),
+    probability: parseProbability(raw.probability),
     score: null,
     status: parseStatus(raw.status),
     createdAt: now,
