@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initializeDatabase } from '../database';
+import { recordScraperRun } from '../scraperLogs';
 import type { ScraperRunSummary } from '../../shared/scraper';
 import type { ScraperFrequency } from '../../shared/settings';
 import type { Scraper } from './types';
@@ -123,6 +124,27 @@ describe('RefreshScheduler', () => {
     await first;
     expect(execute).toHaveBeenCalledTimes(1);
     expect(scheduler.isRunning).toBe(false);
+  });
+
+  it('nextRunAt reflects manual mode, due-now, and last+interval', () => {
+    const scheduler = makeScheduler();
+    expect(scheduler.nextRunAt()).toBeNull();
+
+    frequency = 'hourly';
+    expect(scheduler.nextRunAt()).toBe(new Date(NOW_MS).toISOString());
+
+    recordScraperRun(db, {
+      sourceId: 'federal-register',
+      startedAt: new Date(NOW_MS - 30 * 60 * 1000).toISOString(),
+      finishedAt: new Date(NOW_MS - 30 * 60 * 1000).toISOString(),
+      fetched: 1,
+      inserted: 1,
+      duplicates: 0,
+      failures: [],
+      notModified: false,
+      error: null,
+    });
+    expect(scheduler.nextRunAt()).toBe(new Date(NOW_MS + 30 * 60 * 1000).toISOString());
   });
 
   it('reschedule picks up a frequency change', async () => {

@@ -1,4 +1,6 @@
 import type Database from 'better-sqlite3';
+import type { ScraperSourceStatus } from '../../shared/scraper';
+import { getLatestRunBySource } from '../scraperLogs';
 import { isSourceEnabled } from '../settings';
 import { createCuratedPageScraper } from './curatedPage';
 import { createEnergyGovScraper } from './energyGov';
@@ -221,4 +223,23 @@ export function createScrapers(
 /** Filters instantiated scrapers by their persisted enabled setting (default enabled). */
 export function filterEnabledScrapers(db: Database.Database, scrapers: Scraper[]): Scraper[] {
   return scrapers.filter((scraper) => isSourceEnabled(db, scraper.id));
+}
+
+/** Status rows for every defined source (enabled flag + latest logged run). */
+export function listScraperStatuses(
+  db: Database.Database,
+  definitions: ScraperDefinition[] = SCRAPER_DEFINITIONS,
+): ScraperSourceStatus[] {
+  return definitions.map((definition) => {
+    const latest = getLatestRunBySource(db, definition.id);
+    return {
+      id: definition.id,
+      name: definition.name,
+      homepageUrl: definition.homepageUrl,
+      enabled: isSourceEnabled(db, definition.id),
+      lastRunAt: latest?.startedAt ?? null,
+      lastInserted: latest?.inserted ?? null,
+      lastError: latest?.error ?? null,
+    };
+  });
 }

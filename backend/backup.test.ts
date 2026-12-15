@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { initializeDatabase } from './database';
+import { getSettings, setSettings } from './settings';
 import { normalizeOpportunity } from './normalize';
 import { insertOpportunity, listAllOpportunities } from './opportunities';
 import { exportDatabaseBackup, exportOpportunitiesJson, importOpportunitiesJson } from './backup';
@@ -62,7 +63,8 @@ describe('backup / export / import', () => {
     }
   });
 
-  it('JSON export -> import into a fresh DB preserves data fields', () => {
+  it('JSON export -> import into a fresh DB preserves data fields and settings', () => {
+    setSettings(db, { theme: 'light', country: 'CA', currency: 'EUR' });
     const exportPath = join(dir, 'export.json');
     const { exported } = exportOpportunitiesJson(db, exportPath, { now: () => NOW });
     expect(exported).toBe(1);
@@ -72,6 +74,11 @@ describe('backup / export / import', () => {
     try {
       const summary = importOpportunitiesJson(fresh, exportPath, { now: () => NOW });
       expect(summary).toMatchObject({ inserted: 1, duplicates: 0, failures: [] });
+      expect(getSettings(fresh)).toMatchObject({
+        theme: 'light',
+        country: 'CA',
+        currency: 'EUR',
+      });
       const items = listAllOpportunities(fresh);
       expect(items).toHaveLength(1);
       expect(items[0]).toMatchObject({

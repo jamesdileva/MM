@@ -4,10 +4,16 @@ import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { initializeDatabase } from '../database';
+import { recordScraperRun } from '../scraperLogs';
 import { isSourceEnabled, setSourceEnabled } from '../settings';
 import { PoliteHttpClient } from './http';
 import { parseRobotsTxt } from './robots';
-import { SCRAPER_DEFINITIONS, createScrapers, filterEnabledScrapers } from './registry';
+import {
+  SCRAPER_DEFINITIONS,
+  createScrapers,
+  filterEnabledScrapers,
+  listScraperStatuses,
+} from './registry';
 
 describe('scraper registry', () => {
   let dir: string;
@@ -59,5 +65,30 @@ describe('scraper registry', () => {
     const enabled = filterEnabledScrapers(db, scrapers);
     expect(enabled.map((s) => s.id)).not.toContain('federal-register');
     expect(enabled).toHaveLength(scrapers.length - 1);
+  });
+
+  it('reports last-run status per source from scraper_logs', () => {
+    recordScraperRun(db, {
+      sourceId: 'federal-register',
+      startedAt: '2026-12-14T10:00:00.000Z',
+      finishedAt: '2026-12-14T10:00:05.000Z',
+      fetched: 20,
+      inserted: 5,
+      duplicates: 15,
+      failures: [],
+      notModified: false,
+      error: null,
+    });
+    const statuses = listScraperStatuses(db);
+    const federal = statuses.find((s) => s.id === 'federal-register');
+    expect(federal).toMatchObject({
+      enabled: true,
+      lastRunAt: '2026-12-14T10:00:00.000Z',
+      lastInserted: 5,
+      lastError: null,
+    });
+    const usa = statuses.find((s) => s.id === 'usa-gov');
+    expect(usa?.lastRunAt).toBeNull();
+    expect(usa?.lastInserted).toBeNull();
   });
 });

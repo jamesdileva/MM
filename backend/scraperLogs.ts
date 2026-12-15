@@ -71,6 +71,20 @@ export function recordScraperRun(db: Database.Database, summary: ScraperRunSumma
   return Number(result.lastInsertRowid);
 }
 
+/** Most recent run for one source, or null if it has never run. */
+export function getLatestRunBySource(
+  db: Database.Database,
+  sourceId: string,
+): ScraperLogEntry | null {
+  const row = db
+    .prepare(
+      `SELECT * FROM scraper_logs WHERE source_id = ?
+       ORDER BY started_at DESC, id DESC LIMIT 1`,
+    )
+    .get(sourceId) as ScraperLogRow | undefined;
+  return row ? rowToEntry(row) : null;
+}
+
 /** Most recent finished_at across all runs (scheduler due calculation), or null. */
 export function getLatestFinishedAt(db: Database.Database): string | null {
   const row = db.prepare('SELECT MAX(finished_at) AS latest FROM scraper_logs').get() as {

@@ -108,6 +108,24 @@ export class RefreshScheduler {
     return this.currentRun !== null;
   }
 
+  /** Next scheduled run instant (ISO), or null in manual mode / while running. */
+  nextRunAt(): string | null {
+    if (this.currentRun) {
+      return null;
+    }
+    const frequency = this.deps.getFrequency();
+    const interval = getFrequencyIntervalMs(frequency);
+    if (interval === null) {
+      return null;
+    }
+    const nowMs = this.now();
+    const last = getLatestFinishedAt(this.deps.db);
+    if (last === null || isRefreshDue(frequency, last, nowMs)) {
+      return new Date(nowMs).toISOString();
+    }
+    return new Date(Date.parse(last) + interval).toISOString();
+  }
+
   runNow(): Promise<ScraperRunSummary[]> {
     if (this.currentRun) {
       return this.currentRun;

@@ -16,3 +16,20 @@ export interface ScraperRunSummary {
   notModified: boolean;
   error: string | null;
 }
+
+export interface ScraperSourceStatus {
+  id: string;
+  name: string;
+  homepageUrl: string;
+  enabled: boolean;
+  lastRunAt: string | null;
+  lastInserted: number | null;
+  lastError: string | null;
+}
+
+export interface SchedulerStatus {
+  frequency: string;
+  running: boolean;
+  nextRunAt: string | null;
+  lastRunAt: string | null;
+}

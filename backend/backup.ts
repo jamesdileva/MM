@@ -4,6 +4,8 @@ import type Database from 'better-sqlite3';
 import type { LoadSummary } from './seed';
 import { loadOpportunities } from './seed';
 import { listAllOpportunities } from './opportunities';
+import { getSettings, setSettings } from './settings';
+import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import type { NormalizeOptions, RawOpportunityInput } from './normalize';
 
 export const EXPORT_FORMAT_VERSION = 1;
@@ -31,6 +33,7 @@ export function exportOpportunitiesJson(
     app: 'money-os',
     version: EXPORT_FORMAT_VERSION,
     exportedAt: (options.now ?? (() => new Date().toISOString()))(),
+    settings: getSettings(db),
     opportunities,
   };
   mkdirSync(dirname(targetPath), { recursive: true });
@@ -55,10 +58,27 @@ export function importOpportunitiesJson(
     : typeof parsed === 'object' &&
         parsed !== null &&
         Array.isArray((parsed as { opportunities?: unknown }).opportunities)
-      ? (parsed as { opportunities: unknown[] }).opportunities
+      ? ((parsed as { opportunities: unknown[] }).opportunities)
       : null;
   if (!items) {
     throw new Error('Import file must contain an opportunities array');
   }
+
+  // Settings travel with v1 exports when present (sanitized by the service).
+  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+    const rawSettings = (parsed as { settings?: unknown }).settings;
+    if (typeof rawSettings === 'object' && rawSettings !== null) {
+      const candidate = rawSettings as Record<string, unknown>;
+      const partial: Partial<AppSettings> = {};
+      for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof AppSettings)[]) {
+        const value = candidate[key];
+        if (typeof value === 'string' || typeof value === 'boolean') {
+          (partial as Record<string, unknown>)[key] = value;
+        }
+      }
+      setSettings(db, partial, options.now?.());
+    }
+  }
+
   return loadOpportunities(db, items as RawOpportunityInput[], options);
 }
