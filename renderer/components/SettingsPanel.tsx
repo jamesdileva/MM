@@ -3,7 +3,7 @@ import styles from './SettingsPanel.module.css';
 
 interface SettingsPanelProps {
   settings: AppSettings;
-  onChange: (key: keyof AppSettings, value: string) => void;
+  onChange: (key: keyof AppSettings, value: string | boolean) => void;
   onExportBackup: () => void;
   onExportJson: () => void;
   onImportJson: () => void;
@@ -80,6 +80,15 @@ export default function SettingsPanel({
           </select>
         </label>
       </div>
+      <label className={styles.checkboxField}>
+        <input
+          type="checkbox"
+          checked={settings.notificationsEnabled}
+          disabled={disabled}
+          onChange={(e) => onChange('notificationsEnabled', e.target.checked)}
+        />
+        <span>Notifications (new scored finds + expiries within 7 days)</span>
+      </label>
       <p className={styles.note}>
         Hourly/Daily refresh automatically while Money OS is open; manual refresh always works.
       </p>

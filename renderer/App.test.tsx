@@ -230,6 +230,26 @@ describe('Money OS dashboard', () => {
     delete document.documentElement.dataset.theme;
   });
 
+  it('persists turning notifications off', async () => {
+    const setSettings = vi.fn(
+      async (partial: Partial<import('../shared/settings').AppSettings>) => ({
+        theme: 'dark' as const,
+        country: '',
+        currency: 'USD',
+        scraperFrequency: 'manual' as const,
+        notificationsEnabled: true,
+        ...partial,
+      }),
+    );
+    installBridge({ setSettings });
+    render(<App />);
+    const toggle = await screen.findByLabelText(/Notifications/);
+    fireEvent.click(toggle);
+    await waitFor(() =>
+      expect(setSettings).toHaveBeenCalledWith({ notificationsEnabled: false }),
+    );
+  });
+
   it('reports a database backup path from the settings panel', async () => {
     installBridge({
       exportDatabaseBackup: async () => ({ cancelled: false, path: 'C:\\backups\\money-os.db' }),

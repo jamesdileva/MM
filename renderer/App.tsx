@@ -201,7 +201,10 @@ export default function App() {
     }
   }
 
-  async function handleSettingChange(key: keyof AppSettings, value: string): Promise<void> {
+  async function handleSettingChange(
+    key: keyof AppSettings,
+    value: string | boolean,
+  ): Promise<void> {
     const bridge = window.moneyOS;
     const next = { ...settings, [key]: value } as AppSettings;
     setSettings(next);

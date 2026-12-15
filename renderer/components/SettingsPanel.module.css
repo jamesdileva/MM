@@ -43,6 +43,14 @@
   color: var(--text-muted);
 }
 
+.checkboxField {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
 .dataActions {
   display: flex;
   flex-wrap: wrap;
