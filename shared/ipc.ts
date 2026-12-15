@@ -7,6 +7,7 @@ import type {
   PossibleDuplicatePair,
   RecommendationsSummary,
 } from './recommendations';
+import type { ContentCandidate, TrendsSummary } from './content';
 import type { AppSettings } from './settings';
 
 export const DbPingChannel = 'db:ping';
@@ -22,6 +23,14 @@ export const AnalyticsGetChannel = 'analytics:get';
 export const RecommendationsGetChannel = 'recommendations:get';
 export const DuplicatesListChannel = 'duplicates:list';
 export const DuplicatesDismissChannel = 'duplicates:dismiss';
+export const TrendsGetChannel = 'trends:get';
+export const ContentCreateCandidateChannel = 'content:create-candidate';
+
+export interface CreateContentCandidateResult {
+  inserted: number;
+  duplicates: number;
+  failures: { title: string; error: string }[];
+}
 export const SettingsGetChannel = 'settings:get';
 export const SettingsSetChannel = 'settings:set';
 export const BackupExportChannel = 'backup:export-db';
@@ -97,6 +106,8 @@ export interface MoneyOSBridge {
   getRecommendations: () => Promise<RecommendationsSummary>;
   listPossibleDuplicates: () => Promise<PossibleDuplicatePair[]>;
   dismissPossibleDuplicate: (fingerprint: string) => Promise<PossibleDuplicatePair[]>;
+  getTrends: () => Promise<TrendsSummary>;
+  createContentCandidate: (candidate: ContentCandidate) => Promise<CreateContentCandidateResult>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;

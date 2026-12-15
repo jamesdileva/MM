@@ -16,6 +16,8 @@ import {
   RecommendationsGetChannel,
   DuplicatesListChannel,
   DuplicatesDismissChannel,
+  TrendsGetChannel,
+  ContentCreateCandidateChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type MoneyOSBridge,
@@ -38,6 +40,9 @@ const bridge: MoneyOSBridge = {
   listPossibleDuplicates: () => ipcRenderer.invoke(DuplicatesListChannel),
   dismissPossibleDuplicate: (fingerprint) =>
     ipcRenderer.invoke(DuplicatesDismissChannel, fingerprint),
+  getTrends: () => ipcRenderer.invoke(TrendsGetChannel),
+  createContentCandidate: (candidate) =>
+    ipcRenderer.invoke(ContentCreateCandidateChannel, candidate),
   getSettings: () => ipcRenderer.invoke(SettingsGetChannel),
   setSettings: (partial) => ipcRenderer.invoke(SettingsSetChannel, partial),
   exportDatabaseBackup: () => ipcRenderer.invoke(BackupExportChannel),

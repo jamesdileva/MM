@@ -39,6 +39,8 @@ import {
   RecommendationsGetChannel,
   DuplicatesListChannel,
   DuplicatesDismissChannel,
+  TrendsGetChannel,
+  ContentCreateCandidateChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -57,6 +59,7 @@ import {
   findPossibleDuplicates,
   getRecommendationsSummary,
 } from '../backend/recommendations';
+import { createContentCandidate, getTrendsSummary } from '../backend/contentTrends';
 import { emptyAnalytics } from '../shared/analytics';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import type { OpportunityStatus } from '../shared/opportunity';
@@ -317,6 +320,34 @@ app.whenReady().then(() => {
       throw new Error('Invalid possible-duplicate fingerprint');
     }
     return dismissPossibleDuplicate(db, fingerprint);
+  });
+
+  ipcMain.handle(TrendsGetChannel, () =>
+    db ? getTrendsSummary(db) : { clusters: [], candidates: [] },
+  );
+
+  ipcMain.handle(ContentCreateCandidateChannel, (_event, candidate: unknown) => {
+    if (!db) {
+      return { inserted: 0, duplicates: 0, failures: [] };
+    }
+    if (typeof candidate !== 'object' || candidate === null || Array.isArray(candidate)) {
+      throw new Error('Invalid content candidate payload');
+    }
+    const raw = candidate as Record<string, unknown>;
+    const title = typeof raw.title === 'string' ? raw.title.trim() : '';
+    const description = typeof raw.description === 'string' ? raw.description.trim() : '';
+    const tags = Array.isArray(raw.tags)
+      ? raw.tags.filter((t): t is string => typeof t === 'string' && t.trim() !== '').map((t) => t.trim().slice(0, 50)).slice(0, 10)
+      : [];
+    if (title === '' || title.length > 200 || description.length > 1000) {
+      throw new Error('Invalid content candidate payload');
+    }
+    const summary = createContentCandidate(db, { title, description, tags });
+    return {
+      inserted: summary.inserted,
+      duplicates: summary.duplicates,
+      failures: summary.failures,
+    };
   });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({
