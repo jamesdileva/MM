@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** Phase 1 `v0.1.0` complete; Phase 2 underway — Sprint 6 done (Electron 45/Vitest 5 upgrades, source registry, background-refresh scheduler; 98 tests green). Next: Sprint 7 notifications. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** Phase 1 `v0.1.0` complete; Phase 2 underway — Sprint 7 done (upgrades, scheduler, local notifications; 103 tests green). Next: Sprint 8 source wave 1. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 
@@ -89,7 +89,7 @@ The SQLite file (`money-os.db`) is created in Electron's `userData` dir (e.g. `%
 
 ## Your data & settings
 
-Everything lives in the local SQLite database shown above — settings included (theme, country preference, currency, refresh cadence: manual/hourly/daily while the app is open). The Settings panel can:
+Everything lives in the local SQLite database shown above — settings included (theme, country preference, currency, refresh cadence: manual/hourly/daily while the app is open, notifications on/off). After refresh runs, Money OS can raise local OS notifications for newly scored finds and items expiring within 7 days (deduped so unchanged refreshes stay silent). The Settings panel can:
 
 - **Backup database…** — consistent single-file snapshot (`VACUUM INTO`); restore by replacing/pointing at that file.
 - **Export JSON…** — all opportunities as portable JSON.

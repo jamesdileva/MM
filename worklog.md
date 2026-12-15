@@ -39,9 +39,9 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Why:** With scheduling live (Sprint 6), value arrives while the app sits closed — the user should hear about new scored finds and ≤7-day expirations without opening it.
 - **Decision:** Pure selection service in backend (`new-scored` from a run's insertions, `expiring-soon` from open items), deduped by fingerprints in `notifications_log` (migration v5) so unchanged refreshes stay silent and toggling off claims nothing (alerts can still fire after re-enable). Display is main-process only (Electron `Notification`, click focuses); renderer has no notification access. Toggle defaults **on**, threshold fixed 7 days (v1), alerts only after refresh runs (manual or scheduled) — never at bare startup.
 - **Alternatives considered:** Renderer-side `Notification` API (needs permission dance + focus hacks; main is the natural owner); per-item alert rules (Phase 3 material); email/push (violates local-first).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Free-games idea from Sprint 6 kickoff remains parked for Sprint 8/9 D7 reviews — notifications will make those sources more valuable when they land.
+- **Outcome:** ✅ Done — backend selection service (new-scored insertions + ≤7d open expiries), fingerprint dedupe in `notifications_log` (migration v5; new-scored per id, expiring per id+date), settings toggle (default on, claims nothing while off), main-process display (click focuses window) wired into the shared scheduler/manual execute path, SettingsPanel checkbox. Verified: 103/103 tests (selection, dedupe silence on unchanged refresh, toggle-off-then-on eligibility); Electron CDP on the real DB migrated to schema v5 and logged `notifications: 0 sent` on both unchanged manual refreshes — correct silent behavior, display callback itself covered by unit tests.
+- **Commits:** `ed385ea` backend, `7de336e` electron display, `51b1bb1` ui toggle, `43f9c05` style
+- **Lesson / follow-up:** Free-games idea from Sprint 6 kickoff remains parked for Sprint 8/9 D7 reviews — notifications will make those sources more valuable when they land. Next: Sprint 8 source wave 1 (HTML parser spike + per-source reviews).
 
 ## 2026-12-14 — Sprint 6 planning: upgrades + scheduler foundation
 
