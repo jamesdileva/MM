@@ -36,7 +36,7 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Decision:** TypeScript everywhere; Vite renderer; `tsc` + esbuild build for Electron (preload **bundled** — sandboxed preloads cannot `require('../shared/ipc')` relatively, so `sandbox: true` needs esbuild); better-sqlite3 with a meta table only (opportunities schema is Sprint 1); minimal typed bridge `db:ping`; CSS Modules, dark by default; Vitest + ESLint flat + Prettier.
 - **Alternatives considered:** electron-vite (extra magic; manual build is transparent at this size), Drizzle (never used), `node:sqlite` (experimental).
 - **Outcome:** ✅ `typecheck`/`lint`/`test` (4/4: DB unit + App smoke) / `build` green; Electron launched — window "Money OS", no stderr, `money-os.db` created in `%APPDATA%\money-os`. Acceptance caveat: fresh `npm install` needs one `npm run rebuild:electron` before `npm start` (Node ABI 137 ≠ Electron 136); tests run pre-rebuild or after `npm run rebuild:node`.
-- **Commits:** _pending — filled at close-out_
+- **Commits:** `ba8641b` feat(scaffold): Sprint 0 Electron+React+TS+SQLite skeleton
 - **Lesson / follow-up:** Sandboxed preload ⇒ bundle it. Native-module ABI is a per-target build, not per-install — the rebuild pair (`rebuild:node` / `rebuild:electron`) is now documented in README, and `rebuild:electron` is scoped+forced (`-f -w better-sqlite3`) because a plain rebuild silently skipped after `npm rebuild` restored a newer-stamped Node prebuild. `npm audit` showed vulnerabilities in dev tooling — revisit before packaging (Sprint 5), do not `audit fix --force` blindly.
 
 ## 2026-12-14 — Environment inventory for D1–D5
