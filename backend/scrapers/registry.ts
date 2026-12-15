@@ -7,6 +7,7 @@ import { createEnergyGovScraper } from './energyGov';
 import { createNewsroomListScraper } from './newsList';
 import { createRssScraper } from './rss';
 import { createSteamSpecialsScraper } from './steam';
+import { createWatchlistFilteredRssScraper } from './watchNews';
 import {
   createFederalRegisterScraper,
   FEDERAL_REGISTER_ORIGIN,
@@ -26,7 +27,7 @@ export interface ScraperDefinition {
   id: string;
   name: string;
   homepageUrl: string;
-  createScraper: (deps: ScraperDeps) => Scraper;
+  createScraper: (deps: ScraperDeps, db?: Database.Database) => Scraper;
 }
 
 export const SCRAPER_DEFINITIONS: ScraperDefinition[] = [
@@ -210,14 +211,57 @@ export const SCRAPER_DEFINITIONS: ScraperDefinition[] = [
         ],
       }),
   },
+  {
+    id: 'fed-news',
+    name: 'Federal Reserve news',
+    homepageUrl: 'https://www.federalreserve.gov',
+    createScraper: (deps, db) =>
+      createWatchlistFilteredRssScraper(() => db, {
+        ...deps,
+        id: 'fed-news',
+        name: 'Federal Reserve news',
+        feedUrls: ['https://www.federalreserve.gov/feeds/press_all.xml'],
+        tags: ['federal-reserve', 'news'],
+      }),
+  },
+  {
+    id: 'bls-news',
+    name: 'BLS news (employment + CPI)',
+    homepageUrl: 'https://www.bls.gov',
+    createScraper: (deps, db) =>
+      createWatchlistFilteredRssScraper(() => db, {
+        ...deps,
+        id: 'bls-news',
+        name: 'BLS news (employment + CPI)',
+        feedUrls: [
+          'https://www.bls.gov/feed/empsit.rss',
+          'https://www.bls.gov/feed/cpi.rss',
+        ],
+        tags: ['bls', 'news'],
+      }),
+  },
+  {
+    id: 'coindesk-news',
+    name: 'CoinDesk news',
+    homepageUrl: 'https://www.coindesk.com',
+    createScraper: (deps, db) =>
+      createWatchlistFilteredRssScraper(() => db, {
+        ...deps,
+        id: 'coindesk-news',
+        name: 'CoinDesk news',
+        feedUrls: ['https://www.coindesk.com/arc/outboundfeeds/rss/'],
+        tags: ['coindesk', 'news'],
+      }),
+  },
 ];
 
 /** Instantiates every defined scraper once (preserves in-scraper caches like HTTP validators). */
 export function createScrapers(
   deps: ScraperDeps,
+  db?: Database.Database,
   definitions: ScraperDefinition[] = SCRAPER_DEFINITIONS,
 ): Scraper[] {
-  return definitions.map((definition) => definition.createScraper(deps));
+  return definitions.map((definition) => definition.createScraper(deps, db));
 }
 
 /** Filters instantiated scrapers by their persisted enabled setting (default enabled). */

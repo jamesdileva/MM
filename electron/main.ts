@@ -387,10 +387,13 @@ app.whenReady().then(() => {
     return { status: response.status, text: await response.text() };
   });
   const httpClient = new PoliteHttpClient();
-  const allScrapers = createScrapers({
-    http: httpClient,
-    getRobotPolicy,
-  });
+  const allScrapers = createScrapers(
+    {
+      http: httpClient,
+      getRobotPolicy,
+    },
+    db,
+  );
 
   scheduler = new RefreshScheduler({
     db,

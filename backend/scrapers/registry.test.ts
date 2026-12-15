@@ -48,6 +48,9 @@ describe('scraper registry', () => {
       'irs-newsroom',
       'steam-specials',
       'class-actions',
+      'fed-news',
+      'bls-news',
+      'coindesk-news',
     ];
     expect(SCRAPER_DEFINITIONS.map((d) => d.id)).toEqual(expectedIds);
     const def = SCRAPER_DEFINITIONS[0];

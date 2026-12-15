@@ -233,6 +233,7 @@ Research only — never trading, never order execution. Data from official no-ke
 - **Acceptance:** Parser/service tests on fixtures; live CDP refresh stores snapshots for seeded defaults; failures per-source surfaced, never fatal.
 
 ## Sprint 24 — News aggregation (official RSS, watchlist-filtered)
+**Status:** Active (2026-12-15) — feeds verified live: Fed `press_all.xml` (200, BOM), BLS Atom `empsit.rss`/`cpi.rss` (200 with declared UA; robots 200), CoinDesk official RSS (200; robots allows `/arc/` for `*`). Treasury news skipped (robots disallows identified clients there). Items only stored when they match a watch (symbol or documented synonyms).
 **Goal:** Research headlines that match your watches, from official feeds.
 - **In:** RSS sources after per-feed verification (Federal Reserve, BLS, Treasury, CFPB already live, CoinDesk if feed/robots check passes); reuse RSS scraper with watchlist-symbol filtering into Investment opportunities; relevance tags.
 - **Out:** Scraped news sites/paywalls; sentiment scores without provenance.

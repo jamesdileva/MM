@@ -47,6 +47,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Sprint 24 planning: filtered official-RSS news
+
+- **Why:** Raw firehose RSS would bury the dashboard; relevance = your watchlist.
+- **Verified live (2026-12-15, MoneyOS UA):** Federal Reserve `feeds/press_all.xml` 200 (no robots.txt ⇒ unrestricted); BLS `feed/empsit.rss` + `feed/cpi.rss` Atom 200 with declared UA (403 to unidentified fetchers — our honest UA matters), robots.txt 200 (archive.org_bot rules only in head); CoinDesk `arc/outboundfeeds/rss/` 200 official RSS, robots `*` allows `/arc/` (named AI bots blocked; MoneyOS falls under `*`). Treasury press skipped: robots disallows identified clients for that path.
+- **Decision:** Filtered RSS scraper factory: parse (RSS+Atom existing parser) → keep only items matching a watch symbol/synonym (word-boundary) → tag with `watchlist` + matched symbols → Investment opportunities through the normal pipeline. Defaults (BTC/UST10Y) already match CoinDesk/Fed/BLS vocabularies.
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Declared, honest UAs get 200s where anonymous fetchers get 403 — identification is a feature, not a risk.
+
 ## 2026-12-15 — Sprint 23: market data foundation
 
 - **Outcome:** ✅ Done — `market_watches`/`market_snapshots` (v9), parsers for Treasury yield CSV (live header/tenor mapping verified), Coinbase rates (inverted), FRED CSV (missing-value rows skipped — caught by test), polite refresh (manual + rides scheduled runs), seeded UST10Y/BTC defaults, Market panel. Verified: 174/174 tests; CDP live refresh recorded 2 snapshots (UST10Y + BTC) from the real endpoints.
