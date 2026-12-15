@@ -36,7 +36,7 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Findings:** Node `v24.14.1`, npm `11.11.0`. Globals: only `@opencode/cli`, `opencode-ai`, `openclaw`, `wscat`, `windows-build-tools` — **no** `tsc`, `tailwindcss`, `vitest`, `jest`, `eslint`, `prettier`, `drizzle-kit`, pnpm/yarn/bun on PATH. MM itself has no `package.json`/`node_modules` yet. Across `C:\Users\j\Projects\*\package.json`: TypeScript and Vitest are everywhere; better-sqlite3 in 5+ projects (incl. Electron); Tailwind in Card-Game/betsim/cognitive-gym; Drizzle in **none**. Node 24 built-in `node:sqlite` loads but warns experimental.
 - **Decision (tentative, confirm at commit):** D1 TypeScript, D2 better-sqlite3, D3 CSS Modules, D5 Vitest + ESLint + Prettier — all installed project-locally in Sprint 0. Global installs avoided (pinned per-project deps are best practice anyway).
 - **Outcome:** D1–D3, D5 marked tentative in the table above.
-- **Commits:** _pending_
+- **Commits:** `3045bc5` docs(worklog): record D1-D5 environment inventory
 - **Lesson / follow-up:** "Have I used X" ≠ "X is installed globally" — check both; Sprint 0 installs locally regardless.
 
 ## 2026-12-14 — Automation scope discussion (deferred)
