@@ -111,12 +111,13 @@ export function getKnowledgeGraph(
   }
 
   const allNodes = [...counts.values()];
-  const priorityKinds: GraphNodeKind[] = ['category', 'source'];
-  const preferred = allNodes.filter((n) => priorityKinds.includes(n.kind));
-  const rest = allNodes
-    .filter((n) => !priorityKinds.includes(n.kind))
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-  const nodes = [...preferred, ...rest].slice(0, limit);
+  const byCount = (a: GraphNode, b: GraphNode): number =>
+    b.count - a.count || a.label.localeCompare(b.label);
+  const preferred = allNodes.filter((n) => n.kind === 'category' || n.kind === 'source');
+  const symbols = allNodes.filter((n) => n.kind === 'symbol').sort(byCount);
+  const tags = allNodes.filter((n) => n.kind === 'tag').sort(byCount).slice(0, 10);
+  const tokens = allNodes.filter((n) => n.kind === 'token').sort(byCount);
+  const nodes = [...preferred, ...symbols, ...tags, ...tokens].slice(0, limit);
   const selected = new Set(nodes.map((n) => n.id));
 
   const edges = [...edgeWeights.values()]
