@@ -9,7 +9,7 @@ export interface AppSettings {
   country: string;
   /** ISO 4217 currency code used for reward formatting. */
   currency: string;
-  /** Placeholder until Phase 2 background scheduling; 'manual' is the only active mode. */
+  /** Background refresh cadence while the app is open; 'manual' (default) never auto-runs. */
   scraperFrequency: ScraperFrequency;
 }
 

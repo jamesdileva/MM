@@ -7,8 +7,9 @@ import { listOpportunities } from '../backend/opportunities';
 import { loadSeedOpportunities } from '../backend/seed';
 import { PoliteHttpClient, MONEY_OS_USER_AGENT } from '../backend/scrapers/http';
 import { createRobotPolicyFetcher } from '../backend/scrapers/robots';
-import { createFederalRegisterScraper } from '../backend/scrapers/federalRegister';
+import { createScrapers, filterEnabledScrapers } from '../backend/scrapers/registry';
 import { runScrapers } from '../backend/scrapers/runner';
+import { RefreshScheduler } from '../backend/scrapers/scheduler';
 import {
   BackupExportChannel,
   DbPingChannel,
@@ -105,6 +106,7 @@ function sanitizeSettingsPartial(value: unknown): Partial<AppSettings> {
 }
 
 let db: Database.Database | null = null;
+let scheduler: RefreshScheduler | null = null;
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -180,24 +182,40 @@ app.whenReady().then(() => {
     });
     return { status: response.status, text: await response.text() };
   });
-  const scrapers = [
-    createFederalRegisterScraper({ http: new PoliteHttpClient(), getRobotPolicy, perPage: 20 }),
-  ];
+  const allScrapers = createScrapers({
+    http: new PoliteHttpClient(),
+    getRobotPolicy,
+  });
+
+  scheduler = new RefreshScheduler({
+    db,
+    getScrapers: () => (db ? filterEnabledScrapers(db, allScrapers) : []),
+    getFrequency: () => (db ? getSettings(db).scraperFrequency : 'manual'),
+    execute: async (database, enabled) => {
+      const summaries = await runScrapers(database, enabled);
+      rescoreAll(database);
+      return summaries;
+    },
+    onError: (err) => console.error('[money-os] scheduled refresh failed', err),
+  });
 
   ipcMain.handle(ScrapersRunChannel, async () => {
-    if (!db) {
+    if (!db || !scheduler) {
       return [];
     }
-    const summaries = await runScrapers(db, scrapers);
-    rescoreAll(db);
-    return summaries;
+    return scheduler.runNow();
   });
 
   ipcMain.handle(SettingsGetChannel, () => (db ? getSettings(db) : { ...DEFAULT_SETTINGS }));
 
-  ipcMain.handle(SettingsSetChannel, (_event, partial: unknown) =>
-    db ? setSettings(db, sanitizeSettingsPartial(partial)) : { ...DEFAULT_SETTINGS },
-  );
+  ipcMain.handle(SettingsSetChannel, (_event, partial: unknown) => {
+    if (!db) {
+      return { ...DEFAULT_SETTINGS };
+    }
+    const updated = setSettings(db, sanitizeSettingsPartial(partial));
+    scheduler?.reschedule();
+    return updated;
+  });
 
   ipcMain.handle(BackupExportChannel, async (): Promise<FileActionResult> => {
     if (!db) {
@@ -256,6 +274,7 @@ app.whenReady().then(() => {
   });
 
   createWindow();
+  scheduler.start();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
@@ -271,6 +290,8 @@ app.on('window-all-closed', () => {
 });
 
 app.on('quit', () => {
+  scheduler?.stop();
+  scheduler = null;
   db?.close();
   db = null;
 });

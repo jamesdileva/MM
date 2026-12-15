@@ -75,13 +75,13 @@ export default function SettingsPanel({
             onChange={(e) => onChange('scraperFrequency', e.target.value)}
           >
             <option value="manual">Manual refresh only</option>
-            <option value="hourly">Hourly (Phase 2)</option>
-            <option value="daily">Daily (Phase 2)</option>
+            <option value="hourly">Hourly</option>
+            <option value="daily">Daily</option>
           </select>
         </label>
       </div>
       <p className={styles.note}>
-        Background scheduling arrives in Phase 2 — for now, refresh is manual.
+        Hourly/Daily refresh automatically while Money OS is open; manual refresh always works.
       </p>
       <div className={styles.dataActions}>
         <button
