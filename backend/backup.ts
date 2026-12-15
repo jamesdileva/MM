@@ -55,7 +55,7 @@ export function importOpportunitiesJson(
     : typeof parsed === 'object' &&
         parsed !== null &&
         Array.isArray((parsed as { opportunities?: unknown }).opportunities)
-      ? ((parsed as { opportunities: unknown[] }).opportunities)
+      ? (parsed as { opportunities: unknown[] }).opportunities
       : null;
   if (!items) {
     throw new Error('Import file must contain an opportunities array');

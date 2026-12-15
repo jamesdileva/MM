@@ -84,13 +84,28 @@ export default function SettingsPanel({
         Background scheduling arrives in Phase 2 — for now, refresh is manual.
       </p>
       <div className={styles.dataActions}>
-        <button type="button" className={styles.dataButton} onClick={onExportBackup} disabled={disabled}>
+        <button
+          type="button"
+          className={styles.dataButton}
+          onClick={onExportBackup}
+          disabled={disabled}
+        >
           Backup database…
         </button>
-        <button type="button" className={styles.dataButton} onClick={onExportJson} disabled={disabled}>
+        <button
+          type="button"
+          className={styles.dataButton}
+          onClick={onExportJson}
+          disabled={disabled}
+        >
           Export JSON…
         </button>
-        <button type="button" className={styles.dataButton} onClick={onImportJson} disabled={disabled}>
+        <button
+          type="button"
+          className={styles.dataButton}
+          onClick={onImportJson}
+          disabled={disabled}
+        >
           Import JSON…
         </button>
       </div>

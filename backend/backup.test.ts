@@ -6,11 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { initializeDatabase } from './database';
 import { normalizeOpportunity } from './normalize';
 import { insertOpportunity, listAllOpportunities } from './opportunities';
-import {
-  exportDatabaseBackup,
-  exportOpportunitiesJson,
-  importOpportunitiesJson,
-} from './backup';
+import { exportDatabaseBackup, exportOpportunitiesJson, importOpportunitiesJson } from './backup';
 
 const NOW = '2026-12-14T12:00:00.000Z';
 

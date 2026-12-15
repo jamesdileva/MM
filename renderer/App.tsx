@@ -318,10 +318,7 @@ export default function App() {
         </div>
         <div className={styles.stat}>
           <span className={styles.statValue}>
-            {formatReward(
-              { reward: stats.potentialReward, rewardType: 'cash' },
-              settings.currency,
-            )}
+            {formatReward({ reward: stats.potentialReward, rewardType: 'cash' }, settings.currency)}
           </span>
           <span className={styles.statLabel}>Open reward potential</span>
         </div>

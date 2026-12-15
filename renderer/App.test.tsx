@@ -209,13 +209,15 @@ describe('Money OS dashboard', () => {
   });
 
   it('applies and persists a theme change', async () => {
-    const setSettings = vi.fn(async (partial: Partial<import('../shared/settings').AppSettings>) => ({
-      theme: 'dark' as const,
-      country: '',
-      currency: 'USD',
-      scraperFrequency: 'manual' as const,
-      ...partial,
-    }));
+    const setSettings = vi.fn(
+      async (partial: Partial<import('../shared/settings').AppSettings>) => ({
+        theme: 'dark' as const,
+        country: '',
+        currency: 'USD',
+        scraperFrequency: 'manual' as const,
+        ...partial,
+      }),
+    );
     installBridge({ setSettings });
     render(<App />);
     const themeSelect = await screen.findByLabelText('Theme');
