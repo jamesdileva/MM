@@ -36,6 +36,9 @@ import {
   ScrapersSetEnabledChannel,
   SchedulerStatusChannel,
   AnalyticsGetChannel,
+  RecommendationsGetChannel,
+  DuplicatesListChannel,
+  DuplicatesDismissChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -49,6 +52,11 @@ import {
 } from '../backend/backup';
 import { getSettings, setSettings, setSourceEnabled } from '../backend/settings';
 import { getAnalytics } from '../backend/analytics';
+import {
+  dismissPossibleDuplicate,
+  findPossibleDuplicates,
+  getRecommendationsSummary,
+} from '../backend/recommendations';
 import { emptyAnalytics } from '../shared/analytics';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import type { OpportunityStatus } from '../shared/opportunity';
@@ -294,6 +302,22 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle(AnalyticsGetChannel, () => (db ? getAnalytics(db) : emptyAnalytics()));
+
+  ipcMain.handle(RecommendationsGetChannel, () =>
+    db ? getRecommendationsSummary(db) : { recommendations: [], trends: [] },
+  );
+
+  ipcMain.handle(DuplicatesListChannel, () => (db ? findPossibleDuplicates(db) : []));
+
+  ipcMain.handle(DuplicatesDismissChannel, (_event, fingerprint: unknown) => {
+    if (!db) {
+      return [];
+    }
+    if (typeof fingerprint !== 'string' || !fingerprint.includes('|') || fingerprint.length > 500) {
+      throw new Error('Invalid possible-duplicate fingerprint');
+    }
+    return dismissPossibleDuplicate(db, fingerprint);
+  });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({
     frequency: db ? getSettings(db).scraperFrequency : 'manual',

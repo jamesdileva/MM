@@ -3,6 +3,10 @@
 import type { Opportunity, OpportunityStatus } from './opportunity';
 import type { AnalyticsSummary } from './analytics';
 import type { SchedulerStatus, ScraperRunSummary, ScraperSourceStatus } from './scraper';
+import type {
+  PossibleDuplicatePair,
+  RecommendationsSummary,
+} from './recommendations';
 import type { AppSettings } from './settings';
 
 export const DbPingChannel = 'db:ping';
@@ -15,6 +19,9 @@ export const ScrapersListChannel = 'scrapers:list';
 export const ScrapersSetEnabledChannel = 'scrapers:set-enabled';
 export const SchedulerStatusChannel = 'scheduler:status';
 export const AnalyticsGetChannel = 'analytics:get';
+export const RecommendationsGetChannel = 'recommendations:get';
+export const DuplicatesListChannel = 'duplicates:list';
+export const DuplicatesDismissChannel = 'duplicates:dismiss';
 export const SettingsGetChannel = 'settings:get';
 export const SettingsSetChannel = 'settings:set';
 export const BackupExportChannel = 'backup:export-db';
@@ -87,6 +94,9 @@ export interface MoneyOSBridge {
   setSourceEnabled: (id: string, enabled: boolean) => Promise<ScraperSourceStatus[]>;
   getSchedulerStatus: () => Promise<SchedulerStatus>;
   getAnalytics: () => Promise<AnalyticsSummary>;
+  getRecommendations: () => Promise<RecommendationsSummary>;
+  listPossibleDuplicates: () => Promise<PossibleDuplicatePair[]>;
+  dismissPossibleDuplicate: (fingerprint: string) => Promise<PossibleDuplicatePair[]>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;
