@@ -1,0 +1,117 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type Database from 'better-sqlite3';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { initializeDatabase } from './database';
+import { normalizeOpportunity, type RawOpportunityInput } from './normalize';
+import { getOpportunityById, insertOpportunity } from './opportunities';
+import {
+  claimAlerts,
+  listRecentNotifications,
+  notifyAfterRun,
+  selectAlerts,
+  type AlertCandidate,
+} from './notifications';
+import { setSettings } from './settings';
+import type { Opportunity } from '../shared/opportunity';
+
+const NOW = '2026-12-14T12:00:00.000Z';
+
+function insertAndGet(db: Database.Database, raw: RawOpportunityInput): Opportunity {
+  const result = insertOpportunity(db, normalizeOpportunity(raw, { now: () => NOW }));
+  if (result.outcome !== 'inserted') {
+    throw new Error('expected insert');
+  }
+  return getOpportunityById(db, result.id) as Opportunity;
+}
+
+describe('notifications', () => {
+  let dir: string;
+  let db: Database.Database;
+  let scoredNew: Opportunity;
+  let unscoredNew: Opportunity;
+  let expiring: Opportunity;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'money-os-notify-'));
+    db = initializeDatabase(join(dir, 'test.db'));
+    scoredNew = insertAndGet(db, {
+      title: 'Fresh cashback',
+      category: 'Cashback',
+      reward: 100,
+      estimatedMinutes: 20,
+      difficulty: 2,
+      source: 'seed',
+    });
+    unscoredNew = insertAndGet(db, {
+      title: 'IRS notice',
+      category: 'Tax',
+      reward: 0,
+      rewardType: 'information',
+      url: 'https://www.federalregister.gov/documents/2026/12/14/example',
+      source: 'federal-register',
+    });
+    expiring = insertAndGet(db, {
+      title: 'Soon gone deal',
+      category: 'Signup Bonus',
+      reward: 50,
+      estimatedMinutes: 10,
+      difficulty: 1,
+      expiration: '2026-12-17',
+      source: 'seed',
+    });
+  });
+
+  afterEach(() => {
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('selects new-scored and expiring alerts, skipping unscored/expired', () => {
+    const alerts = selectAlerts([scoredNew, unscoredNew], [scoredNew, expiring], { now: NOW });
+    const kinds = alerts.map((a) => a.kind).sort();
+    expect(kinds).toEqual(['expiring-soon', 'new-scored']);
+    const fresh = alerts.find((a) => a.kind === 'new-scored');
+    expect(fresh?.title).toContain('Fresh cashback');
+    expect(fresh?.message).toContain('2.50');
+  });
+
+  it('claims each fingerprint once — unchanged refreshes stay silent', () => {
+    const display = vi.fn();
+    const first = notifyAfterRun(db, [scoredNew], { display, now: NOW });
+    // expiring item also alerts on first pass
+    expect(first.length).toBeGreaterThanOrEqual(1);
+    expect(display).toHaveBeenCalledTimes(first.length);
+
+    const second = notifyAfterRun(db, [], { display, now: NOW });
+    expect(second).toEqual([]);
+    expect(display).toHaveBeenCalledTimes(first.length);
+    expect(listRecentNotifications(db).length).toBe(first.length);
+  });
+
+  it('toggle off claims nothing; re-enabling later still alerts', () => {
+    setSettings(db, { notificationsEnabled: false });
+    const display = vi.fn();
+    expect(notifyAfterRun(db, [scoredNew], { display, now: NOW })).toEqual([]);
+    expect(display).not.toHaveBeenCalled();
+    expect(listRecentNotifications(db)).toEqual([]);
+
+    setSettings(db, { notificationsEnabled: true });
+    const claimed = notifyAfterRun(db, [scoredNew], { display, now: NOW });
+    expect(claimed.length).toBeGreaterThanOrEqual(1);
+    expect(display).toHaveBeenCalled();
+  });
+
+  it('claimAlerts inserts each fingerprint only once', () => {
+    const candidate: AlertCandidate = {
+      kind: 'new-scored',
+      opportunityId: 'x',
+      fingerprint: 'new-scored:x',
+      title: 'T',
+      message: 'M',
+    };
+    expect(claimAlerts(db, [candidate, candidate], NOW)).toHaveLength(1);
+    expect(claimAlerts(db, [candidate], NOW)).toEqual([]);
+  });
+});

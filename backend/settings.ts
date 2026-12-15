@@ -12,6 +12,7 @@ type SettingsKey = keyof AppSettings;
 const THEMES: ThemePreference[] = ['dark', 'light'];
 const FREQUENCIES: ScraperFrequency[] = ['manual', 'hourly', 'daily'];
 
+/** Canonical storage form (all values are text; booleans are 'true'/'false'). */
 function sanitizeValue(key: SettingsKey, value: string): string {
   switch (key) {
     case 'theme':
@@ -30,6 +31,9 @@ function sanitizeValue(key: SettingsKey, value: string): string {
       const upper = value.toUpperCase();
       return /^[A-Z]{2}$/.test(upper) || upper === '' ? upper : '';
     }
+    case 'notificationsEnabled':
+      // Anything but an explicit 'false' falls back to the enabled default.
+      return value === 'false' ? 'false' : 'true';
   }
 }
 
@@ -40,14 +44,26 @@ export function getSettings(db: Database.Database): AppSettings {
     value: string;
   }[];
   const stored = new Map(rows.map((row) => [row.key, row.value]));
-  const settings: Record<SettingsKey, string> = { ...DEFAULT_SETTINGS };
+  const storage: Record<SettingsKey, string> = {
+    theme: DEFAULT_SETTINGS.theme,
+    country: DEFAULT_SETTINGS.country,
+    currency: DEFAULT_SETTINGS.currency,
+    scraperFrequency: DEFAULT_SETTINGS.scraperFrequency,
+    notificationsEnabled: String(DEFAULT_SETTINGS.notificationsEnabled),
+  };
   (Object.keys(DEFAULT_SETTINGS) as SettingsKey[]).forEach((key) => {
     const raw = stored.get(key);
     if (raw !== undefined) {
-      settings[key] = sanitizeValue(key, raw);
+      storage[key] = sanitizeValue(key, raw);
     }
   });
-  return settings as AppSettings;
+  return {
+    theme: storage.theme as ThemePreference,
+    country: storage.country,
+    currency: storage.currency,
+    scraperFrequency: storage.scraperFrequency as ScraperFrequency,
+    notificationsEnabled: storage.notificationsEnabled === 'true',
+  };
 }
 
 export function getSettingValue(db: Database.Database, key: string): string | null {
@@ -100,7 +116,9 @@ export function setSettings(
   const apply = db.transaction(() => {
     (Object.keys(DEFAULT_SETTINGS) as SettingsKey[]).forEach((key) => {
       const value = partial[key];
-      if (typeof value === 'string') {
+      if (key === 'notificationsEnabled' && typeof value === 'boolean') {
+        upsert.run(key, String(value), updatedAt);
+      } else if (typeof value === 'string') {
         upsert.run(key, sanitizeValue(key, value), updatedAt);
       }
     });

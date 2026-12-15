@@ -34,6 +34,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 7 planning: notifications & expiry alerts
+
+- **Why:** With scheduling live (Sprint 6), value arrives while the app sits closed — the user should hear about new scored finds and ≤7-day expirations without opening it.
+- **Decision:** Pure selection service in backend (`new-scored` from a run's insertions, `expiring-soon` from open items), deduped by fingerprints in `notifications_log` (migration v5) so unchanged refreshes stay silent and toggling off claims nothing (alerts can still fire after re-enable). Display is main-process only (Electron `Notification`, click focuses); renderer has no notification access. Toggle defaults **on**, threshold fixed 7 days (v1), alerts only after refresh runs (manual or scheduled) — never at bare startup.
+- **Alternatives considered:** Renderer-side `Notification` API (needs permission dance + focus hacks; main is the natural owner); per-item alert rules (Phase 3 material); email/push (violates local-first).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Free-games idea from Sprint 6 kickoff remains parked for Sprint 8/9 D7 reviews — notifications will make those sources more valuable when they land.
+
 ## 2026-12-14 — Sprint 6 planning: upgrades + scheduler foundation
 
 - **Why:** Electron 37/Vitest 3 carry the known audit residual, and the frequency setting is still a placeholder. Both block trustworthy Phase 2 source work.

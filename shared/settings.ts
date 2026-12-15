@@ -11,6 +11,8 @@ export interface AppSettings {
   currency: string;
   /** Background refresh cadence while the app is open; 'manual' (default) never auto-runs. */
   scraperFrequency: ScraperFrequency;
+  /** Local OS notifications after refresh runs (new scored items, ≤7d expiries). Off claims nothing. */
+  notificationsEnabled: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -18,6 +20,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   country: '',
   currency: 'USD',
   scraperFrequency: 'manual',
+  notificationsEnabled: true,
 };
 
 export const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD'] as const;

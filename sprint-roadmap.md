@@ -93,6 +93,7 @@ Ordering rationale: platform upgrades + scheduler first (Electron 37 audit debt;
 - **In:** Pure alert-selection service (new scored insertions from a run; open items expiring ≤7 days); Electron `Notification` in main (click focuses window); settings toggles (notifications on/off; threshold fixed 7d in v1); `notifications_log` (migration) to dedupe repeated alerts; alerts fire after scheduled *and* manual refreshes.
 - **Out:** Email/push/cloud (local-first excludes them); per-item alert customization.
 - **Acceptance:** Unit tests for selection + dedupe (unchanged refresh ⇒ no repeat alerts); toggle off ⇒ zero notifications; CDP run shows log lines (OS toast itself is best-effort observed).
+- **Status:** Active (2026-12-14) — pure selection service; dedupe via `notifications_log` fingerprints (new-scored per opportunity id, expiring per id+expiration date); toggle defaults on but fires only after refresh runs (no startup toast storm); display in main (Electron `Notification`, click focuses); 7-day threshold fixed in v1.
 
 ## Sprint 8 — Source wave 1: government / utility / official (3–4 sources)
 **Goal:** First expansion beyond Federal Register, all HTML/RSS/API public sources.

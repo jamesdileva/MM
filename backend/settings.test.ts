@@ -38,6 +38,7 @@ describe('settings service', () => {
       country: 'CA',
       currency: 'EUR',
       scraperFrequency: 'daily',
+      notificationsEnabled: true,
     });
     expect(getSettings(db)).toEqual(updated);
   });

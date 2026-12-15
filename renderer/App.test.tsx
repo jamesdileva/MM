@@ -109,12 +109,14 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
       country: '',
       currency: 'USD',
       scraperFrequency: 'manual',
+      notificationsEnabled: true,
     }),
     setSettings: async () => ({
       theme: 'dark',
       country: '',
       currency: 'USD',
       scraperFrequency: 'manual',
+      notificationsEnabled: true,
     }),
     exportDatabaseBackup: async () => ({ cancelled: true }),
     exportOpportunitiesJson: async () => ({ cancelled: true }),
@@ -215,6 +217,7 @@ describe('Money OS dashboard', () => {
         country: '',
         currency: 'USD',
         scraperFrequency: 'manual' as const,
+        notificationsEnabled: true,
         ...partial,
       }),
     );
