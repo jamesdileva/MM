@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** Sprint 4 complete (dashboard UI: sections, stats, filters, details, status actions; 78 tests green, CDP-verified over live data). Sprint 5 next. See [`sprint-roadmap.md`](sprint-roadmap.md) for the plan and [`architecture.md`](architecture.md) for the full technical design (source of truth).
+**Status:** 🎉 Phase 1 complete — `v0.1.0` (Sprints 0–5: scaffold, DB/normalization, scoring/engine, Federal Register source, dashboard, settings + backup/import; 88 tests green). Phase 2 (more sources, notifications, background updates) is planned in the roadmap parking lot. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 
@@ -47,8 +47,8 @@ Standard Opportunity fields: `id, title, description, category, reward/value, re
 
 ```text
 money-os/           # repo root is the project root (decision D6)
-├── backend/        # database/migrations, normalize, opportunities repo, seed, scoring v1, engine, scraperLogs, scrapers/ (robots, http, federalRegister, runner) (+tests)
-├── renderer/       # React UI: App.tsx dashboard, components/ (Card, DetailsPanel, FilterBar), hooks/, lib/ (format, selectors), styles/
+├── backend/        # database/migrations, normalize, opportunities repo, seed, scoring v1, engine, settings, backup, scraperLogs, scrapers/ (+tests)
+├── renderer/       # React UI: App.tsx dashboard, components/ (Card, DetailsPanel, FilterBar, SettingsPanel), hooks/, lib/ (format, selectors), styles/
 ├── electron/       # main.ts, preload.ts (bundled with esbuild for sandbox)
 ├── shared/         # opportunity.ts, ipc.ts — single source for types shared by main + renderer
 └── architecture.md # design source of truth (repo root, not docs/)
@@ -86,6 +86,16 @@ npm run build
 ```
 
 The SQLite file (`money-os.db`) is created in Electron's `userData` dir (e.g. `%APPDATA%\money-os\` on Windows) — never committed.
+
+## Your data & settings
+
+Everything lives in the local SQLite database shown above — settings included (theme, country preference, currency, scraper-frequency placeholder). The Settings panel can:
+
+- **Backup database…** — consistent single-file snapshot (`VACUUM INTO`); restore by replacing/pointing at that file.
+- **Export JSON…** — all opportunities as portable JSON.
+- **Import JSON…** — merges an export back in (dedup by canonical URL, statuses preserved, scores recomputed).
+
+No accounts, no cloud, no telemetry. Deleting the app data directory deletes everything — backup first.
 
 ## Principles
 

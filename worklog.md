@@ -35,9 +35,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Why:** Phase 1 needs user-owned data habits (backup/export) and persisted preferences before calling v0.1.0 done.
 - **Decision:** Settings table (migration v4) + typed service; theme applied via CSS variables (`data-theme`), currency threaded into formatters, country/frequency persisted (frequency is a Phase-2 placeholder — manual refresh stays). Backup = `VACUUM INTO` snapshot (consistent, WAL-safe, overwrites); JSON export/import preserves ids' data fields via the normalizer/loader (timestamps refresh, scores recomputed — documented, not silent). Native dialogs in main; all payloads validated. `npm audit fix` non-force only, re-verify after.
 - **Alternatives considered:** File-copy backup (WAL inconsistency risk); storing settings in a JSON file (two sources of truth); background scheduler now (Phase 2, explicitly out).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Close with the Phase 1 retrospective + `v0.1.0` tag.
+- **Outcome:** ✅ Done — settings table/service (migration v4, sanitized defaults), SettingsPanel (theme applied via CSS variables, currency threaded through formatting, country/frequency persisted), VACUUM backup + JSON export/import (round-trip and restore proven in tests; import preserves statuses/source, refreshes timestamps, recomputes scores). Verified: 88/88 tests, typecheck/lint/build green; Electron CDP — settings render, theme light→dark persisted (DB row confirmed, schema v4 on the real database). `npm audit fix` (non-force) changed nothing: residual 6 vulns (1 moderate, 3 high, 2 critical) are dev/build tooling — Vitest/tinypool and Electron 37 need breaking majors (Vitest 5 / Electron 45). Accepted for local v0.1.0 use (no network listener, no accounts); **revisit before any wider distribution.**
+- **Commits:** `477bff6` backend, `b58a32e` ipc, `64b9202` ui, `8f01118` style
+- **Lesson / follow-up:** Phase 1 retrospective below; tag `v0.1.0` at close-out.
+
+### Phase 1 retrospective (2026-12-14)
+
+- **Architecture held:** adding the Federal Register scraper needed no UI/DB changes; scoring v1 landed with no schema change; renderer never gained DB/Node access. The modular boundaries in `architecture.md` paid off exactly as designed.
+- **Verification beat assumptions, three times:** blank window was a `file://` asset-base bug (jsdom tests couldn't see it — CDP DOM checks now standard); generic FR titles broke title-dedup live (URL-primary fixed it, migration v3); guessed RSS URLs were dead (live-verify-before-allowlist is now protocol, D7).
+- **Known debt carried into Phase 2:** dependency majors for audit (Electron/Vitest), FR notices are unscored/low-$ (richer sources need per-source D7 reviews), no background scheduler/notifications/packaging-or-signing, license D4 still open, country/frequency settings are preferences/placeholders until Phase 2 personalization/scheduling exist.
 
 ## 2026-12-14 — Sprint 4 planning: dashboard UI
 
