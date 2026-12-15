@@ -15,6 +15,7 @@ interface OpportunityCardProps {
   onStatusChange?: (id: string, status: OpportunityStatus) => void;
   selected?: boolean;
   currency?: string;
+  reasons?: string[];
 }
 
 const STATUS_ACTIONS: { status: OpportunityStatus; label: string; hideWhen: OpportunityStatus }[] =
@@ -54,6 +55,7 @@ export default function OpportunityCard({
   onStatusChange,
   selected = false,
   currency = 'USD',
+  reasons,
 }: OpportunityCardProps) {
   return (
     <article className={`${styles.card} ${selected ? styles.cardSelected : ''}`}>
@@ -68,6 +70,15 @@ export default function OpportunityCard({
         <span className={styles.pill}>{opportunity.source}</span>
         <span className={styles.pill}>{opportunity.status}</span>
       </div>
+      {reasons && reasons.length > 0 ? (
+        <div className={styles.reasons}>
+          {reasons.map((reason) => (
+            <span key={reason} className={styles.reasonPill}>
+              {reason}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <dl className={styles.grid}>
         <div>
           <dt>Time</dt>

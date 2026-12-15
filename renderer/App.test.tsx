@@ -131,6 +131,9 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     exportDatabaseBackup: async () => ({ cancelled: true }),
     exportOpportunitiesJson: async () => ({ cancelled: true }),
     importOpportunitiesJson: async () => ({ cancelled: true }),
+    getRecommendations: async () => ({ recommendations: [], trends: [] }),
+    listPossibleDuplicates: async () => [],
+    dismissPossibleDuplicate: async () => [],
     getAnalytics: async () => ({
       total: 0,
       open: 0,
@@ -341,7 +344,10 @@ describe('Money OS dashboard', () => {
 
   it('renders analytics categories and completion stats', async () => {
     installBridge({
-      getAnalytics: async () => ({
+    getRecommendations: async () => ({ recommendations: [], trends: [] }),
+    listPossibleDuplicates: async () => [],
+    dismissPossibleDuplicate: async () => [],
+    getAnalytics: async () => ({
         total: 4,
         open: 3,
         completed: 1,
@@ -376,6 +382,42 @@ describe('Money OS dashboard', () => {
     expect(within(analyticsPanel).getByText('Cashback')).toBeTruthy();
     expect(within(analyticsPanel).getByText(/50% done/)).toBeTruthy();
     expect(within(analyticsPanel).getByText('7.5d')).toBeTruthy();
+  });
+
+  it('renders recommendations with reasons and dismisses possible duplicates', async () => {
+    const dismissPossibleDuplicate = vi.fn(async () => []);
+    installBridge({
+      getRecommendations: async () => ({
+        recommendations: [
+          { opportunity: quick, reasons: ['High score 2.25', 'Expires in 2d'] },
+        ],
+        trends: [{ category: 'Cashback', last7Days: 3, prior7Days: 1, delta: 2 }],
+      }),
+      listPossibleDuplicates: async () => [
+        {
+          fingerprint: 'a-id|b-id',
+          firstId: 'a-id',
+          firstTitle: 'Automatic Enrollment Requirements',
+          secondId: 'b-id',
+          secondTitle: 'Automatic Enrollment Requirements',
+          similarity: 1,
+        },
+      ],
+      dismissPossibleDuplicate,
+    });
+    render(<App />);
+    expect(await screen.findByText('High score 2.25')).toBeTruthy();
+    expect(
+      screen.getByText((_content, element) =>
+        element?.tagName === 'LI'
+          ? (element.textContent?.includes('Cashback +2 this week') ?? false)
+          : false,
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() =>
+      expect(dismissPossibleDuplicate).toHaveBeenCalledWith('a-id|b-id'),
+    );
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {
