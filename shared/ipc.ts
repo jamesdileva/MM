@@ -50,6 +50,15 @@ export const GraphGetChannel = 'graph:get';
 export const GraphGetEntityChannel = 'graph:get-entity';
 export const AssistantAskChannel = 'assistant:ask';
 export const AssistantBriefingChannel = 'assistant:briefing';
+export const AssistantAskLlmChannel = 'assistant:ask-llm';
+export const AssistantLlmStatusChannel = 'assistant:llm-status';
+
+export interface LlmStatus {
+  enabled: boolean;
+  model: string;
+  reachable: boolean;
+  models: string[];
+}
 
 export interface AddIncomePayload {
   amount: number;
@@ -223,6 +232,8 @@ export interface MoneyOSBridge {
   getGraphEntity: (nodeId: string) => Promise<GraphEntityDetail>;
   askAssistant: (question: string) => Promise<AssistantAnswer>;
   getTodayBriefing: () => Promise<TodayBriefing>;
+  askAssistantLlm: (question: string) => Promise<AssistantAnswer>;
+  getLlmStatus: () => Promise<LlmStatus>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;

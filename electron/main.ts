@@ -64,6 +64,8 @@ import {
   GraphGetEntityChannel,
   AssistantAskChannel,
   AssistantBriefingChannel,
+  AssistantAskLlmChannel,
+  AssistantLlmStatusChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -114,7 +116,8 @@ import {
   recordIncomeFromOpportunity,
 } from '../backend/income';
 import { getGraphEntityDetail, getKnowledgeGraph } from '../backend/graph';
-import { askAssistant, buildTodayBriefing } from '../backend/assistant';
+import { askAssistant, askAssistantWithLlm, buildTodayBriefing } from '../backend/assistant';
+import { checkOllama } from '../backend/ollama';
 import {
   PLATFORM_FEES,
   type MarketplacePlatform,
@@ -293,6 +296,12 @@ function sanitizeSettingsPartial(value: unknown): Partial<AppSettings> {
   }
   if (typeof raw.notificationsEnabled === 'boolean') {
     partial.notificationsEnabled = raw.notificationsEnabled;
+  }
+  if (typeof raw.llmEnabled === 'boolean') {
+    partial.llmEnabled = raw.llmEnabled;
+  }
+  if (typeof raw.llmModel === 'string' && /^[A-Za-z0-9._:-]{1,100}$/.test(raw.llmModel.trim())) {
+    partial.llmModel = raw.llmModel.trim();
   }
   return partial;
 }
@@ -728,6 +737,24 @@ app.whenReady().then(() => {
           incomeThisMonth: 0,
         },
   );
+
+  ipcMain.handle(AssistantAskLlmChannel, async (_event, question: unknown) => {
+    if (!db || typeof question !== 'string' || question.trim().length > 500) {
+      throw new Error('Invalid assistant question');
+    }
+    return askAssistantWithLlm(db, question);
+  });
+
+  ipcMain.handle(AssistantLlmStatusChannel, async () => {
+    const settings = db ? getSettings(db) : { ...DEFAULT_SETTINGS };
+    const ollama = await checkOllama();
+    return {
+      enabled: settings.llmEnabled,
+      model: settings.llmModel,
+      reachable: ollama.reachable,
+      models: ollama.models,
+    };
+  });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({
     frequency: db ? getSettings(db).scraperFrequency : 'manual',

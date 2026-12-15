@@ -4,6 +4,7 @@ import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
 import type { AnalyticsSummary } from '../shared/analytics';
 import type { ContentCandidate, TrendsSummary } from '../shared/content';
 import type { AssistantAnswer, TodayBriefing } from '../shared/assistant';
+import type { LlmStatus } from '../shared/ipc';
 import type {
   DividendEvent,
   MarketWatchKind,
@@ -125,6 +126,7 @@ export default function App() {
   const [addedCandidateKeys, setAddedCandidateKeys] = useState<string[]>([]);
   const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>([]);
   const [briefing, setBriefing] = useState<TodayBriefing | null>(null);
+  const [llmStatus, setLlmStatus] = useState<LlmStatus | null>(null);
   const [knowledgeGraph, setKnowledgeGraph] = useState<KnowledgeGraph | null>(null);
   const [graphDetail, setGraphDetail] = useState<GraphEntityDetail | null>(null);
   const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
@@ -157,6 +159,7 @@ export default function App() {
         loadedIncome,
         loadedGraph,
         loadedBriefing,
+        loadedLlmStatus,
       ] = await Promise.all([
         bridge.listScrapers(),
         bridge.getSchedulerStatus(),
@@ -171,6 +174,7 @@ export default function App() {
         bridge.listIncome(),
         bridge.getKnowledgeGraph(),
         bridge.getTodayBriefing(),
+        bridge.getLlmStatus(),
       ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
@@ -184,6 +188,7 @@ export default function App() {
       setDividends(loadedDividends);
       setIncomeEntries(loadedIncome);
       setBriefing(loadedBriefing);
+      setLlmStatus(loadedLlmStatus);
       setKnowledgeGraph(loadedGraph);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
@@ -614,6 +619,19 @@ export default function App() {
     return bridge.askAssistant(question);
   }
 
+  async function handleAskLlm(question: string): Promise<AssistantAnswer> {
+    const bridge = window.moneyOS;
+    if (!bridge) {
+      throw new Error('Assistant bridge unavailable');
+    }
+    return bridge.askAssistantLlm(question);
+  }
+
+  async function handleToggleLlm(enabled: boolean): Promise<void> {
+    await handleSettingChange('llmEnabled', enabled);
+    await loadSources();
+  }
+
   async function handleExportBackup(): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
@@ -817,6 +835,11 @@ export default function App() {
         currency={settings.currency}
         disabled={status.state !== 'ready'}
         onAsk={handleAsk}
+        onAskLlm={handleAskLlm}
+        llmEnabled={settings.llmEnabled}
+        llmModel={settings.llmModel}
+        llmReachable={llmStatus?.reachable ?? null}
+        onToggleLlm={handleToggleLlm}
         onSelect={(id) => setSelectedId(id)}
       />
 

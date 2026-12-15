@@ -152,6 +152,13 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     getKnowledgeGraph: async () => ({ nodes: [], edges: [] }),
     getGraphEntity: async () => null as never,
     askAssistant: async () => ({ intent: 'help', answer: '', results: [] }),
+    askAssistantLlm: async () => ({ intent: 'llm', answer: '', results: [] }),
+    getLlmStatus: async () => ({
+      enabled: false,
+      model: 'llama3.1:8b',
+      reachable: false,
+      models: [],
+    }),
     getTodayBriefing: async () => ({
       newLast7Days: 0,
       expiringSoon7Days: 0,
@@ -670,18 +677,14 @@ describe('Money OS dashboard', () => {
     const doneButtons = await screen.findAllByRole('button', { name: 'Finished cashback' });
     fireEvent.click(doneButtons[0]);
     fireEvent.click(await screen.findByRole('button', { name: /Record income/ }));
-    await waitFor(() =>
-      expect(recordIncomeFromOpportunity).toHaveBeenCalledWith('done'),
-    );
+    await waitFor(() => expect(recordIncomeFromOpportunity).toHaveBeenCalledWith('done'));
   });
 
   it('explores the knowledge graph and renders lessons', async () => {
     const getGraphEntity = vi.fn(async () => ({
       node: { id: 'category:cashback', kind: 'category' as const, label: 'Cashback', count: 2 },
       opportunities: [quick],
-      related: [
-        { id: 'tag:rebates', kind: 'tag' as const, label: 'rebates', count: 2 },
-      ],
+      related: [{ id: 'tag:rebates', kind: 'tag' as const, label: 'rebates', count: 2 }],
     }));
     installBridge({
       getKnowledgeGraph: async () => ({
@@ -709,6 +712,13 @@ describe('Money OS dashboard', () => {
     }));
     installBridge({
       askAssistant,
+      askAssistantLlm: async () => ({ intent: 'llm', answer: '', results: [] }),
+      getLlmStatus: async () => ({
+        enabled: false,
+        model: 'llama3.1:8b',
+        reachable: false,
+        models: [],
+      }),
       getTodayBriefing: async () => ({
         newLast7Days: 3,
         expiringSoon7Days: 1,
@@ -724,6 +734,56 @@ describe('Money OS dashboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
     expect(await screen.findByText(/expire within 7 days/)).toBeTruthy();
     expect(askAssistant).toHaveBeenCalledWith('what is expiring?');
+  });
+
+  it('toggles the local LLM on and asks it for best offers', async () => {
+    const askAssistantLlm = vi.fn(async () => ({
+      intent: 'llm',
+      answer: 'Best now: Quick card cashback — top score and expiring soon.',
+      results: [{ id: 'quick', title: 'Quick card cashback' }],
+      mode: 'llm' as const,
+      model: 'llama3.1:8b',
+    }));
+    const setSettings = vi.fn(
+      async (partial: Partial<import('../shared/settings').AppSettings>) => ({
+        theme: 'dark' as const,
+        country: '',
+        currency: 'USD',
+        scraperFrequency: 'manual' as const,
+        notificationsEnabled: true,
+        llmEnabled: false,
+        llmModel: 'llama3.1:8b',
+        ...partial,
+      }),
+    );
+    installBridge({
+      askAssistantLlm,
+      setSettings,
+      getLlmStatus: async () => ({
+        enabled: true,
+        model: 'llama3.1:8b',
+        reachable: true,
+        models: ['llama3.1:8b'],
+      }),
+      getSettings: async () => ({
+        theme: 'dark' as const,
+        country: '',
+        currency: 'USD',
+        scraperFrequency: 'manual' as const,
+        notificationsEnabled: true,
+        llmEnabled: true,
+        llmModel: 'llama3.1:8b',
+      }),
+    });
+    render(<App />);
+    expect(await screen.findByText(/Ollama reachable/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/Ask about your data/), {
+      target: { value: 'show best offers' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByText(/Ollama · llama3\.1:8b/)).toBeTruthy();
+    expect(askAssistantLlm).toHaveBeenCalledWith('show best offers');
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {

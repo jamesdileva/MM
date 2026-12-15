@@ -13,6 +13,34 @@
   font-weight: 600;
 }
 
+.llmToggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.llmStatus {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.modeBadge {
+  align-self: flex-start;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.warning {
+  color: #fbbf24;
+  font-size: 0.85rem;
+}
+
 .briefing {
   font-size: 0.9rem;
   color: var(--text-muted);

@@ -7,7 +7,12 @@ interface AssistantPanelProps {
   briefing: TodayBriefing | null;
   currency: string;
   disabled: boolean;
+  llmEnabled: boolean;
+  llmModel: string;
+  llmReachable: boolean | null;
+  onToggleLlm: (enabled: boolean) => void;
   onAsk: (question: string) => Promise<AssistantAnswer>;
+  onAskLlm: (question: string) => Promise<AssistantAnswer>;
   onSelect: (id: string) => void;
 }
 
@@ -15,7 +20,12 @@ export default function AssistantPanel({
   briefing,
   currency,
   disabled,
+  llmEnabled,
+  llmModel,
+  llmReachable,
+  onToggleLlm,
   onAsk,
+  onAskLlm,
   onSelect,
 }: AssistantPanelProps) {
   const [question, setQuestion] = useState('');
@@ -29,7 +39,7 @@ export default function AssistantPanel({
     }
     setAsking(true);
     try {
-      setAnswer(await onAsk(question));
+      setAnswer(await (llmEnabled ? onAskLlm(question) : onAsk(question)));
     } catch (err) {
       setAnswer({
         intent: 'error',
@@ -53,6 +63,24 @@ export default function AssistantPanel({
             : ''}
         </p>
       ) : null}
+      <label className={styles.llmToggle}>
+        <input
+          type="checkbox"
+          checked={llmEnabled}
+          disabled={disabled}
+          onChange={(e) => onToggleLlm(e.target.checked)}
+        />
+        <span>
+          Use local LLM (Ollama · {llmModel}) — sends only a digest of your top items to 127.0.0.1
+        </span>
+      </label>
+      <p className={styles.llmStatus}>
+        {llmReachable === null
+          ? 'Checking Ollama…'
+          : llmReachable
+            ? `Ollama reachable · ${llmModel}`
+            : 'Ollama not reachable — deterministic answers only'}
+      </p>
       <form className={styles.form} aria-label="Ask the assistant" onSubmit={handleSubmit}>
         <label className={styles.field}>
           <span>Ask about your data</span>
@@ -69,6 +97,10 @@ export default function AssistantPanel({
       </form>
       {answer ? (
         <div className={styles.answerBox}>
+          {answer.mode === 'llm' ? (
+            <span className={styles.modeBadge}>Ollama · {answer.model}</span>
+          ) : null}
+          {answer.warning ? <p className={styles.warning}>{answer.warning}</p> : null}
           <p role="status">{answer.answer}</p>
           {answer.results.length > 0 ? (
             <div className={styles.results}>
