@@ -5,12 +5,7 @@ import type { AnalyticsSummary } from './analytics';
 import type { SchedulerStatus, ScraperRunSummary, ScraperSourceStatus } from './scraper';
 import type { PossibleDuplicatePair, RecommendationsSummary } from './recommendations';
 import type { ContentCandidate, TrendsSummary } from './content';
-import type {
-  DividendEvent,
-  MarketWatchKind,
-  MarketWatchWithLatest,
-  PositionView,
-} from './market';
+import type { DividendEvent, MarketWatchKind, MarketWatchWithLatest, PositionView } from './market';
 import type { IncomeEntry } from './income';
 import type { MarketplaceItem, MarketplacePlatform, MarketplaceStatus } from './marketplace';
 import type { AppSettings } from './settings';

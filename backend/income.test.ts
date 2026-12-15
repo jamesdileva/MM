@@ -42,18 +42,27 @@ describe('income ledger', () => {
       NOW,
     );
     expect(first.currency).toBe('USD');
-    expect(listIncomeEntries(db).map((e) => e.label)).toEqual([
-      'Rebate received',
-      'Survey payout',
-    ]);
+    expect(listIncomeEntries(db).map((e) => e.label)).toEqual(['Rebate received', 'Survey payout']);
     expect(deleteIncomeEntry(db, first.id)).toBe(true);
     expect(listIncomeEntries(db)).toHaveLength(1);
   });
 
   it('summarizes this-month, categories, and last-6-month buckets', () => {
-    addIncomeEntry(db, { amount: 100, label: 'A', category: 'Cashback', occurredAt: '2026-12-02' }, NOW);
-    addIncomeEntry(db, { amount: 50, label: 'B', category: 'Cashback', occurredAt: '2026-12-13' }, NOW);
-    addIncomeEntry(db, { amount: 70, label: 'C', category: 'Survey', occurredAt: '2026-10-05' }, NOW);
+    addIncomeEntry(
+      db,
+      { amount: 100, label: 'A', category: 'Cashback', occurredAt: '2026-12-02' },
+      NOW,
+    );
+    addIncomeEntry(
+      db,
+      { amount: 50, label: 'B', category: 'Cashback', occurredAt: '2026-12-13' },
+      NOW,
+    );
+    addIncomeEntry(
+      db,
+      { amount: 70, label: 'C', category: 'Survey', occurredAt: '2026-10-05' },
+      NOW,
+    );
 
     const summary = getIncomeSummary(db, NOW);
     expect(summary.totalAllTime).toBe(220);

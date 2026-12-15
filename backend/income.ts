@@ -1,10 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
-import type {
-  IncomeEntry,
-  IncomeMonthBucket,
-  IncomeSummary,
-} from '../shared/income';
+import type { IncomeEntry, IncomeMonthBucket, IncomeSummary } from '../shared/income';
 import { DEFAULT_SETTINGS } from '../shared/settings';
 import { getOpportunityById } from './opportunities';
 
@@ -95,13 +91,9 @@ export function addIncomeEntry(
   return getIncomeEntry(db, id) as IncomeEntry;
 }
 
-export function getIncomeEntry(
-  db: Database.Database,
-  id: string,
-): IncomeEntry | undefined {
+export function getIncomeEntry(db: Database.Database, id: string): IncomeEntry | undefined {
   const row = db.prepare('SELECT * FROM income_entries WHERE id = ?').get(id) as
-    | IncomeRow
-    | undefined;
+    IncomeRow | undefined;
   return row ? rowToEntry(row) : undefined;
 }
 
