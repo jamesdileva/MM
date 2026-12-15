@@ -137,6 +137,11 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     addMarketWatch: async () => [],
     removeMarketWatch: async () => false,
     refreshMarketData: async () => ({ recorded: 0, errors: [] }),
+    listPortfolio: async () => [],
+    addPaperPosition: async () => [],
+    removePaperPosition: async () => false,
+    listDividends: async () => [],
+    addDividend: async () => [],
     listMarketplaceItems: async () => [],
     createMarketplaceItem: async () => null as never,
     updateMarketplaceStatus: async () => null,
@@ -558,6 +563,44 @@ describe('Money OS dashboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh market data' }));
     expect(await screen.findByText(/Recorded 3 snapshot/)).toBeTruthy();
     expect(refreshMarketData).toHaveBeenCalled();
+  });
+
+  it('renders paper positions with gain and allocation', async () => {
+    installBridge({
+      listPortfolio: async () => [
+        {
+          id: 'p1',
+          watchId: 'w1',
+          symbol: 'BTC',
+          kind: 'crypto' as const,
+          quantity: 2,
+          avgCost: 40000,
+          createdAt: '2026-12-13T00:00:00.000Z',
+          updatedAt: '2026-12-13T00:00:00.000Z',
+          latestValue: 50000,
+          currentValue: 100000,
+          costBasis: 80000,
+          gainLoss: 20000,
+          gainPct: 0.25,
+          allocationPct: 1,
+        },
+      ],
+      listDividends: async () => [
+        {
+          id: 'd1',
+          symbol: 'BTC',
+          exDate: '2026-12-17',
+          payDate: '2026-12-20',
+          amountPerShare: 2.5,
+          createdAt: '2026-12-14T00:00:00.000Z',
+        },
+      ],
+    });
+    render(<App />);
+    const portfolioPanel = await screen.findByLabelText('Paper portfolio');
+    expect(within(portfolioPanel).getByText(/\+25\.0%/)).toBeTruthy();
+    expect(within(portfolioPanel).getByText(/100% of priced portfolio/)).toBeTruthy();
+    expect(within(portfolioPanel).getByText(/ex 2026-12-17/)).toBeTruthy();
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {
