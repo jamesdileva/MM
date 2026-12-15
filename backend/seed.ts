@@ -1,11 +1,13 @@
 import type Database from 'better-sqlite3';
 import { normalizeOpportunity, type NormalizeOptions, type RawOpportunityInput } from './normalize';
-import { insertOpportunity } from './opportunities';
+import { findPossibleDuplicateByTitle, insertOpportunity } from './opportunities';
 
 export interface LoadSummary {
   inserted: number;
   duplicates: number;
   failures: { title: string; error: string }[];
+  /** Advisory fuzzy-title matches (inserted anyway; review later). */
+  possibleDuplicates: { title: string; similarTo: string; similarity: number }[];
 }
 
 export interface LoadOptions extends NormalizeOptions {
@@ -145,13 +147,31 @@ export function loadOpportunities(
   items: RawOpportunityInput[],
   options: NormalizeOptions = {},
 ): LoadSummary {
-  const summary: LoadSummary = { inserted: 0, duplicates: 0, failures: [] };
+  const summary: LoadSummary = {
+    inserted: 0,
+    duplicates: 0,
+    failures: [],
+    possibleDuplicates: [],
+  };
   for (const item of items) {
     try {
       const normalized = normalizeOpportunity(item, options);
       const result = insertOpportunity(db, normalized);
       if (result.outcome === 'inserted') {
         summary.inserted += 1;
+        const possible = findPossibleDuplicateByTitle(
+          db,
+          result.id,
+          normalized.source,
+          normalized.title,
+        );
+        if (possible) {
+          summary.possibleDuplicates.push({
+            title: normalized.title,
+            similarTo: possible.opportunity.title,
+            similarity: possible.similarity,
+          });
+        }
       } else {
         summary.duplicates += 1;
       }

@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
-import { computeDedupKeys, type NormalizedOpportunity } from './normalize';
+import {
+  computeDedupKeys,
+  titleSimilarity,
+  POSSIBLE_DUPLICATE_SIMILARITY,
+  type NormalizedOpportunity,
+} from './normalize';
 
 interface OpportunityRow {
   id: string;
@@ -241,4 +246,36 @@ export function updateOpportunityScore(
     .prepare('UPDATE opportunities SET score = ?, updated_at = ? WHERE id = ?')
     .run(score, updatedAt, id);
   return result.changes > 0;
+}
+
+export interface PossibleDuplicate {
+  opportunity: Opportunity;
+  similarity: number;
+}
+
+/**
+ * Advisory fuzzy check (dedup v2): best same-source title match at or
+ * above the similarity threshold, excluding the item itself. Never
+ * blocks insertion — callers flag it for later review.
+ */
+export function findPossibleDuplicateByTitle(
+  db: Database.Database,
+  insertedId: string,
+  source: string,
+  title: string,
+): PossibleDuplicate | null {
+  const rows = db
+    .prepare(
+      `SELECT ${COLUMNS} FROM opportunities WHERE source_key = ? AND id != ?`,
+    )
+    .all(source.trim().toLowerCase(), insertedId) as OpportunityRow[];
+
+  let best: PossibleDuplicate | null = null;
+  for (const row of rows) {
+    const similarity = titleSimilarity(title, row.title);
+    if (similarity >= POSSIBLE_DUPLICATE_SIMILARITY && (!best || similarity > best.similarity)) {
+      best = { opportunity: rowToOpportunity(row), similarity };
+    }
+  }
+  return best;
 }

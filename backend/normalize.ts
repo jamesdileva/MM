@@ -90,6 +90,16 @@ function parseCategory(value: unknown): string {
   return match ?? 'Other';
 }
 
+const TRACKING_PARAMS = new Set([
+  'fbclid',
+  'gclid',
+  'dclid',
+  'msclkid',
+  'mc_cid',
+  'mc_eid',
+  'igshid',
+]);
+
 export function normalizeUrl(value: unknown): string {
   const text = asTrimmedString(value);
   if (text === '') {
@@ -99,6 +109,15 @@ export function normalizeUrl(value: unknown): string {
     const withProtocol = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`;
     const parsed = new URL(withProtocol);
     parsed.hash = '';
+    // Dedup v2: drop tracking params and canonicalize order so the same
+    // offer shared with different campaign tags dedups by URL.
+    for (const key of [...parsed.searchParams.keys()]) {
+      const lower = key.toLowerCase();
+      if (lower.startsWith('utm_') || TRACKING_PARAMS.has(lower)) {
+        parsed.searchParams.delete(key);
+      }
+    }
+    parsed.searchParams.sort();
     if (parsed.pathname.length > 1) {
       parsed.pathname = parsed.pathname.replace(/\/+$/, '');
     }
@@ -205,3 +224,45 @@ export function computeDedupKeys(opportunity: {
     titleKey: opportunity.title.trim().toLowerCase().replace(/\s+/g, ' '),
   };
 }
+
+const TITLE_STOPWORDS = new Set([
+  'the',
+  'a',
+  'an',
+  'and',
+  'or',
+  'for',
+  'of',
+  'to',
+  'in',
+  'on',
+  'by',
+  'with',
+  'your',
+  'you',
+]);
+
+export function titleTokens(title: string): Set<string> {
+  const tokens = title.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  return new Set(tokens.filter((token) => token.length > 1 && !TITLE_STOPWORDS.has(token)));
+}
+
+/** Jaccard similarity over normalized title tokens (0..1). */
+export function titleSimilarity(a: string, b: string): number {
+  const left = titleTokens(a);
+  const right = titleTokens(b);
+  if (left.size === 0 || right.size === 0) {
+    return left.size === right.size ? 1 : 0;
+  }
+  let intersection = 0;
+  for (const token of left) {
+    if (right.has(token)) {
+      intersection += 1;
+    }
+  }
+  const union = left.size + right.size - intersection;
+  return union === 0 ? 1 : intersection / union;
+}
+
+/** At/above this same-source similarity, loader flags a possible duplicate (never auto-drops). */
+export const POSSIBLE_DUPLICATE_SIMILARITY = 0.85;

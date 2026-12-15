@@ -55,6 +55,23 @@ describe('seed loading', () => {
     expect(countOpportunities(db)).toBe(2);
   });
 
+  it('flags fuzzy same-source titles as possible duplicates without dropping them', () => {
+    const summary = loadOpportunitiesFromJson(
+      db,
+      JSON.stringify([
+        { title: 'Automatic Enrollment Requirements Under Section 414A', url: 'https://www.federalregister.gov/documents/2026/01/01/2026-1/a' },
+        { title: 'Automatic Enrollment Requirements Under Section 414A', url: 'https://www.federalregister.gov/documents/2026/06/01/2026-2/a' },
+        { title: 'Completely unrelated banking offer today', url: 'https://example.com/other' },
+      ]),
+      { source: 'federal-register', now: () => FIXED_NOW },
+    );
+    expect(summary.inserted).toBe(3);
+    expect(summary.possibleDuplicates).toHaveLength(1);
+    expect(summary.possibleDuplicates[0].similarTo).toContain('Automatic Enrollment');
+    expect(summary.possibleDuplicates[0].similarity).toBe(1);
+    expect(countOpportunities(db)).toBe(3);
+  });
+
   it('rejects non-array JSON payloads', () => {
     expect(() => loadOpportunitiesFromJson(db, '{"title":"x"}')).toThrow(/must be an array/);
     expect(() => loadOpportunitiesFromJson(db, 'not json')).toThrow();

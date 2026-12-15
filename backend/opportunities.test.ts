@@ -78,6 +78,27 @@ describe('opportunities repository', () => {
     expect(countOpportunities(db)).toBe(1);
   });
 
+  it('treats tracking-param URL variants as the same canonical URL', () => {
+    insertOpportunity(
+      db,
+      normalized({
+        title: 'Tracked Offer',
+        url: 'https://example.com/offer?utm_source=news&id=7',
+        source: 'seed',
+      }),
+    );
+    const variant = insertOpportunity(
+      db,
+      normalized({
+        title: 'Tracked Offer (shared)',
+        url: 'https://EXAMPLE.com/offer/?fbclid=abc&id=7',
+        source: 'manual',
+      }),
+    );
+    expect(variant.outcome).toBe('duplicate');
+    expect(countOpportunities(db)).toBe(1);
+  });
+
   it('allows the same source+title with a different URL (URL-primary dedup, migration v3)', () => {
     // Distinct documents legitimately share generic titles (live FR evidence, Sprint 3).
     insertOpportunity(

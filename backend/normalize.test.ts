@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { computeDedupKeys, normalizeOpportunity, normalizeUrl } from './normalize';
+import {
+  computeDedupKeys,
+  normalizeOpportunity,
+  normalizeUrl,
+  titleSimilarity,
+} from './normalize';
 
 const FIXED_NOW = '2026-12-14T00:00:00.000Z';
 const opts = { now: () => FIXED_NOW };
@@ -112,6 +117,22 @@ describe('normalizeUrl', () => {
   it('adds a missing protocol, lowercases the host, strips fragment/trailing slash', () => {
     expect(normalizeUrl('Example.com/Offer/#details')).toBe('https://example.com/Offer');
     expect(normalizeUrl('https://example.com/a/?x=1#y')).toBe('https://example.com/a?x=1');
+  });
+
+  it('strips tracking params and sorts the rest (dedup v2)', () => {
+    expect(
+      normalizeUrl('https://Example.com/Offer/?utm_source=news&b=2&fbclid=abc&a=1&utm_medium=x'),
+    ).toBe('https://example.com/Offer?a=1&b=2');
+    expect(normalizeUrl('https://example.com/x?gclid=zzz')).toBe('https://example.com/x');
+  });
+});
+
+describe('titleSimilarity', () => {
+  it('scores identical and reordered titles as 1, distinct titles low', () => {
+    expect(titleSimilarity('Bank Signup Bonus', 'bank signup bonus')).toBe(1);
+    expect(titleSimilarity('Bonus Signup Bank', 'Bank Signup Bonus')).toBe(1);
+    expect(titleSimilarity('Income Taxes', 'Automatic Enrollment Requirements')).toBeLessThan(0.5);
+    expect(titleSimilarity('The Cashback Card', 'Cashback Card')).toBe(1);
   });
 });
 
