@@ -36,8 +36,8 @@ function policyFromGroups(groups: RobotsGroup[], userAgentToken: string): RobotP
   );
   const selected = specific.length > 0 ? specific : groups.filter((g) => g.agents.includes('*'));
   const rules = selected.flatMap((g) => g.rules);
-  const crawlDelaySeconds = selected.find((g) => g.crawlDelaySeconds !== null)
-    ?.crawlDelaySeconds ?? null;
+  const crawlDelaySeconds =
+    selected.find((g) => g.crawlDelaySeconds !== null)?.crawlDelaySeconds ?? null;
 
   return {
     crawlDelaySeconds,

@@ -142,8 +142,7 @@ export class PoliteHttpClient {
         text: '',
         finalUrl: url,
         etag: response.headers.get('etag') ?? options.etag ?? null,
-        lastModified:
-          response.headers.get('last-modified') ?? options.lastModified ?? null,
+        lastModified: response.headers.get('last-modified') ?? options.lastModified ?? null,
         notModified: true,
       };
     }

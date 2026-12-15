@@ -83,9 +83,7 @@ export default function App() {
       }
       setOpportunities(await bridge.listOpportunities());
     } catch (err) {
-      setRefreshMessage(
-        `Refresh failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      setRefreshMessage(`Refresh failed: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setRefreshing(false);
     }

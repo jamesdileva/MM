@@ -7,10 +7,7 @@ import { initializeDatabase } from '../database';
 import { countOpportunities } from '../opportunities';
 import { PoliteHttpClient, type FetchLike } from './http';
 import { parseRobotsTxt, type RobotPolicy } from './robots';
-import {
-  createFederalRegisterScraper,
-  parseFederalRegisterDocuments,
-} from './federalRegister';
+import { createFederalRegisterScraper, parseFederalRegisterDocuments } from './federalRegister';
 
 const NOW = '2026-12-14T12:00:00.000Z';
 const nowFn = () => NOW;
@@ -25,12 +22,9 @@ const FIXTURE_PAYLOAD = {
       type: 'Notice',
       abstract: 'The IRS is requesting <b>applications</b> &amp; nominations.',
       document_number: '2026-25336',
-      html_url:
-        'https://www.federalregister.gov/documents/2026/12/14/2026-25336/example-notice',
+      html_url: 'https://www.federalregister.gov/documents/2026/12/14/2026-25336/example-notice',
       publication_date: '2026-12-14',
-      agencies: [
-        { name: 'Internal Revenue Service', id: 254, slug: 'internal-revenue-service' },
-      ],
+      agencies: [{ name: 'Internal Revenue Service', id: 254, slug: 'internal-revenue-service' }],
     },
     {
       title: 'Example8462 regulation; comments invited',
@@ -40,9 +34,7 @@ const FIXTURE_PAYLOAD = {
       html_url: 'https://www.federalregister.gov/documents/2026/12/10/2026-99999/example-rule',
       publication_date: '2026-12-10',
       comments_close_date: '2027-01-15',
-      agencies: [
-        { name: 'Internal Revenue Service', id: 254, slug: 'internal-revenue-service' },
-      ],
+      agencies: [{ name: 'Internal Revenue Service', id: 254, slug: 'internal-revenue-service' }],
     },
     {
       title: 'EPA drinking water notice',

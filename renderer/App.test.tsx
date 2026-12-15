@@ -75,8 +75,6 @@ describe('App smoke test', () => {
     render(<App />);
     const button = await screen.findByRole('button', { name: /Refresh government notices/ });
     fireEvent.click(button);
-    expect(
-      await screen.findByText(/Refreshed: fetched 3, inserted 2, duplicates 1/),
-    ).toBeTruthy();
+    expect(await screen.findByText(/Refreshed: fetched 3, inserted 2, duplicates 1/)).toBeTruthy();
   });
 });

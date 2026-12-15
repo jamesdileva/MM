@@ -96,9 +96,7 @@ export function parseFederalRegisterDocuments(payload: unknown): RawOpportunityI
 
     items.push({
       title,
-      description: truncate(
-        stripTags(asString(doc.abstract) || asString(doc.excerpts)),
-      ),
+      description: truncate(stripTags(asString(doc.abstract) || asString(doc.excerpts))),
       category: isTax ? 'Tax' : 'Government',
       reward: 0,
       rewardType: 'information',
@@ -120,9 +118,7 @@ export interface FederalRegisterScraperOptions {
   minIntervalFloorMs?: number;
 }
 
-export function createFederalRegisterScraper(
-  options: FederalRegisterScraperOptions,
-): Scraper {
+export function createFederalRegisterScraper(options: FederalRegisterScraperOptions): Scraper {
   const agencyIds = options.agencyIds ?? [IRS_AGENCY_ID];
   const perPage = options.perPage ?? 20;
   let validators: { etag: string | null; lastModified: string | null } = {
