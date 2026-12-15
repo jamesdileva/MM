@@ -192,4 +192,28 @@ export const migrations: Migration[] = [
         ON market_snapshots (watch_id, observed_at DESC, id DESC);
     `,
   },
+  {
+    version: 10,
+    name: 'create_paper_positions_dividends',
+    sql: `
+      CREATE TABLE IF NOT EXISTS paper_positions (
+        id TEXT PRIMARY KEY,
+        watch_id TEXT NOT NULL UNIQUE,
+        quantity REAL NOT NULL CHECK (quantity > 0),
+        avg_cost REAL NOT NULL CHECK (avg_cost >= 0),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS dividend_events (
+        id TEXT PRIMARY KEY,
+        symbol TEXT NOT NULL,
+        ex_date TEXT NOT NULL,
+        pay_date TEXT NOT NULL,
+        amount_per_share REAL NOT NULL CHECK (amount_per_share >= 0),
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_dividend_events_ex_date
+        ON dividend_events (ex_date);
+    `,
+  },
 ];

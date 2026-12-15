@@ -2,11 +2,17 @@ import type Database from 'better-sqlite3';
 import type { Opportunity } from '../shared/opportunity';
 import { listAllOpportunities } from './opportunities';
 import { listMarketplaceItems } from './marketplace';
+import { selectDividendAlerts } from './portfolio';
 import { withScore } from './scoring';
 import { getSettings } from './settings';
 
 export type AlertKind =
-  'new-scored' | 'expiring-soon' | 'digest' | 'market-expiring' | 'market-stale';
+  | 'new-scored'
+  | 'expiring-soon'
+  | 'digest'
+  | 'market-expiring'
+  | 'market-stale'
+  | 'dividend';
 
 export interface AlertCandidate {
   kind: AlertKind;
@@ -230,6 +236,7 @@ export function notifyAfterRun(
   const candidates = [
     ...selectAlerts(inserted, openItems, { now: deps.now }),
     ...selectMarketplaceAlerts(db, { now: deps.now }),
+    ...selectDividendAlerts(db, { now: deps.now }),
   ];
   const claimed = claimAlerts(db, candidates);
   if (claimed.length > 3) {

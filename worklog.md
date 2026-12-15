@@ -47,14 +47,23 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Sprint 25 planning: paper portfolio + dividends
+
+- **Why:** Watchlists/snapshots exist; simulation turns them into decisions (what is this worth, what did timing cost) without touching real accounts.
+- **Decision:** Paper positions keyed to watches (weighted-average cost on adds), valued from latest snapshots; allocation/gain computed on read. Dividends are user-entered schedules (no source reliably lists ex-dates without a key/scrape) with deduped ≤7d pre-ex alerts through the existing notification path. Stock positions without snapshots show cost only — never invented prices.
+- **Alternatives considered:** Broker sync (credentials/custody — out of scope forever); dividend scraping (same gate problem as Sprint 9); auto-simulated trading rules (advice-adjacent, deferred).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 26 closes Phase 6: audit, installer rebuild at 0.6.0, CDP matrix, retrospective, tag.
+
 ## 2026-12-15 — Sprint 24 planning: filtered official-RSS news
 
 - **Why:** Raw firehose RSS would bury the dashboard; relevance = your watchlist.
 - **Verified live (2026-12-15, MoneyOS UA):** Federal Reserve `feeds/press_all.xml` 200 (no robots.txt ⇒ unrestricted); BLS `feed/empsit.rss` + `feed/cpi.rss` Atom 200 with declared UA (403 to unidentified fetchers — our honest UA matters), robots.txt 200 (archive.org_bot rules only in head); CoinDesk `arc/outboundfeeds/rss/` 200 official RSS, robots `*` allows `/arc/` (named AI bots blocked; MoneyOS falls under `*`). Treasury press skipped: robots disallows identified clients for that path.
 - **Decision:** Filtered RSS scraper factory: parse (RSS+Atom existing parser) → keep only items matching a watch symbol/synonym (word-boundary) → tag with `watchlist` + matched symbols → Investment opportunities through the normal pipeline. Defaults (BTC/UST10Y) already match CoinDesk/Fed/BLS vocabularies.
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Declared, honest UAs get 200s where anonymous fetchers get 403 — identification is a feature, not a risk.
+- **Outcome:** ✅ Done — filtered RSS factory (Fed press_all, BLS empsit+cpi Atom, CoinDesk) into Investment opportunities tagged by matched watch; registry 13 definitions. Verified: parser/filter/integration tests; live CDP refresh inserted matches only.
+- **Commits:** `81d80d2` parsers/factory, `31622e7` wave sources (shared with Sprint 9 close-out ordering), `eb6c0c3` filtered news sources
+- **Lesson / follow-up:** Declared, honest UAs get 200s where anonymous fetchers get 403 — identification is a feature, not a risk. Next: Sprint 25 paper portfolio + dividends.
 
 ## 2026-12-15 — Sprint 23: market data foundation
 

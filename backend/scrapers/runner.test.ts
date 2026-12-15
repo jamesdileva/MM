@@ -47,8 +47,8 @@ describe('runScrapers + scraper_logs', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it('migrates to schema v9 with scraper_logs present', () => {
-    expect(getSchemaVersion(db)).toBe(9);
+  it('migrates to schema v10 with scraper_logs present', () => {
+    expect(getSchemaVersion(db)).toBe(10);
     const table = db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'scraper_logs'")
       .get() as { name: string } | undefined;

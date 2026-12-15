@@ -240,6 +240,7 @@ Research only — never trading, never order execution. Data from official no-ke
 - **Acceptance:** Feed fixtures + filter tests; live run idempotent; non-matching headlines excluded.
 
 ## Sprint 25 — Simulation tools + dividend tracking
+**Status:** Active (2026-12-15) — paper positions valued from Sprint 23 snapshots (stock positions stay manual-priced until an official quote source exists); dividends are user-entered schedules with deduped pre-ex-date alerts. No broker connections, no advice.
 **Goal:** Paper-portfolio what-if math and dividend-date awareness from user-entered schedules.
 - **In:** Simulated holdings (symbol/qty/avg cost, manual prices or latest snapshots); portfolio value/gain/allocation from snapshots; what-if calculator (shares × price scenarios); dividend schedule entries (ex-date/pay-date/amount) with pre-ex-date alerts via notification dedupe.
 - **Out:** Broker connections, order execution, tax advice.
