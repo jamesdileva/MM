@@ -5,7 +5,11 @@ import { getSchemaVersion, initializeDatabase } from '../backend/database';
 import { rescoreAll } from '../backend/engine';
 import { listOpportunities } from '../backend/opportunities';
 import { loadSeedOpportunities } from '../backend/seed';
-import { DbPingChannel, OpportunitiesListChannel } from '../shared/ipc';
+import { PoliteHttpClient, MONEY_OS_USER_AGENT } from '../backend/scrapers/http';
+import { createRobotPolicyFetcher } from '../backend/scrapers/robots';
+import { createFederalRegisterScraper } from '../backend/scrapers/federalRegister';
+import { runScrapers } from '../backend/scrapers/runner';
+import { DbPingChannel, OpportunitiesListChannel, ScrapersRunChannel } from '../shared/ipc';
 
 let db: Database.Database | null = null;
 
@@ -51,6 +55,29 @@ app.whenReady().then(() => {
   }));
 
   ipcMain.handle(OpportunitiesListChannel, () => (db ? listOpportunities(db) : []));
+
+  // Manual-refresh scrapers (D7 allowlist: Federal Register pilot).
+  // Robots policy is fetched through a plain GET; the API call itself
+  // goes through PoliteHttpClient (rate limit + conditional GET).
+  const getRobotPolicy = createRobotPolicyFetcher(async (url) => {
+    const response = await fetch(url, {
+      headers: { 'User-Agent': MONEY_OS_USER_AGENT },
+      signal: AbortSignal.timeout(15000),
+    });
+    return { status: response.status, text: await response.text() };
+  });
+  const scrapers = [
+    createFederalRegisterScraper({ http: new PoliteHttpClient(), getRobotPolicy, perPage: 20 }),
+  ];
+
+  ipcMain.handle(ScrapersRunChannel, async () => {
+    if (!db) {
+      return [];
+    }
+    const summaries = await runScrapers(db, scrapers);
+    rescoreAll(db);
+    return summaries;
+  });
 
   createWindow();
 

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Opportunity } from '../shared/opportunity';
 import App from './App';
@@ -34,7 +34,7 @@ describe('App smoke test', () => {
   it('renders the Money OS shell', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: 'Money OS' })).toBeTruthy();
-    expect(screen.getByText(/Sprint 1/)).toBeTruthy();
+    expect(screen.getByText(/Sprint 3/)).toBeTruthy();
   });
 
   it('shows bridge-missing fallback outside Electron', () => {
@@ -44,12 +44,39 @@ describe('App smoke test', () => {
 
   it('lists opportunities returned by the bridge', async () => {
     window.moneyOS = {
-      pingDb: async () => ({ initialized: true, schemaVersion: 1 }),
+      pingDb: async () => ({ initialized: true, schemaVersion: 2 }),
       listOpportunities: async () => [sampleOpportunity],
+      runScrapers: async () => [],
     };
     render(<App />);
     expect(await screen.findByText(/Sample reward/)).toBeTruthy();
     expect(screen.getByText(/Opportunities \(1 loaded\)/)).toBeTruthy();
     expect(screen.getByText(/Local SQLite database ready/)).toBeTruthy();
+  });
+
+  it('runs scrapers on refresh click and reports the summary', async () => {
+    window.moneyOS = {
+      pingDb: async () => ({ initialized: true, schemaVersion: 2 }),
+      listOpportunities: async () => [sampleOpportunity],
+      runScrapers: async () => [
+        {
+          sourceId: 'federal-register',
+          startedAt: '2026-12-14T12:00:00.000Z',
+          finishedAt: '2026-12-14T12:00:01.000Z',
+          fetched: 3,
+          inserted: 2,
+          duplicates: 1,
+          failures: [],
+          notModified: false,
+          error: null,
+        },
+      ],
+    };
+    render(<App />);
+    const button = await screen.findByRole('button', { name: /Refresh government notices/ });
+    fireEvent.click(button);
+    expect(
+      await screen.findByText(/Refreshed: fetched 3, inserted 2, duplicates 1/),
+    ).toBeTruthy();
   });
 });
