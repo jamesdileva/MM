@@ -162,7 +162,8 @@ describe('Opportunity Engine', () => {
     expect(summary).toEqual({ scored: 3, unscored: 1, updated: 3 });
 
     const quick = searchOpportunities(db, { category: 'Cashback', minReward: 80, now: NOW })[0];
-    expect(getOpportunityById(db, quick.id)?.score).toBe(2.5);
+    // v2: (100 × 0.9 cashback prior) / (20 × 2 × 1) = 2.25
+    expect(getOpportunityById(db, quick.id)?.score).toBeCloseTo(2.25);
 
     const second = rescoreAll(db, { now: () => NOW });
     expect(second).toEqual({ scored: 3, unscored: 1, updated: 0 });

@@ -34,6 +34,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 10 planning: scoring/dedup v2
+
+- **Why:** v1 ignores payout certainty and risk (a $50 airdrop at risk 4 ranked like certain cashback), and canonical URLs still carry tracking params that defeat exact dedup.
+- **Decision:** Score = `(reward × probability) / (time × difficulty × risk)` with **category priors** as probability (documented table in scoring.ts; no schema field, no invented per-item data), **v1 fallback when risk is unspecified (0)** so legacy unscored-by-risk items keep ranking, same null guards as v1 otherwise. Country preference (existing setting) becomes a sort tiebreak only — never a filter. Dedup v2: strip `utm_*`/fbclid/gclid/etc. and sort query params in URL normalization; fuzzy title similarity (token Jaccard ≥ 0.85, same source) *flags* possible duplicates in load summaries for later UI review — auto-drop remains exact-canonical only.
+- **Alternatives considered:** Per-item probability column + editor now (Phase 3 personalization; schema/UI churn mid-sprint); source-trust priors (category is the payout-certainty axis users understand); auto-merging fuzzy titles (FR live evidence: distinct documents share generic titles — auto-merge would drop real items, the Sprint 3 bug in new clothes); expiry-urgency score boosts (kept in sort/sections instead of distorting score).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Record a v1→v2 comparison table at close-out so ranking changes are auditable, not vibes.
+
 ## 2026-12-14 — Sprint 9 planning: source wave 2 + D7 reviews (Epic deferred)
 
 - **Why:** Reach the architecture's 10+ source target under Sprint 9's stricter gate (clearly-allowed public surfaces only), including the user's free-games idea evaluated on evidence.

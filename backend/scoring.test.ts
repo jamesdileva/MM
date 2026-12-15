@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreOpportunity, withScore } from './scoring';
+import { probabilityForCategory, scoreOpportunity, withScore } from './scoring';
 import type { Opportunity } from '../shared/opportunity';
 
 const base: Opportunity = {
@@ -24,13 +24,27 @@ const base: Opportunity = {
   updatedAt: '2026-12-14T00:00:00.000Z',
 };
 
-describe('scoreOpportunity (v1: reward / (minutes × difficulty))', () => {
-  it('computes the v1 formula', () => {
+describe('scoreOpportunity (v2 with v1 fallback)', () => {
+  it('falls back to the v1 formula when risk is unspecified', () => {
     expect(scoreOpportunity({ reward: 100, estimatedMinutes: 20, difficulty: 2 })).toBe(2.5);
     expect(scoreOpportunity({ reward: 300, estimatedMinutes: 45, difficulty: 2 })).toBeCloseTo(
       300 / 90,
     );
     expect(scoreOpportunity({ reward: 1, estimatedMinutes: 1, difficulty: 1 })).toBe(1);
+  });
+
+  it('applies probability and risk in v2', () => {
+    // Cashback prior 0.9: (100 × 0.9) / (20 × 2 × 2) = 1.125
+    expect(
+      scoreOpportunity({ reward: 100, estimatedMinutes: 20, difficulty: 2, risk: 2, category: 'Cashback' }),
+    ).toBeCloseTo(1.125);
+    // Airdrop prior 0.4, risk 4: (50 × 0.4) / (30 × 3 × 4) ≈ 0.0556
+    expect(
+      scoreOpportunity({ reward: 50, estimatedMinutes: 30, difficulty: 3, risk: 4, category: 'Airdrop' }),
+    ).toBeCloseTo(20 / 360);
+    // Unknown category uses the 0.7 prior.
+    expect(probabilityForCategory('Something Else')).toBe(0.7);
+    expect(probabilityForCategory('cashback')).toBe(0.9);
   });
 
   it('returns null (unscored) for zero/negative reward, time, or difficulty', () => {
@@ -51,7 +65,8 @@ describe('scoreOpportunity (v1: reward / (minutes × difficulty))', () => {
 describe('withScore', () => {
   it('stamps the computed score without mutating the input', () => {
     const scored = withScore(base);
-    expect(scored.score).toBe(2.5);
+    // Cashback prior 0.9, risk 1: (100 × 0.9) / (20 × 2 × 1) = 2.25
+    expect(scored.score).toBeCloseTo(2.25);
     expect(base.score).toBeNull();
   });
 
