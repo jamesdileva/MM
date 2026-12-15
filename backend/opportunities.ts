@@ -197,3 +197,47 @@ export function countOpportunities(db: Database.Database): number {
   const row = db.prepare('SELECT COUNT(*) AS n FROM opportunities').get() as { n: number };
   return row.n;
 }
+
+/** Every opportunity (newest first). Engine operations load the full set. */
+export function listAllOpportunities(db: Database.Database): Opportunity[] {
+  const rows = db
+    .prepare(
+      `SELECT ${COLUMNS} FROM opportunities ORDER BY created_at DESC, rowid DESC`,
+    )
+    .all() as OpportunityRow[];
+  return rows.map(rowToOpportunity);
+}
+
+/** Updates status + updated_at. Returns the updated row, or undefined if no such id. */
+export function updateOpportunityStatus(
+  db: Database.Database,
+  id: string,
+  status: OpportunityStatus,
+  updatedAt: string = new Date().toISOString(),
+): Opportunity | undefined {
+  const result = db
+    .prepare('UPDATE opportunities SET status = ?, updated_at = ? WHERE id = ?')
+    .run(status, updatedAt, id);
+  return result.changes > 0 ? getOpportunityById(db, id) : undefined;
+}
+
+/**
+ * Persists a computed score snapshot. No-op (returns false) when the
+ * stored score already equals the new one, so rescoring doesn't churn
+ * updated_at on unchanged rows.
+ */
+export function updateOpportunityScore(
+  db: Database.Database,
+  id: string,
+  score: number | null,
+  updatedAt: string = new Date().toISOString(),
+): boolean {
+  const current = getOpportunityById(db, id);
+  if (!current || Object.is(current.score, score)) {
+    return false;
+  }
+  const result = db
+    .prepare('UPDATE opportunities SET score = ?, updated_at = ? WHERE id = ?')
+    .run(score, updatedAt, id);
+  return result.changes > 0;
+}

@@ -30,6 +30,16 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 2 planning: scoring, engine, search — and the blank-window bug
+
+- **Why:** Sprint 2 adds ranking/trust on top of Sprint 1 data. Kickoff also surfaced a real bug: the Electron window was blank/dark (`80ae62c`).
+- **Blank-window diagnosis:** CDP DOM inspection (`--remote-debugging-port`, `Runtime.evaluate`) showed `innerText=""`, zero loaded resources, while preload/DB/seed were healthy. Root cause: Vite emitted absolute `/assets/...` URLs, which under `file://` resolve to `C:\assets\...` — JS/CSS never loaded, leaving only the window background color. Fix: top-level `base: './'` in `vite.config.ts` (note: `base` is **not** a `build.*` option). Re-verified via CDP: full content + 8 opportunities render. Lesson: jsdom/Vite-dev smoke tests can't catch `file://` packaging bugs — keep a CDP/DOM launch check per sprint.
+- **Decision (scoring/search):** v1 `score = reward / (estimatedMinutes × difficulty)`; `null` (unscored) when reward/time/difficulty ≤ 0 — never divide by zero, never score a $0 reward. Scores computed on read; `rescoreAll` persists changed-only snapshots into the `score` column. Filters treat `0` as unspecified: field bounds exclude unspecified values. Expiry window is relative to an injectable `now`.
+- **Alternatives considered:** Persist-score-on-every-write (stale risk, writes on reads); defaulting missing difficulty at normalization (rejected in Sprint 1 — unspecified stays unspecified).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Title/stderr checks do not prove a UI renders — inspect the DOM.
+
 ## 2026-12-14 — Sprint 1 planning: model, DB, normalization, seed
 
 - **Why:** Sprint 0 proved the shell; now the domain core — one standard Opportunity shape persisted, normalized, deduplicated — so Sprint 2 (scoring/filter) and Sprint 3 (one scraper) have something real to work on.
