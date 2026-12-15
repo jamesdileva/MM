@@ -265,9 +265,7 @@ export function findPossibleDuplicateByTitle(
   title: string,
 ): PossibleDuplicate | null {
   const rows = db
-    .prepare(
-      `SELECT ${COLUMNS} FROM opportunities WHERE source_key = ? AND id != ?`,
-    )
+    .prepare(`SELECT ${COLUMNS} FROM opportunities WHERE source_key = ? AND id != ?`)
     .all(source.trim().toLowerCase(), insertedId) as OpportunityRow[];
 
   let best: PossibleDuplicate | null = null;

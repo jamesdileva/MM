@@ -36,11 +36,23 @@ describe('scoreOpportunity (v2 with v1 fallback)', () => {
   it('applies probability and risk in v2', () => {
     // Cashback prior 0.9: (100 × 0.9) / (20 × 2 × 2) = 1.125
     expect(
-      scoreOpportunity({ reward: 100, estimatedMinutes: 20, difficulty: 2, risk: 2, category: 'Cashback' }),
+      scoreOpportunity({
+        reward: 100,
+        estimatedMinutes: 20,
+        difficulty: 2,
+        risk: 2,
+        category: 'Cashback',
+      }),
     ).toBeCloseTo(1.125);
     // Airdrop prior 0.4, risk 4: (50 × 0.4) / (30 × 3 × 4) ≈ 0.0556
     expect(
-      scoreOpportunity({ reward: 50, estimatedMinutes: 30, difficulty: 3, risk: 4, category: 'Airdrop' }),
+      scoreOpportunity({
+        reward: 50,
+        estimatedMinutes: 30,
+        difficulty: 3,
+        risk: 4,
+        category: 'Airdrop',
+      }),
     ).toBeCloseTo(20 / 360);
     // Unknown category uses the 0.7 prior.
     expect(probabilityForCategory('Something Else')).toBe(0.7);

@@ -59,8 +59,14 @@ describe('seed loading', () => {
     const summary = loadOpportunitiesFromJson(
       db,
       JSON.stringify([
-        { title: 'Automatic Enrollment Requirements Under Section 414A', url: 'https://www.federalregister.gov/documents/2026/01/01/2026-1/a' },
-        { title: 'Automatic Enrollment Requirements Under Section 414A', url: 'https://www.federalregister.gov/documents/2026/06/01/2026-2/a' },
+        {
+          title: 'Automatic Enrollment Requirements Under Section 414A',
+          url: 'https://www.federalregister.gov/documents/2026/01/01/2026-1/a',
+        },
+        {
+          title: 'Automatic Enrollment Requirements Under Section 414A',
+          url: 'https://www.federalregister.gov/documents/2026/06/01/2026-2/a',
+        },
         { title: 'Completely unrelated banking offer today', url: 'https://example.com/other' },
       ]),
       { source: 'federal-register', now: () => FIXED_NOW },

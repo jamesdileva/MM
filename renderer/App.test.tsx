@@ -275,9 +275,7 @@ describe('Money OS dashboard', () => {
       lastInserted: 10,
       lastError: null,
     };
-    const setSourceEnabled = vi.fn(async () => [
-      { ...enabledSteam, enabled: true },
-    ]);
+    const setSourceEnabled = vi.fn(async () => [{ ...enabledSteam, enabled: true }]);
     installBridge({
       listScrapers: async () => [
         {

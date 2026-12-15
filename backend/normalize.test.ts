@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  computeDedupKeys,
-  normalizeOpportunity,
-  normalizeUrl,
-  titleSimilarity,
-} from './normalize';
+import { computeDedupKeys, normalizeOpportunity, normalizeUrl, titleSimilarity } from './normalize';
 
 const FIXED_NOW = '2026-12-14T00:00:00.000Z';
 const opts = { now: () => FIXED_NOW };

@@ -250,23 +250,20 @@ app.whenReady().then(() => {
 
   ipcMain.handle(ScrapersListChannel, () => (db ? listScraperStatuses(db) : []));
 
-  ipcMain.handle(
-    ScrapersSetEnabledChannel,
-    (_event, id: unknown, enabled: unknown) => {
-      if (!db) {
-        return [];
-      }
-      if (
-        typeof id !== 'string' ||
-        typeof enabled !== 'boolean' ||
-        !SCRAPER_DEFINITIONS.some((definition) => definition.id === id)
-      ) {
-        throw new Error('Invalid source toggle payload');
-      }
-      setSourceEnabled(db, id, enabled);
-      return listScraperStatuses(db);
-    },
-  );
+  ipcMain.handle(ScrapersSetEnabledChannel, (_event, id: unknown, enabled: unknown) => {
+    if (!db) {
+      return [];
+    }
+    if (
+      typeof id !== 'string' ||
+      typeof enabled !== 'boolean' ||
+      !SCRAPER_DEFINITIONS.some((definition) => definition.id === id)
+    ) {
+      throw new Error('Invalid source toggle payload');
+    }
+    setSourceEnabled(db, id, enabled);
+    return listScraperStatuses(db);
+  });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({
     frequency: db ? getSettings(db).scraperFrequency : 'manual',
