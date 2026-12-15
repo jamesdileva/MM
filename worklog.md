@@ -45,9 +45,9 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
   - **Class actions (official sites)** — Upgrade (`upgradewebsitesettlement.com`, court-authorized, claim deadline 2027-01-22; no robots.txt ⇒ no restrictions) and RealPage (`realpagerentalsettlement.com`, robots Allow:/ except `/_error/`; claim deadline 2027-01-29). Primary sources only; aggregators skipped.
   - **Epic Games free games — DEFERRED:** collection page returns 403 to our polite UA; the working promotions JSON is an undocumented storefront backend (`store-site-backend-static.ak.epicgames.com`). That is not "clearly allows" under Sprint 9's gate, so no Epic scraper ships. Revisit only if Epic publishes an official feed/API/permission. (User's free-games notification goal is partially served meanwhile by Steam specials + expiry alerts.)
 - **Decision:** Reusable parsers first (generic RSS via curated-runner override, newsroom list, Steam JSON, FR factory source-id option), then five registry definitions → 10 total. Every source fixture-tested; live run manual-only via CDP poll.
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** "Works when fetched" ≠ "allowed" — Epic is the canonical example; evidence (403 + undocumented endpoint) decided deferral, not enthusiasm.
+- **Outcome:** ✅ Done — generic RSS parser + IRS newsroom list parser + Steam featured-JSON parser (all reusing the curated runner: robots, conditional GET, per-page failure collection), Federal Register factory gained source-id/agency options, registry now **10 definitions**. Verified: 116/116 offline tests; live CDP refresh — Treasury fetched 20/inserted 16 (4 IRS overlaps deduped), CFPB RSS 25/25, IRS newsroom 10/10, Steam 10/10, class actions 2/2, all wave-1 sources idempotent duplicates. DB direct check: 123 opportunities across 11 source labels (seed + 10 scrapers). First Steam fetch fired 9 expiry notifications (every special expires within 2–3 days) — deduped correctly, but bursts like this argue for a digest mode (Sprint 10/11 follow-up).
+- **Commits:** `81d80d2` RSS/newsroom parsers, `31622e7` wave-2 sources, `f262eee` style
+- **Lesson / follow-up:** "Works when fetched" ≠ "allowed" — Epic is the canonical example; evidence (403 + undocumented endpoint) decided deferral, not enthusiasm. Steam specials partially serve the user's free-games goal (expiry alerts included); Epic stays deferred pending an official feed/permission. Next: Sprint 10 scoring/dedup v2.
 
 ## 2026-12-14 — Sprint 8 planning: source wave 1 + D7 reviews
 
