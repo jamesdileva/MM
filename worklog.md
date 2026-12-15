@@ -36,7 +36,7 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Decision:** Defer. Tentative direction is driver-in-loop assists — the app aids/guides/prepares, the user drives and submits. Whether a given assist is ToS-safe is judged **per source** when that source is added (Sprint 3+); nothing in this area is implemented in Sprint 0–2. No change to the `architecture.md:13` principle yet.
 - **Alternatives considered:** Full participation automation (app claims/completes offers itself) — rejected for now: contradicts `architecture.md:13`, typically violates promo ToS, risks bans/forfeited rewards. Discovery-only automation (scheduled scraping/monitoring/scoring/alerts) remains uncontroversial and in scope regardless.
 - **Outcome:** Discussion recorded (D7); `readme.md` wording tweak deferred until the D7 discussion concludes.
-- **Commits:** _filled at close-out_
+- **Commits:** `574cce3` docs: add README, agent rules, worklog and sprint roadmap
 - **Lesson / follow-up:** Revisit before Sprint 3 scraper / Sprint 4 UI — bring per-source ToS notes for the first chosen source.
 
 ## 2026-12-14 — Sprint 0 planning: docs skeleton
@@ -45,7 +45,7 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Decision:** Create `readme.md`, `agents.md`, `worklog.md`, `sprint-roadmap.md`, `.gitignore`. Map architecture Phase 1 into Sprints 0–5. Defer `CHANGELOG.md`/`SECURITY.md`/ADR folder — folded into worklog/agents for now (see `agents.md`).
 - **Alternatives considered:** Separate ADR + CONTRIBUTING + CHANGELOG files now — rejected as ceremony for a solo Phase 1; single worklog is easier to keep honest.
 - **Outcome:** Docs created; no code scaffolded yet. Committing + pushing to `main` at close-out (2026-12-14).
-- **Commits:** _pending — filled in at commit/push close-out_
+- **Commits:** `574cce3` docs: add README, agent rules, worklog and sprint roadmap
 - **Lesson / follow-up:** Resolve D1–D6 at Sprint 0 kickoff before scaffolding; architecture leaves them open on purpose.
 
 ## 2026-12-14 — Decisions recorded in architecture.md (pre-repo, for context)
