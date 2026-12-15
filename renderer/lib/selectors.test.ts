@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Opportunity } from '../../shared/opportunity';
 import {
   computeStats,
+  contentOpportunities,
   expiringSoon,
   highestReward,
   quickestMoney,
@@ -103,6 +104,17 @@ describe('dashboard selectors', () => {
     const ca = sample({ id: 'ca', title: 'CA deal', country: 'CA', score: 2 });
     expect(topByScore([us, ca], 5, 'CA').map((o) => o.id)).toEqual(['ca', 'us']);
     expect(topByScore([us, ca], 5, 'CA')).toHaveLength(2);
+  });
+
+  it('contentOpportunities filters Content category, best score first', () => {
+    const topic = sample({
+      id: 'topic',
+      title: 'Video idea',
+      category: 'Content',
+      score: 9,
+    });
+    const other = sample({ id: 'other', title: 'Cash', category: 'Cashback', score: 99 });
+    expect(contentOpportunities([other, topic, quick]).map((o) => o.id)).toEqual(['topic']);
   });
 
   it('computeStats counts statuses, scores, potential, and near expiries', () => {

@@ -103,6 +103,13 @@ export function expiringSoon(
     .slice(0, limit);
 }
 
+export function contentOpportunities(items: Opportunity[], limit = 5): Opportunity[] {
+  return sortOpportunities(
+    items.filter((o) => o.category.toLowerCase() === 'content'),
+    'score',
+  ).slice(0, limit);
+}
+
 export function recentlyAdded(items: Opportunity[], limit = 5): Opportunity[] {
   return [...items].sort(byNewestDesc).slice(0, limit);
 }

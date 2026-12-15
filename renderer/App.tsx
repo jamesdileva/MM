@@ -19,6 +19,7 @@ import { useOpportunities } from './hooks/useOpportunities';
 import { formatMoneyAmount, formatReward } from './lib/format';
 import {
   computeStats,
+  contentOpportunities,
   expiringSoon,
   highestReward,
   quickestMoney,
@@ -386,8 +387,8 @@ export default function App() {
       <header className={styles.header}>
         <h1 className={styles.title}>Money OS</h1>
         <p className={styles.subtitle}>
-          Sprint 5 — settings + your data under your control. Best score first; you drive every
-          application.
+          Sprint 16 — content opportunities join the dashboard. Best score first; you drive
+          every application.
         </p>
       </header>
 
@@ -519,6 +520,13 @@ export default function App() {
             <Section
               title="Completed"
               items={completedItems}
+              selectedId={selectedId}
+              onSelect={(o) => setSelectedId(o.id)}
+              currency={settings.currency}
+            />
+            <Section
+              title="Content Opportunities"
+              items={contentOpportunities(openItems)}
               selectedId={selectedId}
               onSelect={(o) => setSelectedId(o.id)}
               currency={settings.currency}

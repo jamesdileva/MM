@@ -170,6 +170,7 @@ describe('Money OS dashboard', () => {
       'Expiring Soon',
       'Recently Added',
       'Completed',
+      'Content Opportunities',
     ]) {
       expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
     }
