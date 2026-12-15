@@ -34,6 +34,21 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 8 planning: source wave 1 + D7 reviews
+
+- **Why:** One source (Federal Register notices, unscored) isn't a discovery product yet; wave 1 adds actionable benefit/credit/rebate pages behind the same interface.
+- **Parser decision (D10 resolved):** cheerio for main-process HTML parsing (mature selector engine, forgiving parser, TS types; bundle cost irrelevant outside the renderer). No hand-rolled HTML parsing.
+- **Per-source D7 reviews (robots verified live 2026-12-14 unless noted):**
+  - **USA.gov** — `*` allows content, `Crawl-delay: 10` honored via policy-driven rate limit (3 curated pages: SNAP, housing help, utility-bill help; apply happens at state offices — we link out).
+  - **IRS** — public pages allowed; search/login/download paths disallowed and never fetched (3 curated credits pages: EITC, Child Tax Credit, clean-vehicle/energy credits).
+  - **Energy.gov** — generic allow for content (search/login/core blocked in robots); `/save/home-upgrades` carries per-appliance amounts → appliance-level parser, reward = largest $ cap stated.
+  - **EnergyStar** — generic allow (named AI bots blocked, MoneyOS falls under `*`); rebate *finder* itself is a zip-code JS tool, so only its landing page is curated (user enters zip themselves). Search paths never fetched.
+  - **Class-action settlement sites — deferred to Sprint 9:** per-case domains each need current-open-settlement research + their own review; the generic curated parser supports adding them later.
+- **Decision:** Generic curated-page scraper (config titles, h1/meta/section extraction, opportunistic deadline regex) reused by USA.gov/IRS/EnergyStar; one source-specific parser (Energy.gov appliances). All sources sequential, robots-checked, kill-switchable via registry settings, fixture-tested offline.
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Free-games (Epic/Steam) remains a Sprint 9 discussion candidate with per-store reviews — not smuggled into wave 1.
+
 ## 2026-12-14 — Sprint 7 planning: notifications & expiry alerts
 
 - **Why:** With scheduling live (Sprint 6), value arrives while the app sits closed — the user should hear about new scored finds and ≤7-day expirations without opening it.
