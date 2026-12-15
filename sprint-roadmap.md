@@ -206,7 +206,7 @@ Honest scope answer to "would this check marketplaces for underpriced items?": *
 - **Status:** ✅ Done 2026-12-15 — watchlist (v8) + researched fee defaults + calculator + validated IPC + panel shipped. Verified: 160 tests; CDP live add-watch showed Net $62.40 / breakeven $127.78 (eBay math), then test item deleted. No marketplace fetching anywhere.
 
 ## Sprint 21 — Sold-comp imports + watch alerts
-**Status:** Active (2026-12-15) — comps come only from files the user exported themselves; matching requires ≥2 similar sold comps before a median overwrites the estimate; marketplace expiry/stale alerts ride the existing deduped notification path after refresh/import runs.
+**Status:** ✅ Done 2026-12-15 — CSV sold-comp imports (quoted-field parser, header aliases) set median estimates on ≥2 similar comps (watching only); expiry ≤7d + stale ≥14d marketplace alerts deduped through the notification path after refresh/import. Verified: 167 tests; CDP panel/add/delete live (native file dialog exercised by tests at service layer, not automated).
 **Goal:** Market estimates from data the user legitimately holds; timely nudges.
 - **In:** Generic CSV parser (quoted fields) for user-exported sold listings; median comp price matched to watches by token/title similarity sets `market_price`; watch-expiry alerts (>7d existing rules extended to marketplace expiries) after refresh runs; stale-watch reminders (no price update in 14d).
 - **Out:** Fetching sold data automatically.

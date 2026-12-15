@@ -34,13 +34,19 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-15 — Sprint 21: sold-comp imports + watch alerts
+
+- **Outcome:** ✅ Done — hand-rolled CSV parser (quoted fields, header aliases, headerless fallback, currency stripping, malformed rows skipped/counted); median matching (Jaccard ≥ 0.5, ≥2 comps, watching only); marketplace expiry/stale alerts through the fingerprint-deduped notification flow after refresh *and* comp-import runs; Import dialog + panel message. Verified: 167/167 tests; CDP panel/add/delete live (native dialog covered at service+UI-mock layers, not automated).
+- **Commits:** `1af84af` backend, `78f6690` ipc/ui, `a8653dd` style
+- **Lesson / follow-up:** Sprint 22 is the credentials gate — no eBay Browse API code ships without user-owned developer credentials in local-only config.
+
 ## 2026-12-15 — Sprint 21 planning: sold-comp imports + watch alerts
 
 - **Why:** Manual market estimates go stale; users can legitimately hold sold-listing exports (their own downloads) — parsing those locally is the compliant way to ground estimates.
 - **Decision:** Hand-rolled RFC4180-ish CSV parser (quoted fields, header aliases for title/price/date/url, headerless fallback); median of ≥2 title-similar comps (Jaccard ≥ 0.5) updates watching items only; expiry (≤7d) and stale (>14d untouched) alerts join the existing fingerprint-deduped notification flow after refresh/import runs.
 - **Alternatives considered:** Scraping sold listings (red), CSV dependency (25-line state machine is enough and auditable), single-comp estimates (too noisy — require ≥2).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
+- **Outcome:** _Sprint 21 done (see entry above); Sprint 22 gate next_
+- **Commits:** _see Sprint 21 entry_
 - **Lesson / follow-up:** Sprint 22 is the credentials gate (eBay Browse API only with user-owned developer credentials in local env; otherwise documented deferral + release).
 
 ## 2026-12-15 — Sprint 20: marketplace watchlist + profit calculator
