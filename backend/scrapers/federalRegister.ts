@@ -116,24 +116,28 @@ export interface FederalRegisterScraperOptions {
   perPage?: number;
   /** Floor between requests to this host (ms); robots crawl-delay can raise it. */
   minIntervalFloorMs?: number;
+  /** Registry source id (default: IRS feed). Distinct agency feeds get distinct ids. */
+  sourceId?: string;
+  name?: string;
 }
 
 export function createFederalRegisterScraper(options: FederalRegisterScraperOptions): Scraper {
   const agencyIds = options.agencyIds ?? [IRS_AGENCY_ID];
   const perPage = options.perPage ?? 20;
+  const sourceId = options.sourceId ?? FEDERAL_REGISTER_SOURCE_ID;
   let validators: { etag: string | null; lastModified: string | null } = {
     etag: null,
     lastModified: null,
   };
 
   return {
-    id: FEDERAL_REGISTER_SOURCE_ID,
-    name: 'Federal Register (IRS)',
+    id: sourceId,
+    name: options.name ?? 'Federal Register (IRS)',
 
     async run(db: Database.Database, context: ScraperContext = {}): Promise<ScraperRunSummary> {
       const nowFn = context.now ?? (() => new Date().toISOString());
       const summary: ScraperRunSummary = {
-        sourceId: FEDERAL_REGISTER_SOURCE_ID,
+        sourceId,
         startedAt: nowFn(),
         finishedAt: '',
         fetched: 0,
@@ -173,7 +177,7 @@ export function createFederalRegisterScraper(options: FederalRegisterScraperOpti
         const rawItems = parseFederalRegisterDocuments(payload);
         summary.fetched = rawItems.length;
         const loaded = loadOpportunities(db, rawItems, {
-          source: FEDERAL_REGISTER_SOURCE_ID,
+          source: sourceId,
           now: nowFn,
         });
         summary.inserted = loaded.inserted;
