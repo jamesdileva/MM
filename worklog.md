@@ -35,9 +35,9 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Why:** Engine/search/status exist backend-only; the user needs the actual decision surface ("highest-value opportunity right now").
 - **Decision:** Single-page dashboard, no router. Sections (Today's Best, Highest Reward, Quickest Money, Expiring Soon, Recently Added, Completed) derived client-side from Engine results via pure selector functions (unit-tested); main feed uses `searchOpportunities` IPC with the Sprint 2 filter shape (now a shared type in `shared/ipc.ts`); status changes via validated `set-status` IPC (enum-checked in main). Official links open in the system browser via `shell.openExternal` (https only, in-app windows denied). Renderer keeps zero DB/Node access.
 - **Alternatives considered:** Router/pages split (premature — one surface this sprint), server-side section queries (Engine already returns scored/sorted sets; local data is small), in-app BrowserView for official pages (cookies/popups/ToS surface — link-out is the D7-consistent choice).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Keep CDP DOM verification per sprint (Sprint 2 blank-window lesson).
+- **Outcome:** ✅ Done — shared `OpportunityFilter` + validated `search`/`set-status` IPC (enum/type sanitized in main; https-only external links via `shell.openExternal`); dashboard with stats row, FilterBar (keyword/category/source/status/expiry/min-reward/sort), six sections derived by pure selectors, filterable scored feed, details panel with official-page link-out; format/selector/component/dashboard tests. Verified: 78/78 green; Electron CDP over the real DB — sections/stats render (28 open, 8 scored, $593 potential, FR unscored correctly absent from Today's Best), details open, Favorite→Reopen round-trips and restores status.
+- **Commits:** `eef870e` feat(ipc), `48bc6e8` feat(ui), `bc63f64` style
+- **Lesson / follow-up:** Keep CDP DOM+interaction verification per sprint (Sprint 2 blank-window lesson). Next: Sprint 5 — settings (theme/country/currency/frequency placeholder), DB backup/export + import/export round-trip, full pass, tag v0.1.0. Also revisit `npm audit` dev-tooling vulnerabilities before packaging.
 
 ## 2026-12-14 — Sprint 3 planning: polite fetch layer + Federal Register pilot
 
