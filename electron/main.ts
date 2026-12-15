@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { getSchemaVersion, initializeDatabase } from '../backend/database';
+import { rescoreAll } from '../backend/engine';
 import { listOpportunities } from '../backend/opportunities';
 import { loadSeedOpportunities } from '../backend/seed';
 import { DbPingChannel, OpportunitiesListChannel } from '../shared/ipc';
@@ -38,6 +39,10 @@ app.whenReady().then(() => {
   const seedSummary = loadSeedOpportunities(db);
   console.info(
     `[money-os] seed loaded: ${seedSummary.inserted} inserted, ${seedSummary.duplicates} duplicates, ${seedSummary.failures.length} failures`,
+  );
+  const rescoreSummary = rescoreAll(db);
+  console.info(
+    `[money-os] scores: ${rescoreSummary.scored} scored, ${rescoreSummary.unscored} unscored, ${rescoreSummary.updated} updated`,
   );
 
   ipcMain.handle(DbPingChannel, () => ({
