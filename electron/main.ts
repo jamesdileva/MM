@@ -62,6 +62,8 @@ import {
   IncomeRecordFromOpportunityChannel,
   GraphGetChannel,
   GraphGetEntityChannel,
+  AssistantAskChannel,
+  AssistantBriefingChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -112,6 +114,7 @@ import {
   recordIncomeFromOpportunity,
 } from '../backend/income';
 import { getGraphEntityDetail, getKnowledgeGraph } from '../backend/graph';
+import { askAssistant, buildTodayBriefing } from '../backend/assistant';
 import {
   PLATFORM_FEES,
   type MarketplacePlatform,
@@ -707,6 +710,24 @@ app.whenReady().then(() => {
     }
     return getGraphEntityDetail(db, nodeId);
   });
+
+  ipcMain.handle(AssistantAskChannel, (_event, question: unknown) => {
+    if (!db || typeof question !== 'string' || question.trim().length > 500) {
+      throw new Error('Invalid assistant question');
+    }
+    return askAssistant(db, question);
+  });
+
+  ipcMain.handle(AssistantBriefingChannel, () =>
+    db
+      ? buildTodayBriefing(db)
+      : {
+          newLast7Days: 0,
+          expiringSoon7Days: 0,
+          topRecommendationTitle: null,
+          incomeThisMonth: 0,
+        },
+  );
 
   ipcMain.handle(SchedulerStatusChannel, () => ({
     frequency: db ? getSettings(db).scraperFrequency : 'manual',

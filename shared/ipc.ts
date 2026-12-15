@@ -7,6 +7,7 @@ import type { PossibleDuplicatePair, RecommendationsSummary } from './recommenda
 import type { ContentCandidate, TrendsSummary } from './content';
 import type { DividendEvent, MarketWatchKind, MarketWatchWithLatest, PositionView } from './market';
 import type { IncomeEntry } from './income';
+import type { AssistantAnswer, TodayBriefing } from './assistant';
 import type { GraphEntityDetail, KnowledgeGraph } from './graph';
 import type { MarketplaceItem, MarketplacePlatform, MarketplaceStatus } from './marketplace';
 import type { AppSettings } from './settings';
@@ -47,6 +48,8 @@ export const IncomeDeleteChannel = 'income:delete';
 export const IncomeRecordFromOpportunityChannel = 'income:record-from-opportunity';
 export const GraphGetChannel = 'graph:get';
 export const GraphGetEntityChannel = 'graph:get-entity';
+export const AssistantAskChannel = 'assistant:ask';
+export const AssistantBriefingChannel = 'assistant:briefing';
 
 export interface AddIncomePayload {
   amount: number;
@@ -218,6 +221,8 @@ export interface MoneyOSBridge {
   recordIncomeFromOpportunity: (opportunityId: string) => Promise<IncomeEntry>;
   getKnowledgeGraph: () => Promise<KnowledgeGraph>;
   getGraphEntity: (nodeId: string) => Promise<GraphEntityDetail>;
+  askAssistant: (question: string) => Promise<AssistantAnswer>;
+  getTodayBriefing: () => Promise<TodayBriefing>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;
