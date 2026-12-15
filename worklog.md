@@ -34,13 +34,24 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-15 — Sprint 19: release hardening (v0.4.0)
+
+- **Outcome:** ✅ Done — app icon generated (512px PNG, trend-arrow/coin) wired into Windows build; NSIS installer rebuilt at 0.4.0 (364.7 MB, unsigned — signing deferred, no certificate); duplicate-merge reviewed and **deferred** (dismiss-only remains; FR generic titles prove auto-merge unsafe); audit revisited (`npm audit fix` no-op, residual 16 documented: tar high + builder/cheerio transitives, build-time/hardcoded-selector only). Final matrix: 151/151 tests, typecheck/lint clean, CDP — all panels render, 10/10 sources idempotent, notifications silent on unchanged refresh.
+- **Commits:** `6b6c2fb` icon/packaging (installer script itself `4053e24` from Sprint 15), this docs commit
+- **Lesson / follow-up:** Phase 4 retrospective below. Remaining phases (Marketplace/Investment/Money OS) stay parked until explicitly scoped.
+
+### Phase 4 retrospective (2026-12-15)
+
+- **What held:** Content-as-opportunities reused every pipeline (scoring, dedup, notifications, export) with zero parallel systems; internal-signal trends shipped without a single new external fetch; every recommendation still explains itself.
+- **What's next debt:** probability priors still guessed (needs personal history volume), installer signing/icon polish/auto-update, notification digest tuning, Epic re-evaluation only on an official feed, audit-major cycle (builder/cheerio transitives).
+
 ## 2026-12-15 — Sprint 18 planning: content-aware recommendations
 
 - **Why:** Pure v2 score under-ranks timely content (demand velocity invisible) and over-ranks topics already saturated by similar items.
 - **Decision:** Recommendations-only adjustment for Content items: `adjusted = base × (1 + clamp(demandDelta,-2,5)×0.1) ÷ (1 + similarCount×0.15)` — displayed score in the recommendation card is the adjusted value with base shown in the reason. Feed/search scores stay pure v2 (no silent divergence between surfaces beyond the labeled recommendation context).
 - **Alternatives considered:** Baking demand into persisted scores (mutates on corpus changes, unauditable); separate content scoring system (fragmentation Sprint 16 avoided).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
+- **Outcome:** ✅ Done — `adjustContentScore` (demand boost clamped ±, competition discount) applied only inside recommendations with base-vs-adjusted spelled out in reasons; content rule surfaces the top adjusted Content item. Verified: helper + rule unit tests.
+- **Commits:** `8a01fa9` feat(recommendations)
 - **Lesson / follow-up:** Sprint 19 finishes Phase 4: icon, installer rebuild at 0.4.0, final audit.
 
 ## 2026-12-15 — Sprint 17 planning: internal trend clustering
@@ -48,8 +59,8 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Why:** External trend sources are gate-heavy (Sprint 9 Epic lesson); the user's own 130-item corpus already contains velocity signals (Steam specials weekly, settlement deadlines, rebate appliances).
 - **Decision:** Cluster title tokens + tags (min 3 items), rank by 7d-vs-prior-7d delta; generate content candidates only for clusters not already represented by an existing Content item; user clicks to add (stored as Content opportunity, source `content-trends`). No external fetches in this sprint.
 - **Alternatives considered:** Scraping YouTube/Reddit/Google Trends pages (each needs D7 review + official feed; several 403); opaque ML topic model (unexplainable, oversized); auto-creating candidates (pollutes library — user confirms).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
+- **Outcome:** ✅ Done — corpus token/tag clusters (min 3 items, 7d vs prior-7d), candidates only for unrepresented clusters, user-confirmed creation via `content-trends` source (loader-deduped), Emerging Topics panel. Verified: clustering/candidate/service tests; live panels render over the 130-item DB.
+- **Commits:** `7f0eff3` backend, `61396be` ui
 - **Lesson / follow-up:** Sprint 18 layers demand/competition factors into recommendation ranking with reasons.
 
 ## 2026-12-15 — Sprint 16: content topics model
