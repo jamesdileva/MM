@@ -52,9 +52,9 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Why:** User asked to activate the deferred LLM item via local Ollama (llama3.1:8b verified installed + serving on this machine 2026-12-15), toggleable, to sort/show best offers with explanations.
 - **Decision:** Opt-in only (`llmEnabled` default false). Context is a compact JSON digest of already-local data (top scored/expiring items, watches, income total) sent solely to 127.0.0.1:11434. Deterministic refs (top context items) ground the UI chips regardless of model prose. Any failure (off, model missing, timeout, HTTP error) falls back to the Sprint 29 deterministic assistant with a visible warning — the LLM never becomes a hard dependency. Models are never auto-downloaded.
 - **Alternatives considered:** Cloud LLM APIs (keys + data leaving device — rejected); always-on LLM (surprise network/process dependency); renderer-side fetch to Ollama (CORS/blocked from file:// origin — main-process client is correct).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Release as patch v0.7.1 if the live matrix passes; otherwise fold into next minor.
+- **Outcome:** ✅ Done — backend Ollama client + `askAssistantWithLlm` (context digest: top scored + expiring + watches + income; deterministic refs; settings `llmEnabled`/`llmModel` sanitized), IPC ask-llm/status, panel toggle with reachability status + `Ollama · model` badge + fallback warning. Verified: 204/204 tests, typecheck, lint; **live CDP against real llama3.1:8b**: "show me the best offers" returned a ranked, explained top-3 from local data with clickable refs (toggle restored off after test). Installer rebuilt at 0.7.1; tagged `v0.7.1`.
+- **Commits:** `2ca94fd` backend, `5507919` ipc/ui, `bb8aecc` style, _this docs/version commit_
+- **Lesson / follow-up:** Two live-test false positives came from matching the toggle label text instead of the badge element — detection must target the standalone badge. Model quality is bounded by context digest size; streaming answers and a model picker remain future polish (models list already surfaced in status type).
 
 ## 2026-12-15 — Sprint 30: Phase 7 release (v0.7.0)
 

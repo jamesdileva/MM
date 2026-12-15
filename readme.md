@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** 🎉 All phases complete — `v0.7.0` (Phase 7: income tracking, knowledge graph + learning center, local assistant + today briefing; 199 tests green, final CDP matrix over 155 live items). The full architecture roadmap (§§1–7) is shipped; future work is polish and new gated sources. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** 🎉 All phases complete — `v0.7.1` (Phase 7 + optional local LLM assistant: toggle the Ollama-powered mode in the Assistant panel to get ranked, explained best-offer picks from your own data via localhost `llama3.1:8b`; off by default, deterministic fallback always available; 204 tests green, live-verified). The full architecture roadmap (§§1–7) is shipped; future work is polish and new gated sources. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 
