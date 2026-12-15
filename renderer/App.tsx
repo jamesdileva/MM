@@ -2,10 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { OpportunityFilter } from '../shared/ipc';
 import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
 import type { AnalyticsSummary } from '../shared/analytics';
-import type {
-  PossibleDuplicatePair,
-  RecommendationsSummary,
-} from '../shared/recommendations';
+import type { PossibleDuplicatePair, RecommendationsSummary } from '../shared/recommendations';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import DetailsPanel from './components/DetailsPanel';
@@ -387,8 +384,8 @@ export default function App() {
       <header className={styles.header}>
         <h1 className={styles.title}>Money OS</h1>
         <p className={styles.subtitle}>
-          Sprint 16 — content opportunities join the dashboard. Best score first; you drive
-          every application.
+          Sprint 16 — content opportunities join the dashboard. Best score first; you drive every
+          application.
         </p>
       </header>
 

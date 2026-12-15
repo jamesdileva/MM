@@ -137,7 +137,8 @@ export const SEED_OPPORTUNITIES: RawOpportunityInput[] = [
   },
   {
     title: 'Beginner guide: claim class-action settlements safely',
-    description: 'Sample content topic (blog/SEO): how settlement claims work, deadlines, and avoiding third-party filers.',
+    description:
+      'Sample content topic (blog/SEO): how settlement claims work, deadlines, and avoiding third-party filers.',
     category: 'Content',
     reward: 50,
     rewardType: 'cash',
@@ -151,7 +152,8 @@ export const SEED_OPPORTUNITIES: RawOpportunityInput[] = [
   },
   {
     title: 'Steam sale weekends: best deals under $20 this week',
-    description: 'Sample content topic (short-form video): weekly Steam specials roundup from tracked expiries.',
+    description:
+      'Sample content topic (short-form video): weekly Steam specials roundup from tracked expiries.',
     category: 'Content',
     reward: 30,
     rewardType: 'cash',
@@ -165,7 +167,8 @@ export const SEED_OPPORTUNITIES: RawOpportunityInput[] = [
   },
   {
     title: 'Stacking home energy rebates: federal + state incentives',
-    description: 'Sample content topic (blog/SEO): combining federal tax credits with state rebate programs.',
+    description:
+      'Sample content topic (blog/SEO): combining federal tax credits with state rebate programs.',
     category: 'Content',
     reward: 80,
     rewardType: 'cash',
@@ -179,7 +182,8 @@ export const SEED_OPPORTUNITIES: RawOpportunityInput[] = [
   },
   {
     title: 'Benefits eligibility myths vs facts (60-second checks)',
-    description: 'Sample content topic (short-form video): fast myth-busting shorts sourced from USA.gov program pages.',
+    description:
+      'Sample content topic (short-form video): fast myth-busting shorts sourced from USA.gov program pages.',
     category: 'Content',
     reward: 40,
     rewardType: 'cash',
