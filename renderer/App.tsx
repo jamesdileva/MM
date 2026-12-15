@@ -212,10 +212,7 @@ export default function App() {
     }
   }
 
-  async function handleProbabilityChange(
-    id: string,
-    probability: number | null,
-  ): Promise<void> {
+  async function handleProbabilityChange(id: string, probability: number | null): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) {
       return;
