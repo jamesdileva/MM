@@ -47,6 +47,10 @@ import {
   MarketplaceUpdatePricesChannel,
   MarketplaceDeleteChannel,
   MarketplaceImportCompsChannel,
+  MarketListChannel,
+  MarketAddChannel,
+  MarketRemoveChannel,
+  MarketRefreshChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -76,6 +80,13 @@ import {
   type UpdateMarketplacePricesInput,
 } from '../backend/marketplace';
 import { importSoldCompsFile } from '../backend/comps';
+import {
+  addMarketWatch,
+  listMarketWatchesWithLatest,
+  refreshMarketData,
+  removeMarketWatch,
+  seedDefaultWatches,
+} from '../backend/marketData';
 import {
   PLATFORM_FEES,
   type MarketplacePlatform,
@@ -324,6 +335,9 @@ app.whenReady().then(() => {
   console.info(
     `[money-os] scores: ${rescoreSummary.scored} scored, ${rescoreSummary.unscored} unscored, ${rescoreSummary.updated} updated`,
   );
+  if (seedDefaultWatches(db) > 0) {
+    console.info('[money-os] seeded default market watches (UST10Y, BTC)');
+  }
 
   ipcMain.handle(DbPingChannel, () => ({
     initialized: db !== null,
@@ -372,8 +386,9 @@ app.whenReady().then(() => {
     });
     return { status: response.status, text: await response.text() };
   });
+  const httpClient = new PoliteHttpClient();
   const allScrapers = createScrapers({
-    http: new PoliteHttpClient(),
+    http: httpClient,
     getRobotPolicy,
   });
 
@@ -388,6 +403,11 @@ app.whenReady().then(() => {
       const inserted = listAllOpportunities(database).filter((o) => !beforeIds.has(o.id));
       const claimed = notifyAfterRun(database, inserted, { display: displayAlert });
       console.info(`[money-os] notifications: ${claimed.length} sent`);
+      const marketResult = await refreshMarketData(database, httpClient);
+      console.info(
+        `[money-os] market data: ${marketResult.recorded} snapshots` +
+          (marketResult.errors.length > 0 ? `, errors: ${marketResult.errors.join('; ')}` : ''),
+      );
       return summaries;
     },
     onError: (err) => console.error('[money-os] scheduled refresh failed', err),
@@ -524,6 +544,40 @@ app.whenReady().then(() => {
       matched: result.matched,
       unmatched: result.unmatched,
     };
+  });
+
+  ipcMain.handle(MarketListChannel, () => (db ? listMarketWatchesWithLatest(db) : []));
+
+  ipcMain.handle(MarketAddChannel, (_event, input: unknown) => {
+    if (!db) {
+      return [];
+    }
+    if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+      throw new Error('Invalid market watch payload');
+    }
+    const raw = input as Record<string, unknown>;
+    const symbol = typeof raw.symbol === 'string' ? raw.symbol : '';
+    const kind = raw.kind;
+    if (kind !== 'stock' && kind !== 'crypto' && kind !== 'series') {
+      throw new Error(`Invalid market watch kind: ${String(kind)}`);
+    }
+    const label = typeof raw.label === 'string' ? raw.label.trim().slice(0, 100) : '';
+    addMarketWatch(db, { symbol, kind, label });
+    return listMarketWatchesWithLatest(db);
+  });
+
+  ipcMain.handle(MarketRemoveChannel, (_event, id: unknown) => {
+    if (!db || typeof id !== 'string') {
+      return false;
+    }
+    return removeMarketWatch(db, id);
+  });
+
+  ipcMain.handle(MarketRefreshChannel, async () => {
+    if (!db) {
+      return { recorded: 0, errors: ['Database unavailable'] };
+    }
+    return refreshMarketData(db, httpClient);
   });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({

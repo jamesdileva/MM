@@ -87,10 +87,7 @@ export function parseTreasuryYieldCsv(text: string): RawSnapshot[] {
 }
 
 /** Coinbase exchange-rates are units-per-USD; price = 1/rate. */
-export function parseCoinbaseRates(
-  payload: unknown,
-  symbols: string[],
-): RawSnapshot[] {
+export function parseCoinbaseRates(payload: unknown, symbols: string[]): RawSnapshot[] {
   const root = payload as { data?: { rates?: Record<string, unknown> } } | null;
   const rates = root?.data?.rates;
   if (!rates || typeof rates !== 'object') {
@@ -173,9 +170,7 @@ export async function fetchMarketSnapshots(
       const result = await http.getText(fredCsvUrl(watch.symbol));
       snapshots.push(...parseFredCsv(result.text, watch.symbol));
     } catch (err) {
-      errors.push(
-        `${watch.symbol}: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      errors.push(`${watch.symbol}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -222,13 +217,9 @@ export function addMarketWatch(
     return rowToWatch(existing);
   }
   const id = randomUUID();
-  db.prepare('INSERT INTO market_watches (id, symbol, kind, label, created_at) VALUES (?, ?, ?, ?, ?)').run(
-    id,
-    symbol,
-    input.kind,
-    (input.label ?? '').trim(),
-    createdAt,
-  );
+  db.prepare(
+    'INSERT INTO market_watches (id, symbol, kind, label, created_at) VALUES (?, ?, ?, ?, ?)',
+  ).run(id, symbol, input.kind, (input.label ?? '').trim(), createdAt);
   return getMarketWatch(db, id) as MarketWatch;
 }
 
@@ -250,13 +241,9 @@ function rowToWatch(row: MarketWatchRow): MarketWatch {
   };
 }
 
-export function getMarketWatch(
-  db: Database.Database,
-  id: string,
-): MarketWatch | undefined {
+export function getMarketWatch(db: Database.Database, id: string): MarketWatch | undefined {
   const row = db.prepare('SELECT * FROM market_watches WHERE id = ?').get(id) as
-    | MarketWatchRow
-    | undefined;
+    MarketWatchRow | undefined;
   return row ? rowToWatch(row) : undefined;
 }
 
@@ -275,10 +262,7 @@ export function removeMarketWatch(db: Database.Database, id: string): boolean {
   return removeAll();
 }
 
-export function recordSnapshots(
-  db: Database.Database,
-  rawSnapshots: RawSnapshot[],
-): number {
+export function recordSnapshots(db: Database.Database, rawSnapshots: RawSnapshot[]): number {
   const watches = listMarketWatches(db);
   const byKey = new Map(watches.map((w) => [`${w.kind}:${w.symbol}`, w]));
   const insert = db.prepare(
@@ -292,7 +276,15 @@ export function recordSnapshots(
       if (!watch) {
         continue;
       }
-      insert.run(watch.id, watch.symbol, watch.kind, raw.value, raw.unit, raw.observedAt, raw.source);
+      insert.run(
+        watch.id,
+        watch.symbol,
+        watch.kind,
+        raw.value,
+        raw.unit,
+        raw.observedAt,
+        raw.source,
+      );
       recorded += 1;
     }
   });
@@ -300,9 +292,7 @@ export function recordSnapshots(
   return recorded;
 }
 
-export function listMarketWatchesWithLatest(
-  db: Database.Database,
-): MarketWatchWithLatest[] {
+export function listMarketWatchesWithLatest(db: Database.Database): MarketWatchWithLatest[] {
   const watches = listMarketWatches(db);
   const latestByWatch = new Map<string, MarketSnapshot>();
   const rows = db

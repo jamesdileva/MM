@@ -5,6 +5,7 @@ import type { AnalyticsSummary } from './analytics';
 import type { SchedulerStatus, ScraperRunSummary, ScraperSourceStatus } from './scraper';
 import type { PossibleDuplicatePair, RecommendationsSummary } from './recommendations';
 import type { ContentCandidate, TrendsSummary } from './content';
+import type { MarketWatchKind, MarketWatchWithLatest } from './market';
 import type { MarketplaceItem, MarketplacePlatform, MarketplaceStatus } from './marketplace';
 import type { AppSettings } from './settings';
 
@@ -29,6 +30,15 @@ export const MarketplaceUpdateStatusChannel = 'marketplace:update-status';
 export const MarketplaceUpdatePricesChannel = 'marketplace:update-prices';
 export const MarketplaceDeleteChannel = 'marketplace:delete';
 export const MarketplaceImportCompsChannel = 'marketplace:import-comps';
+export const MarketListChannel = 'market:list';
+export const MarketAddChannel = 'market:add';
+export const MarketRemoveChannel = 'market:remove';
+export const MarketRefreshChannel = 'market:refresh';
+
+export interface RefreshMarketResult {
+  recorded: number;
+  errors: string[];
+}
 
 export interface ImportCompsResult {
   cancelled: boolean;
@@ -158,6 +168,14 @@ export interface MoneyOSBridge {
   ) => Promise<MarketplaceItem | null>;
   deleteMarketplaceItem: (id: string) => Promise<boolean>;
   importSoldComps: () => Promise<ImportCompsResult>;
+  listMarketWatches: () => Promise<MarketWatchWithLatest[]>;
+  addMarketWatch: (input: {
+    symbol: string;
+    kind: MarketWatchKind;
+    label?: string;
+  }) => Promise<MarketWatchWithLatest[]>;
+  removeMarketWatch: (id: string) => Promise<boolean>;
+  refreshMarketData: () => Promise<RefreshMarketResult>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;

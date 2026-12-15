@@ -3,10 +3,8 @@ import type { OpportunityFilter } from '../shared/ipc';
 import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
 import type { AnalyticsSummary } from '../shared/analytics';
 import type { ContentCandidate, TrendsSummary } from '../shared/content';
-import type {
-  CreateMarketplaceItemPayload,
-  UpdateMarketplacePricesPayload,
-} from '../shared/ipc';
+import type { MarketWatchKind, MarketWatchWithLatest } from '../shared/market';
+import type { CreateMarketplaceItemPayload, UpdateMarketplacePricesPayload } from '../shared/ipc';
 import type { MarketplaceItem, MarketplaceStatus } from '../shared/marketplace';
 import type { PossibleDuplicatePair, RecommendationsSummary } from '../shared/recommendations';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
@@ -17,6 +15,7 @@ import OpportunityCard from './components/OpportunityCard';
 import AnalyticsPanel from './components/AnalyticsPanel';
 import RecommendationsPanel from './components/RecommendationsPanel';
 import TrendsPanel from './components/TrendsPanel';
+import MarketPanel from './components/MarketPanel';
 import MarketplacePanel from './components/MarketplacePanel';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
@@ -109,6 +108,9 @@ export default function App() {
   const [addedCandidateKeys, setAddedCandidateKeys] = useState<string[]>([]);
   const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
   const [marketplaceMessage, setMarketplaceMessage] = useState<string | null>(null);
+  const [marketWatches, setMarketWatches] = useState<MarketWatchWithLatest[]>([]);
+  const [marketMessage, setMarketMessage] = useState<string | null>(null);
+  const [marketRefreshing, setMarketRefreshing] = useState(false);
 
   const { feed, openItems, allItems, loading, error, reload } = useOpportunities(filter);
 
@@ -126,6 +128,7 @@ export default function App() {
         loadedDuplicates,
         loadedTrends,
         loadedMarketplace,
+        loadedMarket,
       ] = await Promise.all([
         bridge.listScrapers(),
         bridge.getSchedulerStatus(),
@@ -134,6 +137,7 @@ export default function App() {
         bridge.listPossibleDuplicates(),
         bridge.getTrends(),
         bridge.listMarketplaceItems(),
+        bridge.listMarketWatches(),
       ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
@@ -142,6 +146,7 @@ export default function App() {
       setPossibleDuplicates(loadedDuplicates);
       setTrendsSummary(loadedTrends);
       setMarketplaceItems(loadedMarketplace);
+      setMarketWatches(loadedMarket);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
     }
@@ -369,9 +374,7 @@ export default function App() {
     }
   }
 
-  async function handleCreateMarketplaceItem(
-    input: CreateMarketplaceItemPayload,
-  ): Promise<void> {
+  async function handleCreateMarketplaceItem(input: CreateMarketplaceItemPayload): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
     try {
@@ -437,6 +440,48 @@ export default function App() {
       setMarketplaceMessage(
         `Comp import failed: ${err instanceof Error ? err.message : String(err)}`,
       );
+    }
+  }
+
+  async function handleAddMarketWatch(symbol: string, kind: MarketWatchKind): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      setMarketWatches(await bridge.addMarketWatch({ symbol, kind }));
+      setMarketMessage(`Watching ${symbol.toUpperCase()} (${kind}).`);
+    } catch (err) {
+      setMarketMessage(`Add failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function handleRemoveMarketWatch(id: string): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.removeMarketWatch(id);
+      await loadSources();
+    } catch (err) {
+      setMarketMessage(`Remove failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function handleRefreshMarket(): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge || marketRefreshing) return;
+    setMarketRefreshing(true);
+    try {
+      const result = await bridge.refreshMarketData();
+      setMarketMessage(
+        `Recorded ${result.recorded} snapshot(s).` +
+          (result.errors.length > 0 ? ` Errors: ${result.errors.join('; ')}` : ''),
+      );
+      await loadSources();
+    } catch (err) {
+      setMarketMessage(
+        `Market refresh failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    } finally {
+      setMarketRefreshing(false);
     }
   }
 
@@ -597,6 +642,16 @@ export default function App() {
         onDelete={handleDeleteMarketplaceItem}
         onImportComps={handleImportComps}
         importMessage={marketplaceMessage}
+      />
+
+      <MarketPanel
+        watches={marketWatches}
+        message={marketMessage}
+        refreshing={marketRefreshing}
+        disabled={status.state !== 'ready'}
+        onAdd={handleAddMarketWatch}
+        onRemove={handleRemoveMarketWatch}
+        onRefresh={handleRefreshMarket}
       />
 
       <FilterBar

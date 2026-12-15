@@ -133,6 +133,10 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     importOpportunitiesJson: async () => ({ cancelled: true }),
     getTrends: async () => ({ clusters: [], candidates: [] }),
     createContentCandidate: async () => ({ inserted: 1, duplicates: 0, failures: [] }),
+    listMarketWatches: async () => [],
+    addMarketWatch: async () => [],
+    removeMarketWatch: async () => false,
+    refreshMarketData: async () => ({ recorded: 0, errors: [] }),
     listMarketplaceItems: async () => [],
     createMarketplaceItem: async () => null as never,
     updateMarketplaceStatus: async () => null,
@@ -229,9 +233,7 @@ describe('Money OS dashboard', () => {
     fireEvent.click(titleButtons[0]);
     const select = await screen.findByLabelText('Your probability');
     fireEvent.change(select, { target: { value: '0.25' } });
-    await waitFor(() =>
-      expect(setOpportunityProbability).toHaveBeenCalledWith('quick', 0.25),
-    );
+    await waitFor(() => expect(setOpportunityProbability).toHaveBeenCalledWith('quick', 0.25));
   });
 
   it('changes status through the bridge and reloads', async () => {
@@ -359,10 +361,10 @@ describe('Money OS dashboard', () => {
 
   it('renders analytics categories and completion stats', async () => {
     installBridge({
-    getRecommendations: async () => ({ recommendations: [], trends: [] }),
-    listPossibleDuplicates: async () => [],
-    dismissPossibleDuplicate: async () => [],
-    getAnalytics: async () => ({
+      getRecommendations: async () => ({ recommendations: [], trends: [] }),
+      listPossibleDuplicates: async () => [],
+      dismissPossibleDuplicate: async () => [],
+      getAnalytics: async () => ({
         total: 4,
         open: 3,
         completed: 1,
@@ -403,9 +405,7 @@ describe('Money OS dashboard', () => {
     const dismissPossibleDuplicate = vi.fn(async () => []);
     installBridge({
       getRecommendations: async () => ({
-        recommendations: [
-          { opportunity: quick, reasons: ['High score 2.25', 'Expires in 2d'] },
-        ],
+        recommendations: [{ opportunity: quick, reasons: ['High score 2.25', 'Expires in 2d'] }],
         trends: [{ category: 'Cashback', last7Days: 3, prior7Days: 1, delta: 2 }],
       }),
       listPossibleDuplicates: async () => [
@@ -430,9 +430,7 @@ describe('Money OS dashboard', () => {
       ),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-    await waitFor(() =>
-      expect(dismissPossibleDuplicate).toHaveBeenCalledWith('a-id|b-id'),
-    );
+    await waitFor(() => expect(dismissPossibleDuplicate).toHaveBeenCalledWith('a-id|b-id'));
   });
 
   it('adds a trending content candidate through the bridge', async () => {
@@ -475,9 +473,9 @@ describe('Money OS dashboard', () => {
       ),
     );
     await waitFor(() =>
-      expect(
-        (screen.getByRole('button', { name: 'Added' }) as HTMLButtonElement).disabled,
-      ).toBe(true),
+      expect((screen.getByRole('button', { name: 'Added' }) as HTMLButtonElement).disabled).toBe(
+        true,
+      ),
     );
   });
 
@@ -536,6 +534,30 @@ describe('Money OS dashboard', () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: /Import sold comps/ }));
     expect(await screen.findByText(/Comps: parsed 12, skipped 1, matched 1 watch/)).toBeTruthy();
+  });
+
+  it('renders market watches and refreshes through the bridge', async () => {
+    const refreshMarketData = vi.fn(async () => ({ recorded: 3, errors: [] }));
+    installBridge({
+      listMarketWatches: async () => [
+        {
+          id: 'w1',
+          symbol: 'BTC',
+          kind: 'crypto' as const,
+          label: 'Bitcoin',
+          createdAt: '2026-12-14T00:00:00.000Z',
+          latestValue: 50000,
+          latestUnit: 'USD',
+          latestObservedAt: '2026-12-14T12:00:00.000Z',
+        },
+      ],
+      refreshMarketData,
+    });
+    render(<App />);
+    expect(await screen.findByText(/\$50,000/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh market data' }));
+    expect(await screen.findByText(/Recorded 3 snapshot/)).toBeTruthy();
+    expect(refreshMarketData).toHaveBeenCalled();
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {

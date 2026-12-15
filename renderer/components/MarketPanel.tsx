@@ -61,9 +61,8 @@ export default function MarketPanel({
         </button>
       </div>
       <p className={styles.note}>
-        Official no-key sources (Treasury yields, Coinbase rates, FRED series). Stock quotes
-        need a data source — add the symbol and refresh reports it as unavailable rather than
-        guessing.
+        Official no-key sources (Treasury yields, Coinbase rates, FRED series). Stock quotes need a
+        data source — add the symbol and refresh reports it as unavailable rather than guessing.
       </p>
       <form className={styles.form} aria-label="Add market watch" onSubmit={handleSubmit}>
         <label className={styles.field}>

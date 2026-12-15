@@ -31,7 +31,9 @@ describe('market parsers', () => {
   });
 
   it('inverts Coinbase rates into USD prices for requested symbols only', () => {
-    const payload = { data: { currency: 'USD', rates: { BTC: '0.00002', ETH: '0.0005', USD: '1' } } };
+    const payload = {
+      data: { currency: 'USD', rates: { BTC: '0.00002', ETH: '0.0005', USD: '1' } },
+    };
     const snaps = parseCoinbaseRates(payload, ['BTC', 'ETH', 'DOGE']);
     expect(snaps).toHaveLength(2);
     expect(snaps.find((s) => s.symbol === 'BTC')?.value).toBeCloseTo(50000);
