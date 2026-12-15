@@ -37,7 +37,7 @@ Maps `architecture.md` Phase 1 (Foundation) into sprints. Phases 2–7 stay as a
 - **In:** Resolve worklog decisions D1 (TS?), D2 (Drizzle vs better-sqlite3), D3 (CSS Modules vs Tailwind), D5 (test/lint/format); scaffold `electron/`, `renderer/`, `backend/`, `shared/` per architecture; Electron security defaults; `.gitignore`, `.editorconfig`; "hello world" dashboard renders; empty SQLite DB created on launch.
 - **Out:** Any opportunity/scraper/scoring logic; packaging/installer.
 - **Acceptance:** `npm install && npm start` (documented in README) launches app; DB file created locally and gitignored; unit test + smoke render test pass; decisions D1–D6 recorded in worklog.
-- **Status:** Planning (docs skeleton done 2026-12-14)
+- **Status:** ✅ Done 2026-12-14 — launched and verified (window + SQLite DB created in `%APPDATA%\money-os`). Caveat: after a fresh `npm install`, run `npm run rebuild:electron` once before `npm start` (better-sqlite3 ABI: Node ≠ Electron); run Node-side tests **before** that rebuild, or restore with `npm run rebuild:node`.
 
 ## Sprint 1 — Opportunity model, DB, normalization, seed data
 **Goal:** Standard Opportunity object persisted in SQLite; manual seed data flows in normalized.
