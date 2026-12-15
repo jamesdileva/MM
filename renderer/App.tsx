@@ -3,7 +3,12 @@ import type { OpportunityFilter } from '../shared/ipc';
 import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
 import type { AnalyticsSummary } from '../shared/analytics';
 import type { ContentCandidate, TrendsSummary } from '../shared/content';
-import type { MarketWatchKind, MarketWatchWithLatest } from '../shared/market';
+import type {
+  DividendEvent,
+  MarketWatchKind,
+  MarketWatchWithLatest,
+  PositionView,
+} from '../shared/market';
 import type { CreateMarketplaceItemPayload, UpdateMarketplacePricesPayload } from '../shared/ipc';
 import type { MarketplaceItem, MarketplaceStatus } from '../shared/marketplace';
 import type { PossibleDuplicatePair, RecommendationsSummary } from '../shared/recommendations';
@@ -16,6 +21,7 @@ import AnalyticsPanel from './components/AnalyticsPanel';
 import RecommendationsPanel from './components/RecommendationsPanel';
 import TrendsPanel from './components/TrendsPanel';
 import MarketPanel from './components/MarketPanel';
+import PortfolioPanel from './components/PortfolioPanel';
 import MarketplacePanel from './components/MarketplacePanel';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
@@ -111,6 +117,8 @@ export default function App() {
   const [marketWatches, setMarketWatches] = useState<MarketWatchWithLatest[]>([]);
   const [marketMessage, setMarketMessage] = useState<string | null>(null);
   const [marketRefreshing, setMarketRefreshing] = useState(false);
+  const [positions, setPositions] = useState<PositionView[]>([]);
+  const [dividends, setDividends] = useState<DividendEvent[]>([]);
 
   const { feed, openItems, allItems, loading, error, reload } = useOpportunities(filter);
 
@@ -129,6 +137,8 @@ export default function App() {
         loadedTrends,
         loadedMarketplace,
         loadedMarket,
+        loadedPositions,
+        loadedDividends,
       ] = await Promise.all([
         bridge.listScrapers(),
         bridge.getSchedulerStatus(),
@@ -138,6 +148,8 @@ export default function App() {
         bridge.getTrends(),
         bridge.listMarketplaceItems(),
         bridge.listMarketWatches(),
+        bridge.listPortfolio(),
+        bridge.listDividends(),
       ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
@@ -147,6 +159,8 @@ export default function App() {
       setTrendsSummary(loadedTrends);
       setMarketplaceItems(loadedMarketplace);
       setMarketWatches(loadedMarket);
+      setPositions(loadedPositions);
+      setDividends(loadedDividends);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
     }
@@ -485,6 +499,46 @@ export default function App() {
     }
   }
 
+  async function handleAddPosition(
+    watchId: string,
+    quantity: number,
+    avgCost: number,
+  ): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      setPositions(await bridge.addPaperPosition({ watchId, quantity, avgCost }));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleRemovePosition(id: string): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.removePaperPosition(id);
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleAddDividend(input: {
+    symbol: string;
+    exDate: string;
+    payDate: string;
+    amountPerShare: number;
+  }): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      setDividends(await bridge.addDividend(input));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function handleExportBackup(): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
@@ -652,6 +706,17 @@ export default function App() {
         onAdd={handleAddMarketWatch}
         onRemove={handleRemoveMarketWatch}
         onRefresh={handleRefreshMarket}
+      />
+
+      <PortfolioPanel
+        positions={positions}
+        dividends={dividends}
+        watches={marketWatches}
+        currency={settings.currency}
+        disabled={status.state !== 'ready'}
+        onAddPosition={handleAddPosition}
+        onRemovePosition={handleRemovePosition}
+        onAddDividend={handleAddDividend}
       />
 
       <FilterBar

@@ -5,7 +5,12 @@ import type { AnalyticsSummary } from './analytics';
 import type { SchedulerStatus, ScraperRunSummary, ScraperSourceStatus } from './scraper';
 import type { PossibleDuplicatePair, RecommendationsSummary } from './recommendations';
 import type { ContentCandidate, TrendsSummary } from './content';
-import type { MarketWatchKind, MarketWatchWithLatest } from './market';
+import type {
+  DividendEvent,
+  MarketWatchKind,
+  MarketWatchWithLatest,
+  PositionView,
+} from './market';
 import type { MarketplaceItem, MarketplacePlatform, MarketplaceStatus } from './marketplace';
 import type { AppSettings } from './settings';
 
@@ -34,6 +39,11 @@ export const MarketListChannel = 'market:list';
 export const MarketAddChannel = 'market:add';
 export const MarketRemoveChannel = 'market:remove';
 export const MarketRefreshChannel = 'market:refresh';
+export const PortfolioListChannel = 'portfolio:list';
+export const PortfolioAddChannel = 'portfolio:add';
+export const PortfolioRemoveChannel = 'portfolio:remove';
+export const DividendsListChannel = 'dividends:list';
+export const DividendsAddChannel = 'dividends:add';
 
 export interface RefreshMarketResult {
   recorded: number;
@@ -176,6 +186,20 @@ export interface MoneyOSBridge {
   }) => Promise<MarketWatchWithLatest[]>;
   removeMarketWatch: (id: string) => Promise<boolean>;
   refreshMarketData: () => Promise<RefreshMarketResult>;
+  listPortfolio: () => Promise<PositionView[]>;
+  addPaperPosition: (input: {
+    watchId: string;
+    quantity: number;
+    avgCost: number;
+  }) => Promise<PositionView[]>;
+  removePaperPosition: (id: string) => Promise<boolean>;
+  listDividends: () => Promise<DividendEvent[]>;
+  addDividend: (input: {
+    symbol: string;
+    exDate: string;
+    payDate: string;
+    amountPerShare: number;
+  }) => Promise<DividendEvent[]>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;

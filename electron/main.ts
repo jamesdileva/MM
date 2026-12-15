@@ -51,6 +51,11 @@ import {
   MarketAddChannel,
   MarketRemoveChannel,
   MarketRefreshChannel,
+  PortfolioListChannel,
+  PortfolioAddChannel,
+  PortfolioRemoveChannel,
+  DividendsListChannel,
+  DividendsAddChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -87,6 +92,13 @@ import {
   removeMarketWatch,
   seedDefaultWatches,
 } from '../backend/marketData';
+import {
+  addDividendEvent,
+  addPaperPosition,
+  listDividendEvents,
+  listPositions,
+  removePaperPosition,
+} from '../backend/portfolio';
 import {
   PLATFORM_FEES,
   type MarketplacePlatform,
@@ -581,6 +593,63 @@ app.whenReady().then(() => {
       return { recorded: 0, errors: ['Database unavailable'] };
     }
     return refreshMarketData(db, httpClient);
+  });
+
+  ipcMain.handle(PortfolioListChannel, () => (db ? listPositions(db) : []));
+
+  ipcMain.handle(PortfolioAddChannel, (_event, input: unknown) => {
+    if (!db || typeof input !== 'object' || input === null || Array.isArray(input)) {
+      throw new Error('Invalid paper position payload');
+    }
+    const raw = input as Record<string, unknown>;
+    if (typeof raw.watchId !== 'string' || raw.watchId === '') {
+      throw new Error('Invalid paper position watchId');
+    }
+    const quantity = raw.quantity;
+    const avgCost = raw.avgCost;
+    if (
+      typeof quantity !== 'number' ||
+      !Number.isFinite(quantity) ||
+      quantity <= 0 ||
+      typeof avgCost !== 'number' ||
+      !Number.isFinite(avgCost) ||
+      avgCost < 0
+    ) {
+      throw new Error('Invalid paper position quantity/avgCost');
+    }
+    addPaperPosition(db, { watchId: raw.watchId, quantity, avgCost });
+    return listPositions(db);
+  });
+
+  ipcMain.handle(PortfolioRemoveChannel, (_event, id: unknown) => {
+    if (!db || typeof id !== 'string') {
+      return false;
+    }
+    return removePaperPosition(db, id);
+  });
+
+  ipcMain.handle(DividendsListChannel, () => (db ? listDividendEvents(db) : []));
+
+  ipcMain.handle(DividendsAddChannel, (_event, input: unknown) => {
+    if (!db || typeof input !== 'object' || input === null || Array.isArray(input)) {
+      throw new Error('Invalid dividend payload');
+    }
+    const raw = input as Record<string, unknown>;
+    if (
+      typeof raw.symbol !== 'string' ||
+      typeof raw.exDate !== 'string' ||
+      typeof raw.payDate !== 'string' ||
+      typeof raw.amountPerShare !== 'number'
+    ) {
+      throw new Error('Invalid dividend payload');
+    }
+    addDividendEvent(db, {
+      symbol: raw.symbol,
+      exDate: raw.exDate,
+      payDate: raw.payDate,
+      amountPerShare: raw.amountPerShare,
+    });
+    return listDividendEvents(db);
   });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({
