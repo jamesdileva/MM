@@ -170,7 +170,6 @@ Local-first content intelligence: content topics ride the existing Opportunity p
 - **Out:** External trend ingestion (Sprint 17); content-specific scoring factors (Sprint 18).
 - **Acceptance:** Category/prior/seed/selector tests; live launch seeds new topics idempotently; section renders via CDP.
 - **Status:** ✅ Done 2026-12-15 — Content category + 0.6 prior, 4 seed topics, dashboard section. Verified: 144 tests; live launch inserted 4 (total 130), section renders scored topics.
-- **Status:** Active (2026-12-15)
 
 ## Sprint 17 — Trend discovery + topic clustering (internal signals)
 **Status:** ✅ Done 2026-12-15 — corpus token/tag clusters with 7d velocity, user-confirmed candidates (deduped against existing Content), Emerging Topics panel. Verified: backend+UI tests; live panels render over the 130-item DB.
@@ -264,7 +263,7 @@ Unification phase: the dashboard, analytics, recommendations, watchlists, and po
 - **In:** `income_entries` (migration v11); service (add/list/delete, summary: all-time + this-month + by-category + last-6-months buckets); record-from-completed-opportunity (reward as amount, linked); IPC (validated); Income panel (add form, totals, recent entries) + DetailsPanel "Record income" for completed items.
 - **Out:** Bank sync/plaid (credentials + cloud — out); tax reporting.
 - **Acceptance:** Service tests (validation, month buckets, record-from-opp incl. zero-reward rejection); UI test add/record flows; CDP live add + record-from-completed round-trip.
-- **Status:** Active (2026-12-15)
+- **Status:** ✅ Done 2026-12-15 — ledger (v11) + summary + record-from-completed shipped. Verified: 186 tests; CDP live add→render→delete round-trip on the real DB.
 
 ## Sprint 28 — Knowledge graph + learning center
 **Goal:** See how your corpus connects, and learn the domain concepts behind your opportunities.

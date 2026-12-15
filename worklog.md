@@ -47,6 +47,12 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Sprint 27: income ledger
+
+- **Outcome:** ✅ Done — `income_entries` (migration v11), service (add/list/delete, summary with month + category buckets, record-from-completed with zero-reward rejection), validated IPC, Income panel (this-month/all-time totals, add form), DetailsPanel "Record income" for completed items. Verified: 186/186 tests; CDP live add→render→delete round-trip on the real DB (schema v11 applied, 154 items intact).
+- **Commits:** `9eb25fd` backend, `151ba0f` ipc+ui, `5efe6de` style
+- **Lesson / follow-up:** Income is user-entered or completed-derived only — never scraped/claimed externally. Next: Sprint 28 knowledge graph + learning center.
+
 ## 2026-12-15 — Phase 7 planning + Sprint 27 scope
 
 - **Why:** Phases 1–6 shipped every subsystem separately; Phase 7 unifies them into one operating picture and adds the missing ledgers (income), map (knowledge graph), curriculum (lessons), and voice (local assistant).

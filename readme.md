@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** 🎉 Phase 6 complete — `v0.6.0` (market watchlists from official no-key APIs, watchlist-filtered Fed/BLS/CoinDesk news, paper portfolio + dividend alerts; 181 tests green, final CDP matrix over 154 live items). Phases 7 remains in the roadmap parking lot. No trading, no storefront/marketplace scraping anywhere. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** Phases 1–6 complete (`v0.1.0`–`v0.6.0`); Phase 7 underway — Sprint 27 done (income ledger + record-from-completed + monthly/category summaries; 186 tests green, CDP-verified). Next: Sprint 28 knowledge graph + learning center. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 
