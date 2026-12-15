@@ -1,10 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type Database from 'better-sqlite3';
 import { titleSimilarity } from './normalize';
-import {
-  listMarketplaceItems,
-  updateMarketplacePrices,
-} from './marketplace';
+import { listMarketplaceItems, updateMarketplacePrices } from './marketplace';
 
 export interface SoldComp {
   title: string;
@@ -128,8 +125,8 @@ export function parseSoldCompsCsv(text: string): ParseSoldCompsResult {
     comps.push({
       title,
       price,
-      soldAt: dateIdx >= 0 ? ((row[dateIdx] ?? '').trim() || null) : null,
-      url: urlIdx >= 0 ? ((row[urlIdx] ?? '').trim() || null) : null,
+      soldAt: dateIdx >= 0 ? (row[dateIdx] ?? '').trim() || null : null,
+      url: urlIdx >= 0 ? (row[urlIdx] ?? '').trim() || null : null,
     });
   }
   return { comps, skipped };
@@ -177,9 +174,7 @@ export function matchCompsToMarketplace(
   const matched: CompMatch[] = [];
 
   for (const item of watching) {
-    const similar = comps.filter(
-      (comp) => titleSimilarity(item.title, comp.title) >= threshold,
-    );
+    const similar = comps.filter((comp) => titleSimilarity(item.title, comp.title) >= threshold);
     if (similar.length < minComps) {
       continue;
     }
@@ -205,10 +200,7 @@ export function matchCompsToMarketplace(
 }
 
 /** File-based entry point used by the import dialog handler. */
-export function importSoldCompsFile(
-  db: Database.Database,
-  sourcePath: string,
-): MatchCompsResult {
+export function importSoldCompsFile(db: Database.Database, sourcePath: string): MatchCompsResult {
   const { comps, skipped } = parseSoldCompsCsv(readFileSync(sourcePath, 'utf8'));
   return matchCompsToMarketplace(db, comps, skipped);
 }

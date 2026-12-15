@@ -6,11 +6,7 @@ import { withScore } from './scoring';
 import { getSettings } from './settings';
 
 export type AlertKind =
-  | 'new-scored'
-  | 'expiring-soon'
-  | 'digest'
-  | 'market-expiring'
-  | 'market-stale';
+  'new-scored' | 'expiring-soon' | 'digest' | 'market-expiring' | 'market-stale';
 
 export interface AlertCandidate {
   kind: AlertKind;
@@ -246,8 +242,10 @@ export function notifyAfterRun(
       fingerprint: `digest:${claimed.map((a) => a.fingerprint).join('|')}`,
       title: `${claimed.length} Money OS alerts`,
       message:
-        claimed.slice(0, 3).map((a) => a.title.replace(/^(New opportunity|Expiring soon): /, '')).join(' · ') +
-        ` +${claimed.length - 3} more`,
+        claimed
+          .slice(0, 3)
+          .map((a) => a.title.replace(/^(New opportunity|Expiring soon): /, ''))
+          .join(' · ') + ` +${claimed.length - 3} more`,
     });
   } else {
     for (const alert of claimed) {

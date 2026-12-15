@@ -3,12 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import {
-  matchCompsToMarketplace,
-  medianPrice,
-  parseCsv,
-  parseSoldCompsCsv,
-} from './comps';
+import { matchCompsToMarketplace, medianPrice, parseCsv, parseSoldCompsCsv } from './comps';
 import { initializeDatabase } from './database';
 import { createMarketplaceItem, getMarketplaceItem } from './marketplace';
 
@@ -73,12 +68,16 @@ describe('CSV + sold comps', () => {
       askingPrice: 40,
     });
 
-    const result = matchCompsToMarketplace(db, [
-      { title: 'Retro console bundle black', price: 200, soldAt: null, url: null },
-      { title: 'Retro console bundle tested', price: 220, soldAt: null, url: null },
-      { title: 'Retro console bundle parts', price: 180, soldAt: null, url: null },
-      { title: 'Mechanical keyboard single', price: 60, soldAt: null, url: null },
-    ], 0);
+    const result = matchCompsToMarketplace(
+      db,
+      [
+        { title: 'Retro console bundle black', price: 200, soldAt: null, url: null },
+        { title: 'Retro console bundle tested', price: 220, soldAt: null, url: null },
+        { title: 'Retro console bundle parts', price: 180, soldAt: null, url: null },
+        { title: 'Mechanical keyboard single', price: 60, soldAt: null, url: null },
+      ],
+      0,
+    );
 
     expect(result.matched).toEqual([
       expect.objectContaining({ itemId: watch.id, medianPrice: 200, compCount: 3 }),
