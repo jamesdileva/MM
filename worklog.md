@@ -47,6 +47,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Phase 6 planning + Sprint 23 scope (investment research without scraping)
+
+- **Why:** User approved Phase 6 while noting manual-only deal hunting loses value — the honest middle path is official no-key data APIs/feeds (auto-updating) rather than marketplace/storefront scraping (Epic lesson, Sprint 9).
+- **Decision:** Sprints 23–26 in roadmap. Sprint 23: watchlists + append-only snapshots from Treasury yield CSV, Coinbase rates, FRED CSV (parsers fixture-tested; live-verified endpoints — FiscalData yield endpoint 404s, official Treasury CSV works). Stock *quotes* excluded this sprint (no no-key official source) — watchlist kinds are crypto/series/stock(manual) ready for Sprint 25 simulation inputs.
+- **Alternatives considered:** Scraping Yahoo/Steam-like quote pages (403/ToS reality); key-requiring APIs (credentials gate, Sprint 22 precedent); manual-only prices (stale immediately).
+- **Outcome:** _Sprint 23 in progress; 24–26 planned_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 24 news = official RSS (Fed/BLS/Treasury/CFPB-style) filtered to watchlist relevance; Sprint 25 paper portfolio + dividends from user-entered schedules; Sprint 26 release.
+
 ## 2026-12-15 — Sprint 21: sold-comp imports + watch alerts
 
 - **Outcome:** ✅ Done — hand-rolled CSV parser (quoted fields, header aliases, headerless fallback, currency stripping, malformed rows skipped/counted); median matching (Jaccard ≥ 0.5, ≥2 comps, watching only); marketplace expiry/stale alerts through the fingerprint-deduped notification flow after refresh *and* comp-import runs; Import dialog + panel message. Verified: 167/167 tests; CDP panel/add/delete live (native dialog covered at service+UI-mock layers, not automated).

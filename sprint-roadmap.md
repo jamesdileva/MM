@@ -221,6 +221,37 @@ Honest scope answer to "would this check marketplaces for underpriced items?": *
 
 ---
 
+## Phase 6 — Investment Research (planned 2026-12-15, after v0.5.0)
+
+Research only — never trading, never order execution. Data from official no-key APIs/RSS (Treasury, FRED, Coinbase, SEC, Federal Reserve/BLS) with per-source reviews; stock *quotes* have no no-key official source, so Sprint 23 covers series/crypto and user-entered stock prices feed simulations later.
+
+## Sprint 23 — Market data foundation (watchlists + snapshots)
+**Status:** Active (2026-12-15) — Treasury yield CSV + Coinbase rates verified live; FRED CSV parser included. Defaults seeded: UST10Y + BTC.
+**Goal:** Auto-updating watchlist values from official no-key endpoints.
+- **In:** `market_watches` + `market_snapshots` (migration v9); parsers (Treasury CSV, Coinbase inverted rates, FRED CSV); polite client refresh (manual button + after scheduled refreshes when watches exist); latest-value UI panel; add/remove watches.
+- **Out:** Stock quotes (no official no-key source); news (Sprint 24); portfolio simulation (Sprint 25).
+- **Acceptance:** Parser/service tests on fixtures; live CDP refresh stores snapshots for seeded defaults; failures per-source surfaced, never fatal.
+
+## Sprint 24 — News aggregation (official RSS, watchlist-filtered)
+**Goal:** Research headlines that match your watches, from official feeds.
+- **In:** RSS sources after per-feed verification (Federal Reserve, BLS, Treasury, CFPB already live, CoinDesk if feed/robots check passes); reuse RSS scraper with watchlist-symbol filtering into Investment opportunities; relevance tags.
+- **Out:** Scraped news sites/paywalls; sentiment scores without provenance.
+- **Acceptance:** Feed fixtures + filter tests; live run idempotent; non-matching headlines excluded.
+
+## Sprint 25 — Simulation tools + dividend tracking
+**Goal:** Paper-portfolio what-if math and dividend-date awareness from user-entered schedules.
+- **In:** Simulated holdings (symbol/qty/avg cost, manual prices or latest snapshots); portfolio value/gain/allocation from snapshots; what-if calculator (shares × price scenarios); dividend schedule entries (ex-date/pay-date/amount) with pre-ex-date alerts via notification dedupe.
+- **Out:** Broker connections, order execution, tax advice.
+- **Acceptance:** Simulation/dividend unit tests; UI renders portfolio vs snapshots; alerts deduped.
+
+## Sprint 26 — Phase 6 release (v0.6.0)
+**Goal:** Investment research usable daily and tagged.
+- **In:** Full regression + CDP live-data matrix; audit revisit; README Phase 6 docs; retrospective; installer rebuild; tag `v0.6.0`.
+- **Out:** Automated trading (never); personalized financial advice.
+- **Acceptance:** All prior criteria pass; no credentials in repo; tag pushed.
+
+---
+
 ## Parking lot (do not scope until Phase 1 ships)
 
 | Phase (architecture.md) | Contents | Trigger to plan |
@@ -229,7 +260,7 @@ Honest scope answer to "would this check marketplaces for underpriced items?": *
 | Phase 3 — Intelligence | **Done as Sprints 12–15 above** (personalized scoring/hourly, analytics, recommendations/trends, v0.3.0) | After Phase 2 stable ✅ |
 | Phase 4 — Content Engine | **Done as Sprints 16–19 above** (content model, internal trend clustering, content scoring, v0.4.0) | Explicit go-ahead ✅ |
 | Phase 5 — Marketplace Intelligence | **Done as Sprints 20–22 above** (watchlist+profit calculator, user-exported comps/alerts, API gate deferred + v0.5.0). No marketplace scraping: eBay/FB/OfferUp are login/anti-automation surfaces. | Explicit go-ahead ✅ |
-| Phase 6 — Investment Research | News aggregation, dividends, economic calendar, watchlists (not trading) | Explicit go-ahead |
+| Phase 6 — Investment Research | **Planned as Sprints 23–26 above** (official-API watchlists/snapshots, filtered RSS news, paper simulation/dividends, v0.6.0; not trading) | Explicit go-ahead ✅ |
 | Phase 7 — Money OS | Unified dashboard, income tracking, learning center, knowledge graph, AI recommendations | Explicit go-ahead |
 
 Rule: a parking-lot item becomes a sprint only by amending this file + a `worklog.md` *why* entry first.

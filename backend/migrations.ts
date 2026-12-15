@@ -166,4 +166,30 @@ export const migrations: Migration[] = [
         ON marketplace_items (status, updated_at DESC);
     `,
   },
+  {
+    version: 9,
+    name: 'create_market_watches_snapshots',
+    sql: `
+      CREATE TABLE IF NOT EXISTS market_watches (
+        id TEXT PRIMARY KEY,
+        symbol TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('stock', 'crypto', 'series')),
+        label TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        UNIQUE (symbol, kind)
+      );
+      CREATE TABLE IF NOT EXISTS market_snapshots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        watch_id TEXT NOT NULL,
+        symbol TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        value REAL NOT NULL,
+        unit TEXT NOT NULL DEFAULT '',
+        observed_at TEXT NOT NULL,
+        source TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_market_snapshots_watch_observed
+        ON market_snapshots (watch_id, observed_at DESC, id DESC);
+    `,
+  },
 ];
