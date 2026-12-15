@@ -1,5 +1,6 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { OpportunityFilter } from '../shared/ipc';
 import type { Opportunity } from '../shared/opportunity';
 import App from './App';
 
@@ -8,77 +9,202 @@ afterEach(() => {
   delete window.moneyOS;
 });
 
-const sampleOpportunity: Opportunity = {
-  id: 'test-id',
-  title: 'Sample reward',
-  description: '',
-  category: 'Cashback',
-  reward: 25,
-  rewardType: 'cash',
-  estimatedMinutes: 10,
-  difficulty: 1,
-  risk: 1,
-  country: 'US',
-  requirements: '',
-  expiration: null,
-  url: 'https://example.com/sample',
-  source: 'seed',
-  tags: [],
+function daysFromNow(days: number): string {
+  return new Date(Date.now() + days * 86400000).toISOString();
+}
+
+function sample(overrides: Partial<Opportunity>): Opportunity {
+  return {
+    id: 'id',
+    title: 'Item',
+    description: '',
+    category: 'Cashback',
+    reward: 100,
+    rewardType: 'cash',
+    estimatedMinutes: 20,
+    difficulty: 2,
+    risk: 1,
+    country: 'US',
+    requirements: '',
+    expiration: null,
+    url: 'https://example.com/offer',
+    source: 'seed',
+    tags: ['card'],
+    score: 2.5,
+    status: 'open',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+const quick = sample({
+  id: 'quick',
+  title: 'Quick card cashback',
+  description: 'Everyday card bonus description',
+  reward: 100,
+  score: 2.5,
+  expiration: daysFromNow(6),
+});
+const big = sample({
+  id: 'big',
+  title: 'Slow bank bonus',
+  description: 'Big deposit bonus',
+  category: 'Signup Bonus',
+  reward: 300,
+  estimatedMinutes: 120,
+  difficulty: 3,
+  score: 0.83,
+  expiration: daysFromNow(90),
+  createdAt: new Date(Date.now() - 86400000).toISOString(),
+});
+const mystery = sample({
+  id: 'mystery',
+  title: 'Mystery survey',
+  category: 'Survey',
+  reward: 10,
+  estimatedMinutes: 0,
+  difficulty: 0,
+  risk: 0,
   score: null,
-  status: 'open',
-  createdAt: '2026-12-14T00:00:00.000Z',
-  updatedAt: '2026-12-14T00:00:00.000Z',
-};
+  source: 'manual',
+});
+const done = sample({
+  id: 'done',
+  title: 'Finished cashback',
+  reward: 50,
+  score: 5,
+  status: 'completed',
+});
 
-describe('App smoke test', () => {
-  it('renders the Money OS shell', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: 'Money OS' })).toBeTruthy();
-    expect(screen.getByText(/Sprint 3/)).toBeTruthy();
-  });
+const dataset = [quick, big, mystery, done];
 
-  it('shows bridge-missing fallback outside Electron', () => {
-    render(<App />);
-    expect(screen.getByText(/Database bridge unavailable/)).toBeTruthy();
-  });
+function fakeSearch(filter: OpportunityFilter): Opportunity[] {
+  let items = dataset;
+  if (filter.status) {
+    items = items.filter((o) => o.status === filter.status);
+  }
+  if (filter.keyword) {
+    const kw = filter.keyword.toLowerCase();
+    items = items.filter((o) => o.title.toLowerCase().includes(kw));
+  }
+  if (filter.category) {
+    items = items.filter((o) => o.category.toLowerCase() === filter.category?.toLowerCase());
+  }
+  return items;
+}
 
-  it('lists opportunities returned by the bridge', async () => {
-    window.moneyOS = {
-      pingDb: async () => ({ initialized: true, schemaVersion: 2 }),
-      listOpportunities: async () => [sampleOpportunity],
-      searchOpportunities: async () => [sampleOpportunity],
-      setOpportunityStatus: async () => null,
-      runScrapers: async () => [],
-    };
+function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = {}) {
+  const searchOpportunities = vi.fn(async (filter: OpportunityFilter) => fakeSearch(filter));
+  const setOpportunityStatus = vi.fn(async () => null);
+  const runScrapers = vi.fn(async () => []);
+  window.moneyOS = {
+    pingDb: async () => ({ initialized: true, schemaVersion: 3 }),
+    listOpportunities: async () => dataset,
+    searchOpportunities,
+    setOpportunityStatus,
+    runScrapers,
+    ...overrides,
+  };
+  return { searchOpportunities, setOpportunityStatus, runScrapers };
+}
+
+describe('Money OS dashboard', () => {
+  it('renders sections, stats, and the feed from bridge search results', async () => {
+    installBridge();
     render(<App />);
-    expect(await screen.findByText(/Sample reward/)).toBeTruthy();
-    expect(screen.getByText(/Opportunities \(1 loaded\)/)).toBeTruthy();
+
+    expect(await screen.findByText(/Opportunities \(3 shown\)/)).toBeTruthy();
+    for (const heading of [
+      "Today's Best",
+      'Highest Reward',
+      'Quickest Money',
+      'Expiring Soon',
+      'Recently Added',
+      'Completed',
+    ]) {
+      expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
+    }
+    const stats = screen.getByLabelText('Statistics');
+    expect(within(stats).getByText('$410')).toBeTruthy();
+    expect(within(stats).getByText('Open reward potential')).toBeTruthy();
     expect(screen.getByText(/Local SQLite database ready/)).toBeTruthy();
   });
 
+  it('filters the feed by keyword through the bridge', async () => {
+    const { searchOpportunities } = installBridge();
+    render(<App />);
+    await screen.findByText(/Opportunities \(3 shown\)/);
+
+    fireEvent.change(screen.getByPlaceholderText(/Title, description, tag/), {
+      target: { value: 'nomatchxyz' },
+    });
+    expect(await screen.findByText(/No opportunities match/)).toBeTruthy();
+    expect(searchOpportunities).toHaveBeenCalledWith(
+      expect.objectContaining({ keyword: 'nomatchxyz' }),
+    );
+  });
+
+  it('opens details on card click and closes them again', async () => {
+    installBridge();
+    render(<App />);
+    const titleButtons = await screen.findAllByRole('button', { name: 'Quick card cashback' });
+    fireEvent.click(titleButtons[0]);
+
+    expect(await screen.findByText('Everyday card bonus description')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Open official page/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close details' }));
+    await waitFor(() =>
+      expect(screen.queryByText('Everyday card bonus description')).toBeNull(),
+    );
+  });
+
+  it('changes status through the bridge and reloads', async () => {
+    const { searchOpportunities, setOpportunityStatus } = installBridge();
+    render(<App />);
+    await screen.findByText(/Opportunities \(3 shown\)/);
+    const callsBefore = searchOpportunities.mock.calls.length;
+
+    const favoriteButtons = screen.getAllByRole('button', { name: 'Favorite' });
+    fireEvent.click(favoriteButtons[0]);
+
+    await waitFor(() => expect(setOpportunityStatus).toHaveBeenCalled());
+    expect(setOpportunityStatus).toHaveBeenCalledWith(expect.any(String), 'favorite');
+    await waitFor(() =>
+      expect(searchOpportunities.mock.calls.length).toBeGreaterThan(callsBefore),
+    );
+  });
+
   it('runs scrapers on refresh click and reports the summary', async () => {
-    window.moneyOS = {
-      pingDb: async () => ({ initialized: true, schemaVersion: 2 }),
-      listOpportunities: async () => [sampleOpportunity],
-      searchOpportunities: async () => [sampleOpportunity],
-      setOpportunityStatus: async () => null,
-      runScrapers: async () => [
-        {
-          sourceId: 'federal-register',
-          startedAt: '2026-12-14T12:00:00.000Z',
-          finishedAt: '2026-12-14T12:00:01.000Z',
-          fetched: 3,
-          inserted: 2,
-          duplicates: 1,
-          failures: [],
-          notModified: false,
-          error: null,
-        },
-      ],
-    };
+    const runScrapers = vi.fn(async () => [
+      {
+        sourceId: 'federal-register',
+        startedAt: '2026-12-14T12:00:00.000Z',
+        finishedAt: '2026-12-14T12:00:01.000Z',
+        fetched: 3,
+        inserted: 2,
+        duplicates: 1,
+        failures: [],
+        notModified: false,
+        error: null,
+      },
+    ]);
+    installBridge({ runScrapers });
     render(<App />);
     const button = await screen.findByRole('button', { name: /Refresh government notices/ });
     fireEvent.click(button);
-    expect(await screen.findByText(/Refreshed: fetched 3, inserted 2, duplicates 1/)).toBeTruthy();
+    expect(
+      await screen.findByText(/Refreshed: fetched 3, inserted 2, duplicates 1/),
+    ).toBeTruthy();
+  });
+
+  it('shows bridge-missing fallback outside Electron', async () => {
+    render(<App />);
+    expect(await screen.findByText(/Database bridge unavailable/)).toBeTruthy();
+    const refreshButton = screen.getByRole('button', {
+      name: /Refresh government notices/,
+    }) as HTMLButtonElement;
+    expect(refreshButton.disabled).toBe(true);
   });
 });
