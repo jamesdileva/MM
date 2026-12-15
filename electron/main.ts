@@ -8,7 +8,13 @@ import { notifyAfterRun, type AlertCandidate } from '../backend/notifications';
 import { loadSeedOpportunities } from '../backend/seed';
 import { PoliteHttpClient, MONEY_OS_USER_AGENT } from '../backend/scrapers/http';
 import { createRobotPolicyFetcher } from '../backend/scrapers/robots';
-import { createScrapers, filterEnabledScrapers } from '../backend/scrapers/registry';
+import {
+  SCRAPER_DEFINITIONS,
+  createScrapers,
+  filterEnabledScrapers,
+  listScraperStatuses,
+} from '../backend/scrapers/registry';
+import { getLatestFinishedAt } from '../backend/scraperLogs';
 import { runScrapers } from '../backend/scrapers/runner';
 import { RefreshScheduler } from '../backend/scrapers/scheduler';
 import {
@@ -20,6 +26,9 @@ import {
   OpportunitiesSearchChannel,
   OpportunitiesSetStatusChannel,
   ScrapersRunChannel,
+  ScrapersListChannel,
+  ScrapersSetEnabledChannel,
+  SchedulerStatusChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -31,7 +40,7 @@ import {
   exportOpportunitiesJson,
   importOpportunitiesJson,
 } from '../backend/backup';
-import { getSettings, setSettings } from '../backend/settings';
+import { getSettings, setSettings, setSourceEnabled } from '../backend/settings';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import type { OpportunityStatus } from '../shared/opportunity';
 
@@ -238,6 +247,33 @@ app.whenReady().then(() => {
     }
     return scheduler.runNow();
   });
+
+  ipcMain.handle(ScrapersListChannel, () => (db ? listScraperStatuses(db) : []));
+
+  ipcMain.handle(
+    ScrapersSetEnabledChannel,
+    (_event, id: unknown, enabled: unknown) => {
+      if (!db) {
+        return [];
+      }
+      if (
+        typeof id !== 'string' ||
+        typeof enabled !== 'boolean' ||
+        !SCRAPER_DEFINITIONS.some((definition) => definition.id === id)
+      ) {
+        throw new Error('Invalid source toggle payload');
+      }
+      setSourceEnabled(db, id, enabled);
+      return listScraperStatuses(db);
+    },
+  );
+
+  ipcMain.handle(SchedulerStatusChannel, () => ({
+    frequency: db ? getSettings(db).scraperFrequency : 'manual',
+    running: scheduler?.isRunning ?? false,
+    nextRunAt: scheduler?.nextRunAt() ?? null,
+    lastRunAt: db ? getLatestFinishedAt(db) : null,
+  }));
 
   ipcMain.handle(SettingsGetChannel, () => (db ? getSettings(db) : { ...DEFAULT_SETTINGS }));
 
