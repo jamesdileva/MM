@@ -273,6 +273,7 @@ Unification phase: the dashboard, analytics, recommendations, watchlists, and po
 - **Acceptance:** Graph builder tests (counts, thresholds, empty DB); lessons render; CDP explorer spot-check.
 
 ## Sprint 29 — Local assistant + unified today briefing
+**Status:** Active (2026-12-15) — deterministic intents over local data only (no LLM/cloud/keys); every answer cites opportunity ids the UI can open. Briefing line is computed from the same services (analytics windows + top recommendation).
 **Goal:** Ask Money OS questions in plain words and get grounded answers with links to your data.
 - **In:** Deterministic assistant intents (expiring, best-in-category, completed/income totals, upcoming dividends, help) returning answer + opportunity ids; assistant panel (input, answer, clickable results); today briefing line (new this week, expiring ≤7d, top recommendation); command list in help.
 - **Out:** LLM/cloud AI (credentials + privacy gate; revisit only by explicit decision).

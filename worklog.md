@@ -47,6 +47,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Sprint 29 planning: local assistant + today briefing
+
+- **Why:** Fifteen sprints of surfaces (dashboard, analytics, recommendations, graph, portfolio) only unify if the user can ask across them in one place.
+- **Decision:** Deterministic intent parser in the backend (expiring / best-in-category / income / dividends / completed / watch-symbol / keyword fallback / help), answers grounded in existing services (search, analytics, income summary, dividend list, watch snapshots) with opportunity ids for click-through. No LLM: credentials/privacy gate from Sprint 22 applies unchanged.
+- **Alternatives considered:** Cloud LLM chat (keys + sends personal corpus off-device — rejects local-first); renderer-only keyword filter (duplicates engine semantics, no income/dividend context).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 30 closes Phase 7: audit, installer at 0.7.0, final CDP matrix, retrospective, tag.
+
 ## 2026-12-15 — Sprint 28: knowledge graph + learning center
 
 - **Outcome:** ✅ Done — deterministic graph over categories/sources/tags/watch symbols/title tokens (per-kind node budgets; edges = per-item co-occurrence), entity detail (related entities + matched opportunities), list-based explorer, 5 static local lessons. Verified: 191/191 tests; CDP live — BTC symbol node initially crowded out of the top-40 by tokens, fixed with reserved per-kind slots (`b30a9c9`), then click → detail items render.
