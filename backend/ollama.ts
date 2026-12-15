@@ -38,9 +38,7 @@ async function requestText(
 }
 
 /** Lists locally installed model names via GET /api/tags. */
-export async function listOllamaModels(
-  options: OllamaClientOptions = {},
-): Promise<string[]> {
+export async function listOllamaModels(options: OllamaClientOptions = {}): Promise<string[]> {
   const text = await requestText(options, '/api/tags', {}, options.timeoutMs ?? 3000);
   const parsed = JSON.parse(text) as { models?: { name?: unknown }[] };
   const models = Array.isArray(parsed.models) ? parsed.models : [];
@@ -54,9 +52,7 @@ export interface OllamaStatus {
   models: string[];
 }
 
-export async function checkOllama(
-  options: OllamaClientOptions = {},
-): Promise<OllamaStatus> {
+export async function checkOllama(options: OllamaClientOptions = {}): Promise<OllamaStatus> {
   try {
     return { reachable: true, models: await listOllamaModels(options) };
   } catch {
