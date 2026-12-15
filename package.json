@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Money OS — local-first desktop app for discovering, scoring, and organizing legitimate money-making opportunities.",
   "private": true,
+  "author": "Money OS contributors",
   "main": "dist-electron/electron/main.js",
   "scripts": {
     "dev": "vite",
@@ -15,7 +16,28 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
-    "rebuild:node": "npm rebuild better-sqlite3"
+    "rebuild:node": "npm rebuild better-sqlite3",
+    "dist:dir": "npm run build && npm run rebuild:electron && electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.moneyos.app",
+    "productName": "Money OS",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist-electron/**",
+      "dist/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ]
+    }
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
@@ -33,6 +55,7 @@
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
     "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.25.8",
     "eslint": "^9.31.0",
     "eslint-config-prettier": "^10.1.5",
