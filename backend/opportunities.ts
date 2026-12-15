@@ -83,17 +83,20 @@ function rowToOpportunity(row: OpportunityRow): Opportunity {
 export type InsertOutcome =
   { outcome: 'inserted'; id: string } | { outcome: 'duplicate'; existingId: string };
 
+/**
+ * URL-primary dedup (see migration v3): when a canonical URL exists it
+ * alone decides identity — distinct documents legitimately share generic
+ * titles. Source+title only dedups URL-less items.
+ */
 function findDuplicateId(
   db: Database.Database,
   keys: ReturnType<typeof computeDedupKeys>,
 ): string | undefined {
-  const byUrl =
-    keys.urlKey === ''
-      ? undefined
-      : (db.prepare('SELECT id FROM opportunities WHERE dedup_url = ?').get(keys.urlKey) as
-          { id: string } | undefined);
-  if (byUrl) {
-    return byUrl.id;
+  if (keys.urlKey !== '') {
+    const byUrl = db.prepare('SELECT id FROM opportunities WHERE dedup_url = ?').get(
+      keys.urlKey,
+    ) as { id: string } | undefined;
+    return byUrl?.id;
   }
   const byTitle = db
     .prepare('SELECT id FROM opportunities WHERE source_key = ? AND title_key = ?')
@@ -102,9 +105,9 @@ function findDuplicateId(
 }
 
 /**
- * Inserts a normalized opportunity unless a dual-key duplicate exists
- * (same normalized URL, or same source+title). DB unique indexes
- * backstop the pre-check under races.
+ * Inserts a normalized opportunity unless a duplicate exists under
+ * URL-primary dedup (canonical URL when present, else source+title).
+ * The dedup_url unique index backstops the pre-check under races.
  */
 export function insertOpportunity(
   db: Database.Database,

@@ -78,15 +78,36 @@ describe('opportunities repository', () => {
     expect(countOpportunities(db)).toBe(1);
   });
 
-  it('treats the same source+title as a duplicate even with a different URL', () => {
+  it('allows the same source+title with a different URL (URL-primary dedup, migration v3)', () => {
+    // Distinct documents legitimately share generic titles (live FR evidence, Sprint 3).
     insertOpportunity(
       db,
       normalized({ title: 'Same Offer', url: 'https://example.com/one', source: 'seed' }),
     );
-    const duplicate = insertOpportunity(
+    const distinct = insertOpportunity(
       db,
       normalized({ title: 'same   offer', url: 'https://example.com/two', source: 'SEED' }),
     );
+    expect(distinct.outcome).toBe('inserted');
+    expect(countOpportunities(db)).toBe(2);
+  });
+
+  it('treats same source+title as a duplicate when neither item has a URL', () => {
+    insertOpportunity(db, normalized({ title: 'Same Offer', source: 'seed' }));
+    const duplicate = insertOpportunity(
+      db,
+      normalized({ title: 'same   offer', source: 'SEED' }),
+    );
+    expect(duplicate.outcome).toBe('duplicate');
+    expect(countOpportunities(db)).toBe(1);
+  });
+
+  it('treats a URL-less repost of a titled item as a duplicate', () => {
+    insertOpportunity(
+      db,
+      normalized({ title: 'Same Offer', url: 'https://example.com/one', source: 'seed' }),
+    );
+    const duplicate = insertOpportunity(db, normalized({ title: 'Same Offer', source: 'seed' }));
     expect(duplicate.outcome).toBe('duplicate');
     expect(countOpportunities(db)).toBe(1);
   });

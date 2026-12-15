@@ -75,4 +75,17 @@ export const migrations: Migration[] = [
         ON scraper_logs (source_id, started_at DESC);
     `,
   },
+  {
+    version: 3,
+    name: 'dedup_url_primary',
+    // Sprint 3 live evidence: distinct documents share generic titles
+    // (e.g. Federal Register republications), so source+title must not
+    // hard-block when a canonical URL exists. URL is the primary key;
+    // source+title only dedups URL-less items (enforced in repository).
+    sql: `
+      DROP INDEX IF EXISTS idx_opportunities_source_title;
+      CREATE INDEX IF NOT EXISTS idx_opportunities_source_title
+        ON opportunities (source_key, title_key);
+    `,
+  },
 ];

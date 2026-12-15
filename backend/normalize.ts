@@ -193,7 +193,7 @@ export interface DedupKeys {
   titleKey: string;
 }
 
-/** Dual dedup identity: normalized URL, or (source, title) when no URL. */
+/** Dedup identity keys: canonical URL primary, (source, title) fallback when URL-less. */
 export function computeDedupKeys(opportunity: {
   url: string;
   source: string;
