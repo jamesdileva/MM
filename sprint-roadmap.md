@@ -77,11 +77,54 @@ Maps `architecture.md` Phase 1 (Foundation) into sprints. Phases 2–7 stay as a
 
 ---
 
+## Phase 2 — Additional sources (planned 2026-12-14, after v0.1.0)
+
+Ordering rationale: platform upgrades + scheduler first (Electron 37 audit debt; every later source/UX item touches main-process scheduling), sources in waves behind the D7 gate, scoring/dedup v2 only once richer data exists to score. Global Phase 2 rules inherited from D7: allowlist only, robots+ToS review recorded per source in worklog before enabling, fixture tests (never live in tests), manual-or-scheduled public GETs only, user always executes participation.
+
+## Sprint 6 — Dependency upgrades + scheduler foundation
+**Goal:** Supported Electron/Vitest majors, audit residual cleared or consciously re-baselined; background refresh behind the existing frequency setting.
+- **In:** Timeboxed spike then upgrade Electron 37 → latest stable and Vitest 3 → 5 (add `@vitest/environment-jsdom` or successor if v5 requires it; verify `@electron/rebuild` + better-sqlite3 ABI pair, sandboxed-preload/dialog/shell behavior); source registry refactor (`backend/scrapers/registry.ts`: id/name/homepage/factory + per-source enabled setting, default enabled for existing FR); scheduler service (pure next-run/due calculation from frequency + last finished run in `scraper_logs`; main-process timer; run-on-launch-if-due; no overlapping runs; manual = no timer, default stays manual).
+- **Out:** New sources; notifications (Sprint 7); packaging/installer.
+- **Acceptance:** All tests/typecheck/lint/build green on new majors; CDP launch + manual refresh still work; scheduler unit tests (manual never due, hourly due after 61 min, daily, overlap guard, disabled source skipped, last-run from logs); `npm audit` residual each item fixed or documented with rationale (no silent carry-over).
+- **Status:** Planned (next)
+
+## Sprint 7 — Notifications & expiry alerts
+**Goal:** User learns about new high-value items and imminent expirations without opening the app.
+- **In:** Pure alert-selection service (new scored insertions from a run; open items expiring ≤7 days); Electron `Notification` in main (click focuses window); settings toggles (notifications on/off; threshold fixed 7d in v1); `notifications_log` (migration) to dedupe repeated alerts; alerts fire after scheduled *and* manual refreshes.
+- **Out:** Email/push/cloud (local-first excludes them); per-item alert customization.
+- **Acceptance:** Unit tests for selection + dedupe (unchanged refresh ⇒ no repeat alerts); toggle off ⇒ zero notifications; CDP run shows log lines (OS toast itself is best-effort observed).
+
+## Sprint 8 — Source wave 1: government / utility / official (3–4 sources)
+**Goal:** First expansion beyond Federal Register, all HTML/RSS/API public sources.
+- **In:** HTML parser decision spike (cheerio vs node-html-parser — main-process only, fixture-tested); candidates each behind a D7 review entry: EnergyStar curated rebate pages (robots allows content; `/search/` disallowed — curated URLs only), USA.gov benefits pages (honor `Crawl-delay: 10`), IRS specific credits pages (public pages only, no search), official class-action settlement notice sites (per-domain review). PoliteHttpClient already handles text; parser fixtures are saved HTML.
+- **Out:** Search crawling; login-gated or application flows; aggregator scraping where a primary source exists.
+- **Acceptance:** Per source: robots+ToS note in worklog, fixture parser tests, live **manual** run idempotent, kill-switchable; ≥5 live sources total incl. Federal Register; one source failing never blocks others.
+
+## Sprint 9 — Source wave 2: explicitly-allowed commercial sources (to ≥10 total)
+**Goal:** Reach 10+ allowlisted live scrapers (architecture Phase 2 target) without lowering the gate.
+- **In:** Candidates only where ToS/robots **clearly** allow automated collection of public pages or an official RSS/API exists: manufacturer/retailer rebate centers, cashback portals' public offer surfaces, survey panels' official feeds, state/utility rebate program pages. Stricter gate than wave 1: worklog note quotes the allowing clause; anti-automation clause ⇒ skip, no exceptions.
+- **Out:** Any source needing accounts, cookies, captcha-solving, or evasion of any kind (D7 red list unchanged).
+- **Acceptance:** Same per-source bar as Sprint 8; count only live-verified enabled sources toward 10; sources ship disabled until their review entry is written.
+
+## Sprint 10 — Scoring v2 + dedup v2 + personalization basics
+**Goal:** Ranking uses probability/risk and the user's country preference; dedup survives tracking-param URLs and near-duplicate titles.
+- **In:** Scoring v2 per architecture: `(reward × probability) / (time × difficulty × risk)` — probability source decided in-sprint (category prior and/or user-editable; unspecified risk falls back to v1 instead of scoring null); repeatability/expiry-urgency modifiers only if simple and documented; country preference as documented sort/score tiebreak. Dedup v2: strip tracking params (`utm_*`, `fbclid`, `gclid`) in URL normalization; fuzzy title similarity detection (conservative threshold, false-positive fixtures incl. FR generic titles) flagging/auto-dropping only exact canonical matches.
+- **Out:** ML/personalized recommendations (Phase 3); historical-completion learning loop unless trivially safe.
+- **Acceptance:** Scoring unit tests incl. v1-vs-v2 comparison table recorded in worklog; rescore migrates existing scores predictably; dedup fixtures prove distinct-documents-survive and tracking-variants-merge; all prior tests green.
+
+## Sprint 11 — Phase 2 release (v0.2.0)
+**Goal:** Phase 2 usable daily and tagged.
+- **In:** Per-source enable toggles + last-run status (from `scraper_logs`) in UI; scheduler status/next-run display; import/export polish (decide: settings export and/or replace-mode import); license decision point (D4); packaging spike (electron-builder evaluation — decision recorded, installer only if trivial); full regression + CDP matrix (refresh, schedule, notifications, settings, backup/import); README Phase 2 docs; tag `v0.2.0`.
+- **Out:** Phase 3 intelligence features.
+- **Acceptance:** All prior acceptance criteria still pass on final majors; upgrade/audit state documented; worklog Phase 2 retrospective written.
+
+---
+
 ## Parking lot (do not scope until Phase 1 ships)
 
 | Phase (architecture.md) | Contents | Trigger to plan |
 |---|---|---|
-| Phase 2 — Additional sources | 10+ scrapers, notifications, background updates, dedup v2, better scoring, import/export polish | After v0.1.0 |
+| Phase 2 — Additional sources | **Planned as Sprints 6–11 above** (upgrades+scheduler, notifications, 2 source waves to ≥10, scoring/dedup v2, v0.2.0) | After v0.1.0 ✅ |
 | Phase 3 — Intelligence | Recommendations, personalized scoring, historical analytics, trends, estimated hourly value | After Phase 2 stable |
 | Phase 4 — Content Engine | Trend discovery, topic clustering, SEO/YouTube/short-form ideas | Explicit go-ahead |
 | Phase 5 — Marketplace Intelligence | Price monitoring, arbitrage, inventory alerts, profit calculator | Explicit go-ahead |

@@ -27,8 +27,21 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 | D5 | Test runner + lint/format | **Resolved (Sprint 0): Vitest + ESLint (flat config, `.mjs`) + Prettier**, all project-local | Done |
 | D6 | Folder naming | **Resolved (Sprint 0): repo root is the project root** (architecture's `money-os/` is the same folder) | Done |
 | D7 | Driver-in-loop automation scope | **Resolved (2026-12-14): green/yellow/red policy below** — automate discovery+guidance, human executes participation; per-source robots+ToS review before allowlisting. Sprint 3 pilot: Federal Register API/RSS (agency-filtered) | Done |
+| D8 | Dependency upgrade targets/timing | Sprint 6 spike: Electron 37→latest + Vitest 3→5 (+ `@electron/rebuild` compat). Fallback: defer a major only with documented breakage + audit rationale | Sprint 6 kickoff |
+| D9 | Scheduler semantics | Default stays manual; hourly/daily opt-in via existing setting. Run-on-launch-if-due from `scraper_logs`; no catch-up storm; no overlapping runs | Sprint 6 |
+| D10 | HTML parser dependency | Sprint 8 spike: cheerio vs node-html-parser (main-process only; fixture-tested). No hand-rolled HTML parsing | Sprint 8 kickoff |
+| D11 | Phase 2 source waves/order | Gov/utility/official first (Sprint 8), explicitly-allowed commercial second (Sprint 9, stricter gate); 10+ counts live-verified enabled sources only | Sprints 8–9 |
 
 ---
+
+## 2026-12-14 — Phase 2 planning: Sprints 6–11
+
+- **Why:** `v0.1.0` shipped Phase 1; architecture Phase 2 (10+ sources, notifications, background updates, dedup/scoring v2) was a parking-lot row. This entry converts it into scoped sprints with gates, per the roadmap rule (amend roadmap + worklog before new-phase work).
+- **Decision:** Six sprints in dependency order — **6:** Electron/Vitest majors + audit residual + source registry + scheduler foundation (frequency setting becomes real; default manual) → **7:** local notifications/expiry alerts with dedupe log → **8:** source wave 1 (EnergyStar curated pages, USA.gov benefits respecting crawl-delay 10, IRS credit pages, official settlement sites; HTML-parser spike D10) → **9:** source wave 2 to ≥10 live sources, commercial only where ToS clearly allows (stricter D11 gate) → **10:** scoring v2 (probability/risk, unspecified-risk falls back to v1) + dedup v2 (tracking-param canonicalization, conservative fuzzy titles) → **11:** per-source toggles/last-run UI, import/export polish, packaging spike, license decision (D4), tag `v0.2.0`. Import/export core already shipped in Sprint 5, so Phase 2 only polishes it.
+- **Alternatives considered:** Sources-first (rejected: piles new main-process surface onto an old Electron with known audit debt, and scheduling touches every scraper anyway); notifications before scheduler (alerts would only fire on manual refresh — weak value); one mega "10 sources" sprint (review/fixture load too spiky to verify honestly); upgrading dependencies at the *end* (risk lands on the release sprint instead of the first).
+- **Outcome:** Planned only — no code changes. Sprint 6 is next when given the go-ahead; Sprints 7–11 get refined at their own kickoffs (especially per-source D7 reviews in 8–9 and the probability model in 10).
+- **Commits:** _pending — this docs commit_
+- **Lesson / follow-up:** Phase 1's pattern held: plan in roadmap+worklog first, verify live at kickoff, fixture-test everything. Carry D4 (license) to the Sprint 11 decision point at the latest.
 
 ## 2026-12-14 — Sprint 5 planning: settings, backup/import, Phase 1 release
 
