@@ -112,9 +112,9 @@ describe('Opportunity Engine', () => {
   });
 
   it('filters by country/source/status case-insensitively where applicable', () => {
-    expect(
-      searchOpportunities(db, { country: 'ca', now: NOW }).map((o) => o.title),
-    ).toEqual(['Expired card deal']);
+    expect(searchOpportunities(db, { country: 'ca', now: NOW }).map((o) => o.title)).toEqual([
+      'Expired card deal',
+    ]);
     expect(searchOpportunities(db, { source: 'MANUAL', now: NOW }).map((o) => o.title)).toEqual([
       'Mystery survey',
     ]);
@@ -122,9 +122,10 @@ describe('Opportunity Engine', () => {
   });
 
   it('supports minScore and expiry windows against the injected clock', () => {
-    expect(
-      searchOpportunities(db, { minScore: 2, now: NOW }).map((o) => o.title),
-    ).toEqual(['Expired card deal', 'Quick card cashback']);
+    expect(searchOpportunities(db, { minScore: 2, now: NOW }).map((o) => o.title)).toEqual([
+      'Expired card deal',
+      'Quick card cashback',
+    ]);
     expect(
       searchOpportunities(db, { expiringWithinDays: 30, now: NOW }).map((o) => o.title),
     ).toEqual(['Quick card cashback']);

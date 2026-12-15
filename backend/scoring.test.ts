@@ -44,9 +44,7 @@ describe('scoreOpportunity (v1: reward / (minutes × difficulty))', () => {
 
   it('returns null for non-finite inputs', () => {
     expect(scoreOpportunity({ reward: NaN, estimatedMinutes: 20, difficulty: 2 })).toBeNull();
-    expect(
-      scoreOpportunity({ reward: 100, estimatedMinutes: Infinity, difficulty: 2 }),
-    ).toBeNull();
+    expect(scoreOpportunity({ reward: 100, estimatedMinutes: Infinity, difficulty: 2 })).toBeNull();
   });
 });
 

@@ -201,9 +201,7 @@ export function countOpportunities(db: Database.Database): number {
 /** Every opportunity (newest first). Engine operations load the full set. */
 export function listAllOpportunities(db: Database.Database): Opportunity[] {
   const rows = db
-    .prepare(
-      `SELECT ${COLUMNS} FROM opportunities ORDER BY created_at DESC, rowid DESC`,
-    )
+    .prepare(`SELECT ${COLUMNS} FROM opportunities ORDER BY created_at DESC, rowid DESC`)
     .all() as OpportunityRow[];
   return rows.map(rowToOpportunity);
 }

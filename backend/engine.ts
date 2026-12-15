@@ -97,7 +97,11 @@ function matchesExpiration(
   return true;
 }
 
-function matchesFilter(opportunity: Opportunity, filter: OpportunityFilter, nowMs: number): boolean {
+function matchesFilter(
+  opportunity: Opportunity,
+  filter: OpportunityFilter,
+  nowMs: number,
+): boolean {
   if (!matchesTextFilter(opportunity.category, filter.category)) return false;
   if (!matchesTextFilter(opportunity.source, filter.source)) return false;
   if (!matchesTextFilter(opportunity.country, filter.country)) return false;
