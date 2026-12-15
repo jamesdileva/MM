@@ -8,6 +8,11 @@ import type {
   RecommendationsSummary,
 } from './recommendations';
 import type { ContentCandidate, TrendsSummary } from './content';
+import type {
+  MarketplaceItem,
+  MarketplacePlatform,
+  MarketplaceStatus,
+} from './marketplace';
 import type { AppSettings } from './settings';
 
 export const DbPingChannel = 'db:ping';
@@ -25,6 +30,37 @@ export const DuplicatesListChannel = 'duplicates:list';
 export const DuplicatesDismissChannel = 'duplicates:dismiss';
 export const TrendsGetChannel = 'trends:get';
 export const ContentCreateCandidateChannel = 'content:create-candidate';
+export const MarketplaceListChannel = 'marketplace:list';
+export const MarketplaceCreateChannel = 'marketplace:create';
+export const MarketplaceUpdateStatusChannel = 'marketplace:update-status';
+export const MarketplaceUpdatePricesChannel = 'marketplace:update-prices';
+export const MarketplaceDeleteChannel = 'marketplace:delete';
+
+export interface CreateMarketplaceItemPayload {
+  title: string;
+  platform: MarketplacePlatform;
+  url?: string;
+  askingPrice: number;
+  marketPrice?: number | null;
+  buyShipping?: number;
+  sellShipping?: number;
+  feePercent?: number;
+  fixedFee?: number;
+  otherCosts?: number;
+  expiresAt?: string | null;
+  notes?: string;
+}
+
+export interface UpdateMarketplacePricesPayload {
+  askingPrice?: number;
+  marketPrice?: number | null;
+  buyShipping?: number;
+  sellShipping?: number;
+  feePercent?: number;
+  fixedFee?: number;
+  otherCosts?: number;
+  expiresAt?: string | null;
+}
 
 export interface CreateContentCandidateResult {
   inserted: number;
@@ -108,6 +144,19 @@ export interface MoneyOSBridge {
   dismissPossibleDuplicate: (fingerprint: string) => Promise<PossibleDuplicatePair[]>;
   getTrends: () => Promise<TrendsSummary>;
   createContentCandidate: (candidate: ContentCandidate) => Promise<CreateContentCandidateResult>;
+  listMarketplaceItems: () => Promise<MarketplaceItem[]>;
+  createMarketplaceItem: (
+    input: CreateMarketplaceItemPayload,
+  ) => Promise<MarketplaceItem>;
+  updateMarketplaceStatus: (
+    id: string,
+    status: MarketplaceStatus,
+  ) => Promise<MarketplaceItem | null>;
+  updateMarketplacePrices: (
+    id: string,
+    patch: UpdateMarketplacePricesPayload,
+  ) => Promise<MarketplaceItem | null>;
+  deleteMarketplaceItem: (id: string) => Promise<boolean>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;

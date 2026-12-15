@@ -18,6 +18,11 @@ import {
   DuplicatesDismissChannel,
   TrendsGetChannel,
   ContentCreateCandidateChannel,
+  MarketplaceListChannel,
+  MarketplaceCreateChannel,
+  MarketplaceUpdateStatusChannel,
+  MarketplaceUpdatePricesChannel,
+  MarketplaceDeleteChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type MoneyOSBridge,
@@ -43,6 +48,13 @@ const bridge: MoneyOSBridge = {
   getTrends: () => ipcRenderer.invoke(TrendsGetChannel),
   createContentCandidate: (candidate) =>
     ipcRenderer.invoke(ContentCreateCandidateChannel, candidate),
+  listMarketplaceItems: () => ipcRenderer.invoke(MarketplaceListChannel),
+  createMarketplaceItem: (input) => ipcRenderer.invoke(MarketplaceCreateChannel, input),
+  updateMarketplaceStatus: (id, status) =>
+    ipcRenderer.invoke(MarketplaceUpdateStatusChannel, id, status),
+  updateMarketplacePrices: (id, patch) =>
+    ipcRenderer.invoke(MarketplaceUpdatePricesChannel, id, patch),
+  deleteMarketplaceItem: (id) => ipcRenderer.invoke(MarketplaceDeleteChannel, id),
   getSettings: () => ipcRenderer.invoke(SettingsGetChannel),
   setSettings: (partial) => ipcRenderer.invoke(SettingsSetChannel, partial),
   exportDatabaseBackup: () => ipcRenderer.invoke(BackupExportChannel),
