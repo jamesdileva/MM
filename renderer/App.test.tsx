@@ -145,6 +145,8 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     addIncome: async () => null as never,
     deleteIncome: async () => false,
     recordIncomeFromOpportunity: async () => null as never,
+    getKnowledgeGraph: async () => ({ nodes: [], edges: [] }),
+    getGraphEntity: async () => null as never,
     addDividend: async () => [],
     listMarketplaceItems: async () => [],
     createMarketplaceItem: async () => null as never,
@@ -656,6 +658,32 @@ describe('Money OS dashboard', () => {
     await waitFor(() =>
       expect(recordIncomeFromOpportunity).toHaveBeenCalledWith('done'),
     );
+  });
+
+  it('explores the knowledge graph and renders lessons', async () => {
+    const getGraphEntity = vi.fn(async () => ({
+      node: { id: 'category:cashback', kind: 'category' as const, label: 'Cashback', count: 2 },
+      opportunities: [quick],
+      related: [
+        { id: 'tag:rebates', kind: 'tag' as const, label: 'rebates', count: 2 },
+      ],
+    }));
+    installBridge({
+      getKnowledgeGraph: async () => ({
+        nodes: [
+          { id: 'category:cashback', kind: 'category' as const, label: 'Cashback', count: 2 },
+          { id: 'tag:rebates', kind: 'tag' as const, label: 'rebates', count: 2 },
+        ],
+        edges: [{ source: 'category:cashback', target: 'tag:rebates', weight: 2 }],
+      }),
+      getGraphEntity,
+    });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Cashback/ }));
+    await waitFor(() => expect(getGraphEntity).toHaveBeenCalledWith('category:cashback'));
+    expect(await screen.findByText('rebates (2)')).toBeTruthy();
+    expect(screen.getByText('Learning center')).toBeTruthy();
+    expect(screen.getByText('How Money OS scoring works')).toBeTruthy();
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {

@@ -15,6 +15,7 @@ import type {
   UpdateMarketplacePricesPayload,
 } from '../shared/ipc';
 import type { IncomeEntry } from '../shared/income';
+import type { GraphEntityDetail, KnowledgeGraph } from '../shared/graph';
 import type { MarketplaceItem, MarketplaceStatus } from '../shared/marketplace';
 import type { PossibleDuplicatePair, RecommendationsSummary } from '../shared/recommendations';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
@@ -28,6 +29,8 @@ import TrendsPanel from './components/TrendsPanel';
 import MarketPanel from './components/MarketPanel';
 import PortfolioPanel from './components/PortfolioPanel';
 import IncomePanel from './components/IncomePanel';
+import KnowledgePanel from './components/KnowledgePanel';
+import LearningPanel from './components/LearningPanel';
 import MarketplacePanel from './components/MarketplacePanel';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
@@ -119,6 +122,8 @@ export default function App() {
   const [trendsSummary, setTrendsSummary] = useState<TrendsSummary | null>(null);
   const [addedCandidateKeys, setAddedCandidateKeys] = useState<string[]>([]);
   const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>([]);
+  const [knowledgeGraph, setKnowledgeGraph] = useState<KnowledgeGraph | null>(null);
+  const [graphDetail, setGraphDetail] = useState<GraphEntityDetail | null>(null);
   const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
   const [marketplaceMessage, setMarketplaceMessage] = useState<string | null>(null);
   const [marketWatches, setMarketWatches] = useState<MarketWatchWithLatest[]>([]);
@@ -147,6 +152,7 @@ export default function App() {
         loadedPositions,
         loadedDividends,
         loadedIncome,
+        loadedGraph,
       ] = await Promise.all([
         bridge.listScrapers(),
         bridge.getSchedulerStatus(),
@@ -159,6 +165,7 @@ export default function App() {
         bridge.listPortfolio(),
         bridge.listDividends(),
         bridge.listIncome(),
+        bridge.getKnowledgeGraph(),
       ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
@@ -171,6 +178,7 @@ export default function App() {
       setPositions(loadedPositions);
       setDividends(loadedDividends);
       setIncomeEntries(loadedIncome);
+      setKnowledgeGraph(loadedGraph);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
     }
@@ -582,6 +590,16 @@ export default function App() {
     }
   }
 
+  async function handleSelectGraphNode(nodeId: string): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      setGraphDetail(await bridge.getGraphEntity(nodeId));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function handleExportBackup(): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
@@ -769,6 +787,16 @@ export default function App() {
         onAdd={handleAddIncome}
         onDelete={handleDeleteIncome}
       />
+
+      <KnowledgePanel
+        graph={knowledgeGraph}
+        detail={graphDetail}
+        disabled={status.state !== 'ready'}
+        onSelectNode={handleSelectGraphNode}
+        onSelectOpportunity={(o) => setSelectedId(o.id)}
+      />
+
+      <LearningPanel />
 
       <FilterBar
         filter={filter}

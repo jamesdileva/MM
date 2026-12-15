@@ -1,5 +1,7 @@
 /** Knowledge-graph types shared by backend service and renderer. */
 
+import type { Opportunity } from './opportunity';
+
 export type GraphNodeKind = 'category' | 'source' | 'tag' | 'symbol' | 'token';
 
 export interface GraphNode {
@@ -25,4 +27,10 @@ export interface GraphRelatedNode {
   kind: GraphNodeKind;
   label: string;
   count: number;
+}
+
+export interface GraphEntityDetail {
+  node: GraphNode;
+  opportunities: Opportunity[];
+  related: GraphRelatedNode[];
 }
