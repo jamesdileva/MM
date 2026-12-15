@@ -1,8 +1,9 @@
 {
   "name": "money-os",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Money OS — local-first desktop app for discovering, scoring, and organizing legitimate money-making opportunities.",
   "private": true,
+  "license": "MIT",
   "author": "Money OS contributors",
   "main": "dist-electron/electron/main.js",
   "scripts": {

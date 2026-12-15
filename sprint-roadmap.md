@@ -117,6 +117,7 @@ Ordering rationale: platform upgrades + scheduler first (Electron 37 audit debt;
 - **Acceptance:** Scoring unit tests incl. v1-vs-v2 comparison table recorded in worklog; rescore migrates existing scores predictably; dedup fixtures prove distinct-documents-survive and tracking-variants-merge; all prior tests green.
 
 ## Sprint 11 — Phase 2 release (v0.2.0)
+**Status:** ✅ Done 2026-12-14 — MIT licensed (D4 resolved); Sources panel (toggles/last-run/scheduler line) CDP-verified incl. persisted toggle round-trip; settings ride along in JSON export/import (replace-mode rejected as unsafe); stats relabeled to stated-caps wording; electron-builder `--dir` spike succeeded and was adopted (`npm run dist:dir`, unpacked exe smoke-launched; installer/nsis + signing deferred). **Phase 2 complete — tagged `v0.2.0`.**
 **Goal:** Phase 2 usable daily and tagged.
 - **In:** Per-source enable toggles + last-run status (from `scraper_logs`) in UI; scheduler status/next-run display; import/export polish (decide: settings export and/or replace-mode import); license decision point (D4); packaging spike (electron-builder evaluation — decision recorded, installer only if trivial); full regression + CDP matrix (refresh, schedule, notifications, settings, backup/import); README Phase 2 docs; tag `v0.2.0`.
 - **Out:** Phase 3 intelligence features.

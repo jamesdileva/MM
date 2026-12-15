@@ -23,7 +23,7 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 | D1 | Language | **Resolved (Sprint 0): TypeScript**, project-local — used extensively across other projects (TS 5.x/6.x) | Done |
 | D2 | SQLite access | **Resolved (Sprint 0): better-sqlite3** — used in Agents/Card-Game/AI-Playground/airadio/cognitive-gym (v12–13), incl. an Electron app; Drizzle has **never** been used (0 matches in `Projects/**/package.json`). Node 24 `node:sqlite` exists but is experimental — not recommended for Electron main | Done |
 | D3 | Styling | **Resolved (Sprint 0): CSS Modules** (per preference; Tailwind v3/v4 experience exists in Card-Game/betsim/cognitive-gym if revisited) | Done |
-| D4 | License | e.g. MIT vs proprietary/all-rights-reserved | Before first public release |
+| D4 | License | **Resolved (Sprint 11): MIT** (user decision 2026-12-14) | Done |
 | D5 | Test runner + lint/format | **Resolved (Sprint 0): Vitest + ESLint (flat config, `.mjs`) + Prettier**, all project-local | Done |
 | D6 | Folder naming | **Resolved (Sprint 0): repo root is the project root** (architecture's `money-os/` is the same folder) | Done |
 | D7 | Driver-in-loop automation scope | **Resolved (2026-12-14): green/yellow/red policy below** — automate discovery+guidance, human executes participation; per-source robots+ToS review before allowlisting. Sprint 3 pilot: Federal Register API/RSS (agency-filtered) | Done |
@@ -33,6 +33,20 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 | D11 | Phase 2 source waves/order | Gov/utility/official first (Sprint 8), explicitly-allowed commercial second (Sprint 9, stricter gate); 10+ counts live-verified enabled sources only | Sprints 8–9 |
 
 ---
+
+## 2026-12-14 — Sprint 11 planning: Phase 2 release (v0.2.0)
+
+- **Why:** Phase 2 features exist individually; release needs operability (which sources ran, what's enabled, when's the next run) and data-confidence (settings travel with exports) before tagging.
+- **Decision:** License **MIT** (D4 resolved by user 2026-12-14). Sources/status/scheduler-status over IPC from registry + `scraper_logs` + settings toggles (validated in main). JSON export gains settings; import applies them when present; **replace-mode import rejected** (merge-by-dedup cannot wipe a library by accident). Stats potential relabeled to stated-caps wording. Packaging: timeboxed electron-builder spike — adopted only if a `--dir` build works trivially with the native dep, otherwise deferred with recorded reasons.
+- **Alternatives considered:** License Apache-2.0 / all-rights-reserved (user chose MIT); per-source toggles stored in a JSON file (second source of truth — settings table already exists); shipping an installer sight-unseen (native-module packaging is exactly where silent breakage hides — spike first).
+- **Outcome:** ✅ Done — Sources panel (per-source toggles persisted in settings, last-run/+new/error from `scraper_logs`, scheduler next-run line), settings included in JSON export/import (merge-by-dedup; replace-mode rejected), stats relabeled to stated-caps wording, MIT LICENSE + `license` field, electron-builder adopted after spike (`dist:dir` builds a 239MB unpacked exe; packaged exe CDP-launched successfully against the shared DB with native module unpacked). Verified: 126/126 tests; live CDP matrix — source toggle off→on persisted (DB row confirmed true), all-10-source refresh idempotent except 1 genuinely new Steam special that also fired a deduped expiry notification. Audit grew with builder adoption (16 total: tar high + builder-transitive moderates, all build-time; runtime surface unchanged).
+- **Commits:** `47ab2f9` backend, `1c31102` ipc, `4d29e1b` ui, `708143b` packaging, `7bcbd9e` style
+- **Lesson / follow-up:** Phase 2 retrospective below; tag `v0.2.0` at close-out.
+
+### Phase 2 retrospective (2026-12-14)
+
+- **What held:** Registry + scheduler made 10 sources boring (add definition, toggle, done); D7 gate kept Epic out on evidence while Steam/settlements got in on theirs; notifications dedupe worked first-episode (9 Steam expiries once, silent thereafter).
+- **What's next debt:** installer (nsis) + code signing + icon; notification digest batching (9-toast burst); audit majors cycle (electron-builder transitives); probability priors are educated guesses until per-item/user data exists (Phase 3); FR/CFPB/news sources are unscored info — value is deadlines, not ranking.
 
 ## 2026-12-14 — Sprint 10 planning: scoring/dedup v2
 

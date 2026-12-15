@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** Phase 1 `v0.1.0` complete; Phase 2 underway — Sprint 10 done (scoring v2 probability/risk, dedup v2, country tiebreak; 123 tests green, live-verified). Next: Sprint 11 Phase 2 release. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** 🎉 Phase 2 complete — `v0.2.0` (10 live sources, background scheduler, notifications, scoring/dedup v2, packaging spike adopted; 126 tests green). Phase 3 (intelligence) is in the roadmap parking lot. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 
@@ -103,4 +103,4 @@ Local-first · Modular (a new scraper never requires UI changes; a new scoring a
 
 ## License
 
-TBD — decide before first public release (tracked in `worklog.md` open decisions). Not yet licensed; treat as all-rights-reserved until then.
+MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Money OS contributors.
