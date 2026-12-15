@@ -1,0 +1,23 @@
+/** User settings shared by backend service, IPC, and renderer. */
+
+export type ThemePreference = 'dark' | 'light';
+export type ScraperFrequency = 'manual' | 'hourly' | 'daily';
+
+export interface AppSettings {
+  theme: ThemePreference;
+  /** ISO-style 2-letter country code, or '' when unset (preference only in Phase 1). */
+  country: string;
+  /** ISO 4217 currency code used for reward formatting. */
+  currency: string;
+  /** Placeholder until Phase 2 background scheduling; 'manual' is the only active mode. */
+  scraperFrequency: ScraperFrequency;
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  theme: 'dark',
+  country: '',
+  currency: 'USD',
+  scraperFrequency: 'manual',
+};
+
+export const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD'] as const;

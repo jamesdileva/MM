@@ -73,7 +73,7 @@ Maps `architecture.md` Phase 1 (Foundation) into sprints. Phases 2–7 stay as a
 - **In:** Settings (theme, country, currency, scraper frequency placeholder, DB backup/export, import/export); backup = copy/export SQLite file; README quickstart finalized; full test pass; tag `v0.1.0` (Phase 1).
 - **Out:** Notifications, background scheduler, personalized scoring (Phase 2/3).
 - **Acceptance:** Export→import round-trip preserves data; backup file restores; all prior sprint tests still pass; worklog Phase 1 retrospective written.
-- **Status:** Not started
+- **Status:** Active (2026-12-14) — settings in a `settings` table (migration v4), theme actually applied (dark/light CSS variables), currency threaded into reward formatting, country persisted as preference, frequency persisted as Phase-2 placeholder (manual refresh only). Backup via `VACUUM INTO`, JSON export/import via native dialogs; `npm audit fix` (non-force) attempted and re-verified before tagging.
 
 ---
 

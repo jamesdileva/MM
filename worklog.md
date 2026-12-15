@@ -30,6 +30,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 5 planning: settings, backup/import, Phase 1 release
+
+- **Why:** Phase 1 needs user-owned data habits (backup/export) and persisted preferences before calling v0.1.0 done.
+- **Decision:** Settings table (migration v4) + typed service; theme applied via CSS variables (`data-theme`), currency threaded into formatters, country/frequency persisted (frequency is a Phase-2 placeholder — manual refresh stays). Backup = `VACUUM INTO` snapshot (consistent, WAL-safe, overwrites); JSON export/import preserves ids' data fields via the normalizer/loader (timestamps refresh, scores recomputed — documented, not silent). Native dialogs in main; all payloads validated. `npm audit fix` non-force only, re-verify after.
+- **Alternatives considered:** File-copy backup (WAL inconsistency risk); storing settings in a JSON file (two sources of truth); background scheduler now (Phase 2, explicitly out).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Close with the Phase 1 retrospective + `v0.1.0` tag.
+
 ## 2026-12-14 — Sprint 4 planning: dashboard UI
 
 - **Why:** Engine/search/status exist backend-only; the user needs the actual decision surface ("highest-value opportunity right now").

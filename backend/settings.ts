@@ -1,0 +1,72 @@
+import type Database from 'better-sqlite3';
+import {
+  DEFAULT_SETTINGS,
+  SUPPORTED_CURRENCIES,
+  type AppSettings,
+  type ScraperFrequency,
+  type ThemePreference,
+} from '../shared/settings';
+
+type SettingsKey = keyof AppSettings;
+
+const THEMES: ThemePreference[] = ['dark', 'light'];
+const FREQUENCIES: ScraperFrequency[] = ['manual', 'hourly', 'daily'];
+
+function sanitizeValue(key: SettingsKey, value: string): string {
+  switch (key) {
+    case 'theme':
+      return THEMES.includes(value as ThemePreference) ? value : DEFAULT_SETTINGS.theme;
+    case 'scraperFrequency':
+      return FREQUENCIES.includes(value as ScraperFrequency)
+        ? value
+        : DEFAULT_SETTINGS.scraperFrequency;
+    case 'currency': {
+      const upper = value.toUpperCase();
+      return (SUPPORTED_CURRENCIES as readonly string[]).includes(upper)
+        ? upper
+        : DEFAULT_SETTINGS.currency;
+    }
+    case 'country': {
+      const upper = value.toUpperCase();
+      return /^[A-Z]{2}$/.test(upper) || upper === '' ? upper : '';
+    }
+  }
+}
+
+/** Reads all settings, falling back to defaults for missing/invalid values. */
+export function getSettings(db: Database.Database): AppSettings {
+  const rows = db.prepare('SELECT key, value FROM settings').all() as {
+    key: string;
+    value: string;
+  }[];
+  const stored = new Map(rows.map((row) => [row.key, row.value]));
+  const settings: Record<SettingsKey, string> = { ...DEFAULT_SETTINGS };
+  (Object.keys(DEFAULT_SETTINGS) as SettingsKey[]).forEach((key) => {
+    const raw = stored.get(key);
+    if (raw !== undefined) {
+      settings[key] = sanitizeValue(key, raw);
+    }
+  });
+  return settings as AppSettings;
+}
+
+/** Persists the provided settings (sanitized). Returns the full updated settings. */
+export function setSettings(
+  db: Database.Database,
+  partial: Partial<AppSettings>,
+  updatedAt: string = new Date().toISOString(),
+): AppSettings {
+  const upsert = db.prepare(
+    'INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)',
+  );
+  const apply = db.transaction(() => {
+    (Object.keys(DEFAULT_SETTINGS) as SettingsKey[]).forEach((key) => {
+      const value = partial[key];
+      if (typeof value === 'string') {
+        upsert.run(key, sanitizeValue(key, value), updatedAt);
+      }
+    });
+  });
+  apply();
+  return getSettings(db);
+}
