@@ -44,7 +44,7 @@ Maps `architecture.md` Phase 1 (Foundation) into sprints. Phases 2–7 stay as a
 - **In:** `shared/` Opportunity type (single source); `opportunities` table + migrations (schema per architecture); normalization function; seed/manual loader; dedup by URL/title+source (basic); repo/service layer in `backend/`.
 - **Out:** Scrapers, scoring, UI beyond a raw list check.
 - **Acceptance:** Seed data loads, duplicates-on-reload are not re-inserted; normalization unit tests cover missing/partial fields; DB tests use a temp SQLite file; no schema knowledge leaks into renderer.
-- **Status:** Active (2026-12-14) — dedup is dual-key (normalized URL **or** source+title); migrations tracked in `_migrations` table (Sprint 0 DBs already have meta v1, so schema version alone can't gate them). Raw seed list shown via IPC as the end-to-end check; real UI is Sprint 4.
+- **Status:** ✅ Done 2026-12-14 — dedup is dual-key (normalized URL **or** source+title); migrations tracked in `_migrations` table (Sprint 0 DBs already have meta v1, so schema version alone can't gate them). Raw seed list shown via IPC as the end-to-end check; real UI is Sprint 4. Verified: 24 tests green, Electron launch seeded 8 rows into the Sprint 0 DB (migration applied), reloads insert 0.
 
 ## Sprint 2 — Opportunity Engine + Scoring v1 + search/filter logic
 **Goal:** Backend can load, score, filter, sort opportunities — UI-independent.

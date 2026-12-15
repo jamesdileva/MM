@@ -35,9 +35,9 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Why:** Sprint 0 proved the shell; now the domain core — one standard Opportunity shape persisted, normalized, deduplicated — so Sprint 2 (scoring/filter) and Sprint 3 (one scraper) have something real to work on.
 - **Decision:** Versioned migrations tracked in a `_migrations` table (Sprint 0 DBs carry meta v1 without an opportunities table, so meta alone can't gate); dual-key dedup (**normalized URL or source+title**, DB unique indexes backstop the pre-check); normalization keeps unknown numeric fields at `0` (unspecified — Sprint 2 scoring treats 0 as unscored rather than inflating scores); seed/manual loader is idempotent and collects per-item failures instead of aborting. Raw list via IPC only (UI is Sprint 4).
 - **Alternatives considered:** URL-only dedup (misses same offer reposted under tracking URLs with no URL change of identity… dual-key is stricter); defaulting missing difficulty to medium (arbitrary — `0`/unspecified is more honest); seeding from the UI (schema would leak into renderer).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Reversible clock injection (`now`) in normalization/repo keeps tests deterministic.
+- **Outcome:** ✅ Done — opportunities table via migration v1 (`_migrations` tracker), dual-key dedup with DB unique indexes, normalizer (aliases, currency parsing, category canonicalization, URL normalization, documented defaults, throw only on missing title), idempotent seed (8 sample items) + manual JSON loader with per-item failures, `opportunities:list` IPC + raw list in renderer. Verified: 24/24 tests, typecheck/lint/build green; real Electron launch migrated the Sprint 0 DB and seeded 8 rows (checked via SQLite directly).
+- **Commits:** `7b3f300` feat(db), `d496841` feat(seed), `f890674` feat(ipc), `f8b5dc3` style
+- **Lesson / follow-up:** Clock injection (`now`) in normalization keeps tests deterministic. Next: Sprint 2 scoring v1 (0 = unscored) + Opportunity Engine filters/status — repository currently has list-by-status only, no update-status yet.
 
 ## 2026-12-14 — Sprint 0 complete: scaffold
 
