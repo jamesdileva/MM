@@ -34,14 +34,36 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 15: digest, installer, release hardening (v0.3.0)
+
+- **Why:** Phase 3 features existed individually; release needs calm notifications, a shippable artifact, and a final audit across all 15 sprints.
+- **Decision:** Notification digest in the backend service (claimed >3 ⇒ one summary toast titles-first-3-plus-more; individual fingerprints still claimed/logged so dedupe semantics unchanged). NSIS installer via the adopted electron-builder config (`dist:installer`), unsigned — installer not executed on the dev machine. Audit: non-force fixes only.
+- **Outcome:** ✅ Done — digest unit-tested (burst ⇒ 1 display call); `Money OS Setup 0.3.0.exe` (364.7 MB) builds; final audit pass: 142/142 tests, typecheck/lint clean, zero TODO/FIXME in TS sources, every IPC handler reviewed (validated payloads or no-arg), live CDP matrix green (10 sources, toggle, refresh, 1 deduped expiry alert). Residual audit state: 16 (15 moderate builder/cheerio transitives + tar high, all build-time or hardcoded-selector only) — documented, no silent carry-over. Phase 3 retrospective below.
+- **Commits:** `70ee031` digest, `4053e24` installer script, `df73696` audit patches
+- **Lesson / follow-up:** Installer/signing/icon + notification digest tuning are Phase 4+ polish; probability priors remain educated guesses until enough personal history exists to learn from (deliberately not faked).
+
+### Phase 3 retrospective (2026-12-14)
+
+- **What held:** Explainability-first intelligence — every score, recommendation, and alert can be traced to a rule + reason string; history is append-only (`status_history`) so analytics never rewrites the past; dedupe stayed conservative (flag, never auto-merge) after the Sprint 3 lesson.
+- **What's next debt:** notification digest tuning (burst threshold/copy), installer signing + icon + auto-update story, probability learning from completed history (needs more personal data), Epic re-evaluation only if an official feed appears, audit-major cycle for builder/cheerio transitives.
+
+## 2026-12-14 — Sprint 14 planning: recommendations + trends + duplicate review
+
+- **Why:** With history (13) and personalized scores (12) in place, surface *why this, why now* suggestions instead of another opaque ranking.
+- **Decision:** Deterministic rule stack with reason strings (score, expiry, hourly quick-win, country match, completed-category affinity) — every recommendation explains itself. Trends = created-count windows (7d vs prior 7d) by category. Possible duplicates (Sprint 10 fuzzy flags) get a review list with dismiss-only action (persisted dismissal fingerprints); auto-merge stays rejected — FR evidence showed distinct docs share generic titles.
+- **Alternatives considered:** ML/recommender service (cloud/scale mismatch); silent auto-merge of fuzzy pairs (data-loss risk, Sprint 3 dedup lesson); hiding reasons behind a generic "Recommended" label (unexplainable ranking is worse than none).
+- **Outcome:** ✅ Done — rule-stack recommendations with accumulated reason strings, 7d-vs-prior-7d category trends, possible-duplicate pairs with persisted dismissals (fingerprint settings keys). Verified: 141-test suite green at commit time; UI renders reasons/trends/dismiss via mock bridge.
+- **Commits:** `d4655a5` backend, `24ee560` ui
+- **Lesson / follow-up:** Sprint 15 adds notification digest batching (Sprint 9 burst lesson) + release hardening.
+
 ## 2026-12-14 — Sprint 13 planning: historical analytics
 
 - **Why:** Completion/time-to-complete claims need real transition history, not just current status + updated_at (which any edit overwrites).
 - **Decision:** `status_history` (migration v7) written transactionally by the repository on insert (from=null) and on actual status changes; analytics computed on read from opportunities + history + created_at buckets (no stored aggregates). Dashboard section uses CSS bars only.
 - **Alternatives considered:** Deriving from `updated_at` (lossy — rejected); stored rollup tables (drift risk, no need at this scale); chart library (bundle/weight for a dozen bars — rejected).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Sprint 14 recommendations will consume this history (completed-category affinity).
+- **Outcome:** ✅ Done — `status_history` (v7) written on insert + real transitions only; analytics on read (totals, by-category/source, completion rate, avg time-to-complete from history, 7d/prior-7d windows, 8 weekly buckets, expiring pipeline); AnalyticsPanel CSS bars. Verified: analytics/history unit tests incl. empty DB; live DB migrated to v7.
+- **Commits:** `61bb0d2` feat(analytics)
+- **Lesson / follow-up:** Sprint 14 recommendations consume this history (completed-category affinity).
 
 ## 2026-12-14 — Phase 3 planning + Sprint 12 scope
 

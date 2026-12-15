@@ -137,13 +137,14 @@ Local-first intelligence only: deterministic rules over the user's own data (no 
 - **Status:** ✅ Done 2026-12-14 — probability column (v6), shared scoring with override precedence, hourly value on cards/details/stats, DetailsPanel editor. Verified: 132 tests; CDP live edit moved bank-bonus score 2.83→0.83 at 25% and Auto restored 2.83.
 
 ## Sprint 13 — Historical analytics + category insights
-**Status:** Active (2026-12-14) — `status_history` (v7) written by insert + status transitions; analytics computed on read (no stored aggregates to drift); CSS-bar UI, no chart library.
+**Status:** ✅ Done 2026-12-14 — history (v7) + on-read analytics + CSS-bar panel shipped; unit tests incl. empty DB; live DB migrated.
 **Goal:** See your own funnel: by category/source/status, completion, reward pipeline, freshness.
 - **In:** `status_history` tracking (migration v7; repo writes transitions, including from seed/import) so completion/time-to-complete are real; analytics service (counts, reward sums, avg score/hourly by category, completion rate, items added per week ×8, expiring pipeline); IPC + dashboard Analytics section with CSS-bar category breakdown (no chart lib).
 - **Out:** Cross-user benchmarking (impossible local-first); predictive ML.
 - **Acceptance:** Analytics unit tests on seeded histories (incl. empty DB); CDP renders analytics over the real 124-item DB.
 
 ## Sprint 14 — Recommendations + trend detection
+**Status:** ✅ Done 2026-12-14 — rule-stack recommendations with reasons, category trends, dismiss-only duplicate review; unit + UI tests green.
 **Goal:** A "Recommended for you" surface where every suggestion explains itself.
 - **In:** Deterministic recommendation rules over personalized scores (top scored open, expiring ≤7d, quick wins by hourly value, categories user completes historically, preferred-country matches) with reason strings; trend buckets (new items last 7d vs prior 7d by category/source); possible-duplicate review surfacing from Sprint 10 flags (list + dismiss; merge only if trivially safe).
 - **Out:** Opaque ranking; auto-actions on recommendations.
@@ -154,6 +155,7 @@ Local-first intelligence only: deterministic rules over the user's own data (no 
 - **In:** Notification digest/batching (from Sprint 9 burst lesson); installer (nsis) attempt with signing decision recorded; audit-major revisit (electron-builder transitives); full regression + CDP matrix; README Phase 3 docs; Phase 3 retrospective; tag `v0.3.0`.
 - **Out:** Content Engine / Marketplace / Investment phases.
 - **Acceptance:** All prior criteria pass; digest proven deduped in tests; tag pushed.
+- **Status:** ✅ Done 2026-12-14 — digest shipped (burst ⇒ one toast, fingerprints still claimed individually); NSIS installer builds unsigned (`Money OS Setup 0.3.0.exe`, 364.7 MB; not executed on dev machine); final audit: 142 tests, IPC surface reviewed, zero TODO/FIXME, audit residual 16 documented. **Phase 3 complete — tagged `v0.3.0`.**
 
 ---
 
@@ -162,7 +164,7 @@ Local-first intelligence only: deterministic rules over the user's own data (no 
 | Phase (architecture.md) | Contents | Trigger to plan |
 |---|---|---|
 | Phase 2 — Additional sources | **Planned as Sprints 6–11 above** (upgrades+scheduler, notifications, 2 source waves to ≥10, scoring/dedup v2, v0.2.0) | After v0.1.0 ✅ |
-| Phase 3 — Intelligence | **Planned as Sprints 12–15 above** (personalized scoring/hourly, analytics, recommendations/trends, v0.3.0) | After Phase 2 stable ✅ |
+| Phase 3 — Intelligence | **Done as Sprints 12–15 above** (personalized scoring/hourly, analytics, recommendations/trends, v0.3.0) | After Phase 2 stable ✅ |
 | Phase 4 — Content Engine | Trend discovery, topic clustering, SEO/YouTube/short-form ideas | Explicit go-ahead |
 | Phase 5 — Marketplace Intelligence | Price monitoring, arbitrage, inventory alerts, profit calculator | Explicit go-ahead |
 | Phase 6 — Investment Research | News aggregation, dividends, economic calendar, watchlists (not trading) | Explicit go-ahead |
