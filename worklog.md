@@ -34,13 +34,19 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-15 — Sprint 20: marketplace watchlist + profit calculator
+
+- **Outcome:** ✅ Done — `marketplace_items` (migration v8), shared calculator (platform fee w/ minimums, net profit, margin, breakeven), CRUD service + validated IPC, Marketplace panel (add form, profit/breakeven display, price edits, status, delete, link-out). Fees verified vs official pages (eBay 13.6% + $0.40; FB shipped 10% min $0.80 / local $0; OfferUp local $0; Mercari 10%) and editable per item. Verified: 160/160 tests; CDP live — add-watch rendered Net $62.40 / breakeven $127.78 for the eBay fixture, then the test item was deleted (DB restored).
+- **Commits:** `04a0868` backend, `428b898` ipc, `88929ea` ui, `7bd383c` style
+- **Lesson / follow-up:** Answer to the user's question stands: no eBay/FB/OfferUp scraping (login/ToS surfaces) — deal detection is manual watches + your exported comps (Sprint 21) + optional official API (Sprint 22 gate).
+
 ## 2026-12-15 — Phase 5 planning + Sprint 20 scope (marketplaces without scraping)
 
 - **Why:** User asked whether Phase 5 checks eBay/FB Marketplace/Letgo for underpriced items. Honest answer shapes the phase: those marketplaces are login-walled / anti-automation (D7 red), Epic taught us "works when fetched ≠ allowed" — so deal detection is built on user-curated watches, user-exported sold comps, and eventually an official API with the user's own credentials.
 - **Fee research (official pages, 2026-12-15):** eBay most categories 13.6% + $0.40/order (>$10; $0.30 ≤$10) on total sale incl. buyer-paid shipping/tax; Facebook shipped 10% min $0.80 (Meta checkout terms; help-centre 5% figure is stale/conflicting — calculator uses 10% and lets users override), local pickup $0; OfferUp local $0 (nationwide shipping ended 2025 — the user's "Letgo" is OfferUp today); Mercari 10% seller fee since Jan 2025.
 - **Decision:** Sprint 20 = watchlist + profit calculator only (defaults from above, per-item editable). Sprint 21 = user-exported sold-comp CSVs + expiry/staleness alerts. Sprint 22 = explicit credentials decision for eBay Browse API; FB/OfferUp automation stays out permanently.
 - **Alternatives considered:** Scraping marketplace search pages (rejected: login/ToS/403 reality); unofficial API wrappers (same problem, extra supply-chain risk); doing nothing until APIs exist (calculator/watchlist are valuable today and API-ready).
-- **Outcome:** _Sprint 20 in progress; 21–22 planned_
+- **Outcome:** _Sprint 20 done (see entry above); 21–22 planned_
 - **Commits:** _pending_
 - **Lesson / follow-up:** "Letgo" merged into OfferUp — naming in UI uses current platform names.
 

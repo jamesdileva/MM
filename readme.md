@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** 🎉 Phase 4 complete — `v0.4.0` (content topics, internal trend clustering, content-aware recommendations, app icon + NSIS installer builds; 151 tests green, final CDP matrix over 130 live items). Phases 5–7 remain in the roadmap parking lot. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** Phases 1–4 complete (`v0.1.0`–`v0.4.0`); Phase 5 underway — Sprint 20 done (marketplace watchlist + profit calculator with researched platform fees; 160 tests green, CDP-verified). No marketplace scraping: watches/comps are user-provided, listings open in your browser. Next: Sprint 21 sold-comp imports + alerts. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 

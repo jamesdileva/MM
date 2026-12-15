@@ -203,7 +203,7 @@ Honest scope answer to "would this check marketplaces for underpriced items?": *
 - **In:** `marketplace_items` (migration v8); platforms ebay/facebook-local/facebook-shipped/offerup/mercari/other with researched default fees (eBay 13.6% + $0.40 most categories; FB shipped 10% min $0.80, local $0; OfferUp local $0; Mercari 10% — all verified against official pages 2026-12-15, editable per item); shared calculator (platform fee, net profit, margin on cost, breakeven market price); CRUD IPC (validated); dashboard Marketplace panel (add watch, profit display, price edits, status, delete, link-out).
 - **Out:** Any marketplace fetching/scraping; CSV comps (Sprint 21); official APIs (Sprint 22 gate).
 - **Acceptance:** Calculator/service tests (fee tiers, breakeven, min-fee); UI test add→profit renders; CDP live add-watch spot-check.
-- **Status:** Active (2026-12-15)
+- **Status:** ✅ Done 2026-12-15 — watchlist (v8) + researched fee defaults + calculator + validated IPC + panel shipped. Verified: 160 tests; CDP live add-watch showed Net $62.40 / breakeven $127.78 (eBay math), then test item deleted. No marketplace fetching anywhere.
 
 ## Sprint 21 — Sold-comp imports + watch alerts
 **Goal:** Market estimates from data the user legitimately holds; timely nudges.
