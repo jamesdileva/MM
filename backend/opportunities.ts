@@ -81,8 +81,7 @@ function rowToOpportunity(row: OpportunityRow): Opportunity {
 }
 
 export type InsertOutcome =
-  | { outcome: 'inserted'; id: string }
-  | { outcome: 'duplicate'; existingId: string };
+  { outcome: 'inserted'; id: string } | { outcome: 'duplicate'; existingId: string };
 
 function findDuplicateId(
   db: Database.Database,
@@ -91,11 +90,8 @@ function findDuplicateId(
   const byUrl =
     keys.urlKey === ''
       ? undefined
-      : (
-          db
-            .prepare('SELECT id FROM opportunities WHERE dedup_url = ?')
-            .get(keys.urlKey) as { id: string } | undefined
-        );
+      : (db.prepare('SELECT id FROM opportunities WHERE dedup_url = ?').get(keys.urlKey) as
+          { id: string } | undefined);
   if (byUrl) {
     return byUrl.id;
   }
@@ -161,13 +157,9 @@ export function insertOpportunity(
   return { outcome: 'inserted', id };
 }
 
-export function getOpportunityById(
-  db: Database.Database,
-  id: string,
-): Opportunity | undefined {
+export function getOpportunityById(db: Database.Database, id: string): Opportunity | undefined {
   const row = db.prepare(`SELECT ${COLUMNS} FROM opportunities WHERE id = ?`).get(id) as
-    | OpportunityRow
-    | undefined;
+    OpportunityRow | undefined;
   return row ? rowToOpportunity(row) : undefined;
 }
 

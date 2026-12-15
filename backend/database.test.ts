@@ -42,9 +42,9 @@ describe('initializeDatabase', () => {
 
     const reopened = initializeDatabase(dbPath);
     try {
-      const applied = reopened
-        .prepare('SELECT COUNT(*) AS n FROM _migrations')
-        .get() as { n: number };
+      const applied = reopened.prepare('SELECT COUNT(*) AS n FROM _migrations').get() as {
+        n: number;
+      };
       expect(applied.n).toBe(SCHEMA_VERSION);
     } finally {
       reopened.close();

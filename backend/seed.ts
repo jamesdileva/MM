@@ -1,9 +1,5 @@
 import type Database from 'better-sqlite3';
-import {
-  normalizeOpportunity,
-  type NormalizeOptions,
-  type RawOpportunityInput,
-} from './normalize';
+import { normalizeOpportunity, type NormalizeOptions, type RawOpportunityInput } from './normalize';
 import { insertOpportunity } from './opportunities';
 
 export interface LoadSummary {

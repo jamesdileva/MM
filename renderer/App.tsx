@@ -71,9 +71,7 @@ export default function App() {
       </section>
       {opportunities ? (
         <section className={styles.card} aria-label="Opportunities">
-          <h2 className={styles.cardTitle}>
-            Opportunities ({opportunities.length} loaded)
-          </h2>
+          <h2 className={styles.cardTitle}>Opportunities ({opportunities.length} loaded)</h2>
           <ul className={styles.list}>
             {opportunities.map((opportunity) => (
               <li key={opportunity.id} className={styles.listItem}>

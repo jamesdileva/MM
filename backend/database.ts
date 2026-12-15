@@ -35,12 +35,8 @@ export function initializeDatabase(dbPath: string): Database.Database {
   );
 
   const applyPending = db.transaction(() => {
-    const insertMigration = db.prepare(
-      'INSERT INTO _migrations (version, name) VALUES (?, ?)',
-    );
-    const upsertMeta = db.prepare(
-      'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
-    );
+    const insertMigration = db.prepare('INSERT INTO _migrations (version, name) VALUES (?, ?)');
+    const upsertMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)');
     for (const migration of migrations) {
       if (!applied.has(migration.version)) {
         db.exec(migration.sql);
@@ -56,7 +52,6 @@ export function initializeDatabase(dbPath: string): Database.Database {
 
 export function getSchemaVersion(db: Database.Database): number {
   const row = db.prepare('SELECT value FROM meta WHERE key = ?').get('schema_version') as
-    | { value: string }
-    | undefined;
+    { value: string } | undefined;
   return row ? Number(row.value) : 0;
 }

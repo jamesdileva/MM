@@ -5,11 +5,7 @@ import type Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { initializeDatabase } from './database';
 import { countOpportunities } from './opportunities';
-import {
-  loadOpportunitiesFromJson,
-  loadSeedOpportunities,
-  SEED_OPPORTUNITIES,
-} from './seed';
+import { loadOpportunitiesFromJson, loadSeedOpportunities, SEED_OPPORTUNITIES } from './seed';
 
 const FIXED_NOW = '2026-12-14T00:00:00.000Z';
 

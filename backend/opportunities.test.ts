@@ -109,8 +109,6 @@ describe('opportunities repository', () => {
     insertOpportunity(db, normalized({ title: 'Second', source: 'seed', status: 'completed' }));
     const all = listOpportunities(db);
     expect(all.map((o) => o.title)).toEqual(['Second', 'First']);
-    expect(listOpportunities(db, { status: 'completed' }).map((o) => o.title)).toEqual([
-      'Second',
-    ]);
+    expect(listOpportunities(db, { status: 'completed' }).map((o) => o.title)).toEqual(['Second']);
   });
 });
