@@ -32,20 +32,34 @@ describe('scraper registry', () => {
     getRobotPolicy: async () => parseRobotsTxt('User-agent: *\n'),
   };
 
-  it('defines the Federal Register source with its homepage', () => {
-    expect(SCRAPER_DEFINITIONS.map((d) => d.id)).toContain('federal-register');
+  it('defines all wave-1 sources with homepages', () => {
+    expect(SCRAPER_DEFINITIONS.map((d) => d.id)).toEqual([
+      'federal-register',
+      'usa-gov',
+      'irs-credits',
+      'energy-gov',
+      'energystar',
+    ]);
     const def = SCRAPER_DEFINITIONS[0];
     expect(def.homepageUrl).toBe('https://www.federalregister.gov');
-    expect(createScrapers(deps).map((s) => s.id)).toEqual(['federal-register']);
+    expect(createScrapers(deps).map((s) => s.id)).toEqual([
+      'federal-register',
+      'usa-gov',
+      'irs-credits',
+      'energy-gov',
+      'energystar',
+    ]);
   });
 
   it('sources are enabled by default and respect the persisted toggle', () => {
     const scrapers = createScrapers(deps);
     expect(isSourceEnabled(db, 'federal-register')).toBe(true);
-    expect(filterEnabledScrapers(db, scrapers)).toHaveLength(1);
+    expect(filterEnabledScrapers(db, scrapers)).toHaveLength(scrapers.length);
 
     setSourceEnabled(db, 'federal-register', false);
     expect(isSourceEnabled(db, 'federal-register')).toBe(false);
-    expect(filterEnabledScrapers(db, scrapers)).toHaveLength(0);
+    const enabled = filterEnabledScrapers(db, scrapers);
+    expect(enabled.map((s) => s.id)).not.toContain('federal-register');
+    expect(enabled).toHaveLength(scrapers.length - 1);
   });
 });
