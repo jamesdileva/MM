@@ -1,9 +1,10 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Notification, shell } from 'electron';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { getSchemaVersion, initializeDatabase } from '../backend/database';
 import { rescoreAll, searchOpportunities, setOpportunityStatus } from '../backend/engine';
-import { listOpportunities } from '../backend/opportunities';
+import { listAllOpportunities, listOpportunities } from '../backend/opportunities';
+import { notifyAfterRun, type AlertCandidate } from '../backend/notifications';
 import { loadSeedOpportunities } from '../backend/seed';
 import { PoliteHttpClient, MONEY_OS_USER_AGENT } from '../backend/scrapers/http';
 import { createRobotPolicyFetcher } from '../backend/scrapers/robots';
@@ -102,11 +103,32 @@ function sanitizeSettingsPartial(value: unknown): Partial<AppSettings> {
   ) {
     partial.scraperFrequency = raw.scraperFrequency;
   }
+  if (typeof raw.notificationsEnabled === 'boolean') {
+    partial.notificationsEnabled = raw.notificationsEnabled;
+  }
   return partial;
 }
 
 let db: Database.Database | null = null;
 let scheduler: RefreshScheduler | null = null;
+
+function displayAlert(alert: AlertCandidate): void {
+  console.info(`[money-os] notification: ${alert.title} — ${alert.message}`);
+  if (!Notification.isSupported()) {
+    return;
+  }
+  const notification = new Notification({ title: alert.title, body: alert.message });
+  notification.on('click', () => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (win) {
+      if (win.isMinimized()) {
+        win.restore();
+      }
+      win.focus();
+    }
+  });
+  notification.show();
+}
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -192,8 +214,12 @@ app.whenReady().then(() => {
     getScrapers: () => (db ? filterEnabledScrapers(db, allScrapers) : []),
     getFrequency: () => (db ? getSettings(db).scraperFrequency : 'manual'),
     execute: async (database, enabled) => {
+      const beforeIds = new Set(listAllOpportunities(database).map((o) => o.id));
       const summaries = await runScrapers(database, enabled);
       rescoreAll(database);
+      const inserted = listAllOpportunities(database).filter((o) => !beforeIds.has(o.id));
+      const claimed = notifyAfterRun(database, inserted, { display: displayAlert });
+      console.info(`[money-os] notifications: ${claimed.length} sent`);
       return summaries;
     },
     onError: (err) => console.error('[money-os] scheduled refresh failed', err),
