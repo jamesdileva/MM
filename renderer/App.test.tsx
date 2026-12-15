@@ -245,9 +245,7 @@ describe('Money OS dashboard', () => {
     render(<App />);
     const toggle = await screen.findByLabelText(/Notifications/);
     fireEvent.click(toggle);
-    await waitFor(() =>
-      expect(setSettings).toHaveBeenCalledWith({ notificationsEnabled: false }),
-    );
+    await waitFor(() => expect(setSettings).toHaveBeenCalledWith({ notificationsEnabled: false }));
   });
 
   it('reports a database backup path from the settings panel', async () => {

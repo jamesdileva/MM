@@ -133,10 +133,7 @@ export function claimAlerts(
   return claimed;
 }
 
-export function listRecentNotifications(
-  db: Database.Database,
-  limit = 20,
-): NotificationLogEntry[] {
+export function listRecentNotifications(db: Database.Database, limit = 20): NotificationLogEntry[] {
   const safeLimit = limit > 0 ? Math.floor(limit) : 20;
   const rows = db
     .prepare(
