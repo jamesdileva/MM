@@ -4,7 +4,7 @@ import { listAllOpportunities } from './opportunities';
 import { withScore } from './scoring';
 import { getSettings } from './settings';
 
-export type AlertKind = 'new-scored' | 'expiring-soon';
+export type AlertKind = 'new-scored' | 'expiring-soon' | 'digest';
 
 export interface AlertCandidate {
   kind: AlertKind;
@@ -184,8 +184,23 @@ export function notifyAfterRun(
     .filter((o) => o.status === 'open');
   const candidates = selectAlerts(inserted, openItems, { now: deps.now });
   const claimed = claimAlerts(db, candidates);
-  for (const alert of claimed) {
-    deps.display(alert);
+  if (claimed.length > 3) {
+    // Digest mode (Sprint 15): one summary toast instead of a burst.
+    // Individual fingerprints are already claimed/logged above, so the
+    // digest itself never re-fires for the same set.
+    deps.display({
+      kind: 'digest',
+      opportunityId: '',
+      fingerprint: `digest:${claimed.map((a) => a.fingerprint).join('|')}`,
+      title: `${claimed.length} Money OS alerts`,
+      message:
+        claimed.slice(0, 3).map((a) => a.title.replace(/^(New opportunity|Expiring soon): /, '')).join(' · ') +
+        ` +${claimed.length - 3} more`,
+    });
+  } else {
+    for (const alert of claimed) {
+      deps.display(alert);
+    }
   }
   return claimed;
 }

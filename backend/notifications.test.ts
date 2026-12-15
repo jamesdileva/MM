@@ -103,6 +103,27 @@ describe('notifications', () => {
     expect(display).toHaveBeenCalled();
   });
 
+  it('digests bursts into a single display call', () => {
+    for (let i = 0; i < 4; i += 1) {
+      insertAndGet(db, {
+        title: `Burst expiring ${i}`,
+        category: 'Coupon',
+        reward: 5,
+        estimatedMinutes: 5,
+        difficulty: 1,
+        expiration: '2026-12-17',
+        source: 'seed',
+      });
+    }
+    const display = vi.fn();
+    const claimed = notifyAfterRun(db, [], { display, now: NOW });
+    // beforeEach expiring item + 4 new = 5 expiry alerts → one digest toast.
+    expect(claimed.length).toBeGreaterThan(3);
+    expect(display).toHaveBeenCalledTimes(1);
+    expect(display.mock.calls[0][0]).toMatchObject({ kind: 'digest' });
+    expect(display.mock.calls[0][0].title).toContain('Money OS alerts');
+  });
+
   it('claimAlerts inserts each fingerprint only once', () => {
     const candidate: AlertCandidate = {
       kind: 'new-scored',
