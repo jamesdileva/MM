@@ -134,6 +134,7 @@ Local-first intelligence only: deterministic rules over the user's own data (no 
 - **In:** `probability` column (migration v6, nullable = category prior); normalizer preserves raw probability (0..1, percents >1 divided by 100, invalid → null); scoring precedence override > category prior; `expectedHourlyValue` in shared scoring; engine `setOpportunityProbability` (validated) + IPC; DetailsPanel probability select (Auto/25/50/75/90/100%); hourly row in details + avg-hourly stat.
 - **Out:** Learned priors from history (Sprint 13 data first); preferred-category boosts.
 - **Acceptance:** Scoring tests for override precedence + hourly; repository round-trip; migration applies on existing DBs; UI test: selecting 25% persists via bridge; CDP spot-check score changes.
+- **Status:** ✅ Done 2026-12-14 — probability column (v6), shared scoring with override precedence, hourly value on cards/details/stats, DetailsPanel editor. Verified: 132 tests; CDP live edit moved bank-bonus score 2.83→0.83 at 25% and Auto restored 2.83.
 
 ## Sprint 13 — Historical analytics + category insights
 **Goal:** See your own funnel: by category/source/status, completion, reward pipeline, freshness.

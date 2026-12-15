@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** 🎉 Phase 2 complete — `v0.2.0` (10 live sources, background scheduler, notifications, scoring/dedup v2, packaging spike adopted; 126 tests green). Phase 3 (intelligence) is in the roadmap parking lot. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** Phase 1 `v0.1.0` + Phase 2 `v0.2.0` complete; Phase 3 underway — Sprint 12 done (per-item probability overrides, estimated hourly value; 132 tests green, CDP-verified). Next: Sprint 13 historical analytics. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 
