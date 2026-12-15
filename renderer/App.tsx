@@ -3,6 +3,7 @@ import type { OpportunityFilter } from '../shared/ipc';
 import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
 import type { AnalyticsSummary } from '../shared/analytics';
 import type { ContentCandidate, TrendsSummary } from '../shared/content';
+import type { AssistantAnswer, TodayBriefing } from '../shared/assistant';
 import type {
   DividendEvent,
   MarketWatchKind,
@@ -31,6 +32,7 @@ import PortfolioPanel from './components/PortfolioPanel';
 import IncomePanel from './components/IncomePanel';
 import KnowledgePanel from './components/KnowledgePanel';
 import LearningPanel from './components/LearningPanel';
+import AssistantPanel from './components/AssistantPanel';
 import MarketplacePanel from './components/MarketplacePanel';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
@@ -122,6 +124,7 @@ export default function App() {
   const [trendsSummary, setTrendsSummary] = useState<TrendsSummary | null>(null);
   const [addedCandidateKeys, setAddedCandidateKeys] = useState<string[]>([]);
   const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>([]);
+  const [briefing, setBriefing] = useState<TodayBriefing | null>(null);
   const [knowledgeGraph, setKnowledgeGraph] = useState<KnowledgeGraph | null>(null);
   const [graphDetail, setGraphDetail] = useState<GraphEntityDetail | null>(null);
   const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
@@ -153,6 +156,7 @@ export default function App() {
         loadedDividends,
         loadedIncome,
         loadedGraph,
+        loadedBriefing,
       ] = await Promise.all([
         bridge.listScrapers(),
         bridge.getSchedulerStatus(),
@@ -166,6 +170,7 @@ export default function App() {
         bridge.listDividends(),
         bridge.listIncome(),
         bridge.getKnowledgeGraph(),
+        bridge.getTodayBriefing(),
       ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
@@ -178,6 +183,7 @@ export default function App() {
       setPositions(loadedPositions);
       setDividends(loadedDividends);
       setIncomeEntries(loadedIncome);
+      setBriefing(loadedBriefing);
       setKnowledgeGraph(loadedGraph);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
@@ -600,6 +606,14 @@ export default function App() {
     }
   }
 
+  async function handleAsk(question: string): Promise<AssistantAnswer> {
+    const bridge = window.moneyOS;
+    if (!bridge) {
+      throw new Error('Assistant bridge unavailable');
+    }
+    return bridge.askAssistant(question);
+  }
+
   async function handleExportBackup(): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
@@ -797,6 +811,14 @@ export default function App() {
       />
 
       <LearningPanel />
+
+      <AssistantPanel
+        briefing={briefing}
+        currency={settings.currency}
+        disabled={status.state !== 'ready'}
+        onAsk={handleAsk}
+        onSelect={(id) => setSelectedId(id)}
+      />
 
       <FilterBar
         filter={filter}

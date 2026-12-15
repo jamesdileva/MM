@@ -147,6 +147,13 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     recordIncomeFromOpportunity: async () => null as never,
     getKnowledgeGraph: async () => ({ nodes: [], edges: [] }),
     getGraphEntity: async () => null as never,
+    askAssistant: async () => ({ intent: 'help', answer: '', results: [] }),
+    getTodayBriefing: async () => ({
+      newLast7Days: 0,
+      expiringSoon7Days: 0,
+      topRecommendationTitle: null,
+      incomeThisMonth: 0,
+    }),
     addDividend: async () => [],
     listMarketplaceItems: async () => [],
     createMarketplaceItem: async () => null as never,
@@ -684,6 +691,31 @@ describe('Money OS dashboard', () => {
     expect(await screen.findByText('rebates (2)')).toBeTruthy();
     expect(screen.getByText('Learning center')).toBeTruthy();
     expect(screen.getByText('How Money OS scoring works')).toBeTruthy();
+  });
+
+  it('asks the assistant and opens a result', async () => {
+    const askAssistant = vi.fn(async () => ({
+      intent: 'expiring',
+      answer: '1 open item(s) expire within 7 days: Quick cashback card.',
+      results: [{ id: 'quick', title: 'Quick card cashback' }],
+    }));
+    installBridge({
+      askAssistant,
+      getTodayBriefing: async () => ({
+        newLast7Days: 3,
+        expiringSoon7Days: 1,
+        topRecommendationTitle: 'Quick card cashback',
+        incomeThisMonth: 25,
+      }),
+    });
+    render(<App />);
+    expect(await screen.findByText(/Top pick: Quick card cashback/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Ask about your data/), {
+      target: { value: 'what is expiring?' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByText(/expire within 7 days/)).toBeTruthy();
+    expect(askAssistant).toHaveBeenCalledWith('what is expiring?');
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {
