@@ -1,10 +1,16 @@
 import type Database from 'better-sqlite3';
 import type { Opportunity } from '../shared/opportunity';
 import { listAllOpportunities } from './opportunities';
+import { listMarketplaceItems } from './marketplace';
 import { withScore } from './scoring';
 import { getSettings } from './settings';
 
-export type AlertKind = 'new-scored' | 'expiring-soon' | 'digest';
+export type AlertKind =
+  | 'new-scored'
+  | 'expiring-soon'
+  | 'digest'
+  | 'market-expiring'
+  | 'market-stale';
 
 export interface AlertCandidate {
   kind: AlertKind;
@@ -100,6 +106,49 @@ export function selectAlerts(
 }
 
 /**
+ * Marketplace watch alerts: listing expiries within 7 days and watches
+ * untouched for 14+ days. Fingerprints embed the expiry/updated marker,
+ * so each distinct deadline/staleness episode fires once.
+ */
+export function selectMarketplaceAlerts(
+  db: Database.Database,
+  options: { now?: Date | string } = {},
+): AlertCandidate[] {
+  const now = options.now instanceof Date ? options.now : new Date(options.now ?? Date.now());
+  const alerts: AlertCandidate[] = [];
+
+  for (const item of listMarketplaceItems(db, { status: 'watching' })) {
+    const days = daysUntil(item.expiresAt, now);
+    if (days !== null && days >= 0 && days <= 7 && item.expiresAt !== null) {
+      const datePart = item.expiresAt.slice(0, 10);
+      alerts.push({
+        kind: 'market-expiring',
+        opportunityId: item.id,
+        fingerprint: `market-expiring:${item.id}:${datePart}`,
+        title: `Watch expiring: ${item.title}`,
+        message: `Expires ${datePart} (in ${days}d) · ask $${item.askingPrice}`,
+      });
+    }
+
+    const updatedMs = Date.parse(item.updatedAt);
+    if (Number.isFinite(updatedMs)) {
+      const staleDays = Math.floor((now.getTime() - updatedMs) / (24 * 60 * 60 * 1000));
+      if (staleDays >= 14) {
+        alerts.push({
+          kind: 'market-stale',
+          opportunityId: item.id,
+          fingerprint: `market-stale:${item.id}:${item.updatedAt}`,
+          title: `Stale watch: ${item.title}`,
+          message: `No price update in ${staleDays}d — revisit the listing`,
+        });
+      }
+    }
+  }
+
+  return alerts;
+}
+
+/**
  * Claims candidates by inserting their fingerprints (unique). Returns only
  * the newly-claimed alerts — repeats of the same fingerprint never re-fire.
  */
@@ -182,7 +231,10 @@ export function notifyAfterRun(
   const openItems = listAllOpportunities(db)
     .map(withScore)
     .filter((o) => o.status === 'open');
-  const candidates = selectAlerts(inserted, openItems, { now: deps.now });
+  const candidates = [
+    ...selectAlerts(inserted, openItems, { now: deps.now }),
+    ...selectMarketplaceAlerts(db, { now: deps.now }),
+  ];
   const claimed = claimAlerts(db, candidates);
   if (claimed.length > 3) {
     // Digest mode (Sprint 15): one summary toast instead of a burst.

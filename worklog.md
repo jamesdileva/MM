@@ -34,6 +34,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-15 — Sprint 21 planning: sold-comp imports + watch alerts
+
+- **Why:** Manual market estimates go stale; users can legitimately hold sold-listing exports (their own downloads) — parsing those locally is the compliant way to ground estimates.
+- **Decision:** Hand-rolled RFC4180-ish CSV parser (quoted fields, header aliases for title/price/date/url, headerless fallback); median of ≥2 title-similar comps (Jaccard ≥ 0.5) updates watching items only; expiry (≤7d) and stale (>14d untouched) alerts join the existing fingerprint-deduped notification flow after refresh/import runs.
+- **Alternatives considered:** Scraping sold listings (red), CSV dependency (25-line state machine is enough and auditable), single-comp estimates (too noisy — require ≥2).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 22 is the credentials gate (eBay Browse API only with user-owned developer credentials in local env; otherwise documented deferral + release).
+
 ## 2026-12-15 — Sprint 20: marketplace watchlist + profit calculator
 
 - **Outcome:** ✅ Done — `marketplace_items` (migration v8), shared calculator (platform fee w/ minimums, net profit, margin, breakeven), CRUD service + validated IPC, Marketplace panel (add form, profit/breakeven display, price edits, status, delete, link-out). Fees verified vs official pages (eBay 13.6% + $0.40; FB shipped 10% min $0.80 / local $0; OfferUp local $0; Mercari 10%) and editable per item. Verified: 160/160 tests; CDP live — add-watch rendered Net $62.40 / breakeven $127.78 for the eBay fixture, then the test item was deleted (DB restored).
