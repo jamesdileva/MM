@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** Phase 1 `v0.1.0` complete; Phase 2 underway — Sprint 9 done (source wave 2: Treasury feed, CFPB RSS, IRS newsroom, Steam specials, class-action sites = 10 live sources; 116 tests green, live-verified). Next: Sprint 10 scoring/dedup v2. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** Phase 1 `v0.1.0` complete; Phase 2 underway — Sprint 10 done (scoring v2 probability/risk, dedup v2, country tiebreak; 123 tests green, live-verified). Next: Sprint 11 Phase 2 release. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 
