@@ -194,6 +194,31 @@ Local-first content intelligence: content topics ride the existing Opportunity p
 
 ---
 
+## Phase 5 — Marketplace Intelligence (planned 2026-12-15, after v0.4.0)
+
+Honest scope answer to "would this check marketplaces for underpriced items?": **not by scraping eBay/Facebook/OfferUp** — those surfaces need login or prohibit automated collection (D7 red), and their pages 403/bot-block polite clients. Phase 5 instead: (1) user-curated watchlist with a real profit calculator (official fee schedules), (2) market estimates from *user-exported* sold-comp data + manual price updates with local expiry alerts, (3) an optional official-API path (eBay Browse API) only behind an explicit user credentials decision.
+
+## Sprint 20 — Watchlist + profit calculator
+**Goal:** Track candidate flips with honest net-profit math before any automation.
+- **In:** `marketplace_items` (migration v8); platforms ebay/facebook-local/facebook-shipped/offerup/mercari/other with researched default fees (eBay 13.6% + $0.40 most categories; FB shipped 10% min $0.80, local $0; OfferUp local $0; Mercari 10% — all verified against official pages 2026-12-15, editable per item); shared calculator (platform fee, net profit, margin on cost, breakeven market price); CRUD IPC (validated); dashboard Marketplace panel (add watch, profit display, price edits, status, delete, link-out).
+- **Out:** Any marketplace fetching/scraping; CSV comps (Sprint 21); official APIs (Sprint 22 gate).
+- **Acceptance:** Calculator/service tests (fee tiers, breakeven, min-fee); UI test add→profit renders; CDP live add-watch spot-check.
+- **Status:** Active (2026-12-15)
+
+## Sprint 21 — Sold-comp imports + watch alerts
+**Goal:** Market estimates from data the user legitimately holds; timely nudges.
+- **In:** Generic CSV parser (quoted fields) for user-exported sold listings; median comp price matched to watches by token/title similarity sets `market_price`; watch-expiry alerts (>7d existing rules extended to marketplace expiries) after refresh runs; stale-watch reminders (no price update in 14d).
+- **Out:** Fetching sold data automatically.
+- **Acceptance:** CSV/median/matching tests incl. malformed files; alert dedupe tests; CDP import spot-check with a fixture file via backend test only (no dialog automation).
+
+## Sprint 22 — Official API gate + Phase 5 release (v0.5.0)
+**Goal:** Decide and, only if approved, build the eBay Browse API path; release Phase 5.
+- **In:** Credentials decision point (user-owned eBay developer app, local env/config gitignored, token never committed — agents.md stop-and-ask); if approved: server-side (main-process) Browse API search for watch keywords with robots/ToS-equivalent API terms recorded, rate limits, fixtures; if not approved: documented deferral. Installer rebuild, full regression + CDP, retrospective, tag `v0.5.0`.
+- **Out:** Facebook/OfferUp scraping in all cases (login-walled); auto-buying/messages (participation is always the user).
+- **Acceptance:** Decision recorded either way; no credentials in repo; tag pushed.
+
+---
+
 ## Parking lot (do not scope until Phase 1 ships)
 
 | Phase (architecture.md) | Contents | Trigger to plan |
@@ -201,7 +226,7 @@ Local-first content intelligence: content topics ride the existing Opportunity p
 | Phase 2 — Additional sources | **Planned as Sprints 6–11 above** (upgrades+scheduler, notifications, 2 source waves to ≥10, scoring/dedup v2, v0.2.0) | After v0.1.0 ✅ |
 | Phase 3 — Intelligence | **Done as Sprints 12–15 above** (personalized scoring/hourly, analytics, recommendations/trends, v0.3.0) | After Phase 2 stable ✅ |
 | Phase 4 — Content Engine | **Done as Sprints 16–19 above** (content model, internal trend clustering, content scoring, v0.4.0) | Explicit go-ahead ✅ |
-| Phase 5 — Marketplace Intelligence | Price monitoring, arbitrage, inventory alerts, profit calculator | Explicit go-ahead |
+| Phase 5 — Marketplace Intelligence | **Planned as Sprints 20–22 above** (watchlist+profit calculator, user-exported comps/alerts, official-API gate + v0.5.0). No marketplace scraping: eBay/FB/OfferUp are login/anti-automation surfaces. | Explicit go-ahead ✅ |
 | Phase 6 — Investment Research | News aggregation, dividends, economic calendar, watchlists (not trading) | Explicit go-ahead |
 | Phase 7 — Money OS | Unified dashboard, income tracking, learning center, knowledge graph, AI recommendations | Explicit go-ahead |
 

@@ -139,4 +139,31 @@ export const migrations: Migration[] = [
         ON status_history (opportunity_id, changed_at);
     `,
   },
+  {
+    version: 8,
+    name: 'create_marketplace_items',
+    sql: `
+      CREATE TABLE IF NOT EXISTS marketplace_items (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        platform TEXT NOT NULL,
+        url TEXT NOT NULL DEFAULT '',
+        asking_price REAL NOT NULL CHECK (asking_price >= 0),
+        market_price REAL CHECK (market_price IS NULL OR market_price >= 0),
+        buy_shipping REAL NOT NULL DEFAULT 0 CHECK (buy_shipping >= 0),
+        sell_shipping REAL NOT NULL DEFAULT 0 CHECK (sell_shipping >= 0),
+        fee_percent REAL NOT NULL CHECK (fee_percent >= 0 AND fee_percent <= 100),
+        fixed_fee REAL NOT NULL DEFAULT 0 CHECK (fixed_fee >= 0),
+        other_costs REAL NOT NULL DEFAULT 0 CHECK (other_costs >= 0),
+        expires_at TEXT,
+        status TEXT NOT NULL DEFAULT 'watching'
+          CHECK (status IN ('watching', 'bought', 'passed', 'sold')),
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_marketplace_status
+        ON marketplace_items (status, updated_at DESC);
+    `,
+  },
 ];

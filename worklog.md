@@ -34,6 +34,16 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-15 — Phase 5 planning + Sprint 20 scope (marketplaces without scraping)
+
+- **Why:** User asked whether Phase 5 checks eBay/FB Marketplace/Letgo for underpriced items. Honest answer shapes the phase: those marketplaces are login-walled / anti-automation (D7 red), Epic taught us "works when fetched ≠ allowed" — so deal detection is built on user-curated watches, user-exported sold comps, and eventually an official API with the user's own credentials.
+- **Fee research (official pages, 2026-12-15):** eBay most categories 13.6% + $0.40/order (>$10; $0.30 ≤$10) on total sale incl. buyer-paid shipping/tax; Facebook shipped 10% min $0.80 (Meta checkout terms; help-centre 5% figure is stale/conflicting — calculator uses 10% and lets users override), local pickup $0; OfferUp local $0 (nationwide shipping ended 2025 — the user's "Letgo" is OfferUp today); Mercari 10% seller fee since Jan 2025.
+- **Decision:** Sprint 20 = watchlist + profit calculator only (defaults from above, per-item editable). Sprint 21 = user-exported sold-comp CSVs + expiry/staleness alerts. Sprint 22 = explicit credentials decision for eBay Browse API; FB/OfferUp automation stays out permanently.
+- **Alternatives considered:** Scraping marketplace search pages (rejected: login/ToS/403 reality); unofficial API wrappers (same problem, extra supply-chain risk); doing nothing until APIs exist (calculator/watchlist are valuable today and API-ready).
+- **Outcome:** _Sprint 20 in progress; 21–22 planned_
+- **Commits:** _pending_
+- **Lesson / follow-up:** "Letgo" merged into OfferUp — naming in UI uses current platform names.
+
 ## 2026-12-15 — Sprint 19: release hardening (v0.4.0)
 
 - **Outcome:** ✅ Done — app icon generated (512px PNG, trend-arrow/coin) wired into Windows build; NSIS installer rebuilt at 0.4.0 (364.7 MB, unsigned — signing deferred, no certificate); duplicate-merge reviewed and **deferred** (dismiss-only remains; FR generic titles prove auto-merge unsafe); audit revisited (`npm audit fix` no-op, residual 16 documented: tar high + builder/cheerio transitives, build-time/hardcoded-selector only). Final matrix: 151/151 tests, typecheck/lint clean, CDP — all panels render, 10/10 sources idempotent, notifications silent on unchanged refresh.
