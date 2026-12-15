@@ -236,8 +236,7 @@ export function createCuratedPageScraper(options: CuratedPageScraperOptions): Sc
 
       summary.notModified = summary.fetched === 0 && summary.failures.length === 0;
       if (summary.failures.length > 0) {
-        summary.error =
-          `${summary.failures.length} page(s) failed; first: ${summary.failures[0].error}`;
+        summary.error = `${summary.failures.length} page(s) failed; first: ${summary.failures[0].error}`;
       }
       summary.finishedAt = nowFn();
       return summary;

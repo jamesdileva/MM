@@ -7,11 +7,7 @@ import { initializeDatabase } from '../database';
 import { isSourceEnabled, setSourceEnabled } from '../settings';
 import { PoliteHttpClient } from './http';
 import { parseRobotsTxt } from './robots';
-import {
-  SCRAPER_DEFINITIONS,
-  createScrapers,
-  filterEnabledScrapers,
-} from './registry';
+import { SCRAPER_DEFINITIONS, createScrapers, filterEnabledScrapers } from './registry';
 
 describe('scraper registry', () => {
   let dir: string;
@@ -28,7 +24,9 @@ describe('scraper registry', () => {
   });
 
   const deps = {
-    http: new PoliteHttpClient({ fetchFn: async () => ({ status: 200, headers: { get: () => null }, text: async () => '{}' }) }),
+    http: new PoliteHttpClient({
+      fetchFn: async () => ({ status: 200, headers: { get: () => null }, text: async () => '{}' }),
+    }),
     getRobotPolicy: async () => parseRobotsTxt('User-agent: *\n'),
   };
 

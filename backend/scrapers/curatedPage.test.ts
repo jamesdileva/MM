@@ -27,7 +27,11 @@ const allowAll: RobotPolicy = parseRobotsTxt('User-agent: *\n');
 function fakeFetchOf(body: string): FetchLike {
   return async (_url, init) => {
     if (init?.headers?.['If-None-Match'] === '"v1"') {
-      return { status: 304, headers: { get: (n: string) => (n === 'etag' ? '"v1"' : null) }, text: async () => '' };
+      return {
+        status: 304,
+        headers: { get: (n: string) => (n === 'etag' ? '"v1"' : null) },
+        text: async () => '',
+      };
     }
     return {
       status: 200,

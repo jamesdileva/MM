@@ -82,8 +82,7 @@ export class RefreshScheduler {
     this.now = deps.now ?? (() => Date.now());
     this.setTimer = deps.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
     this.clearTimer =
-      deps.clearTimer ??
-      ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
+      deps.clearTimer ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
   }
 
   start(): void {
