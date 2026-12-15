@@ -18,7 +18,8 @@
     "format:check": "prettier --check .",
     "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
     "rebuild:node": "npm rebuild better-sqlite3",
-    "dist:dir": "npm run build && npm run rebuild:electron && electron-builder --win --dir"
+    "dist:dir": "npm run build && npm run rebuild:electron && electron-builder --win --dir",
+    "dist:installer": "npm run build && npm run rebuild:electron && electron-builder --win nsis"
   },
   "build": {
     "appId": "com.moneyos.app",
