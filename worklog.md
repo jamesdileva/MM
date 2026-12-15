@@ -45,9 +45,9 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
   - **EnergyStar** — generic allow (named AI bots blocked, MoneyOS falls under `*`); rebate *finder* itself is a zip-code JS tool, so only its landing page is curated (user enters zip themselves). Search paths never fetched.
   - **Class-action settlement sites — deferred to Sprint 9:** per-case domains each need current-open-settlement research + their own review; the generic curated parser supports adding them later.
 - **Decision:** Generic curated-page scraper (config titles, h1/meta/section extraction, opportunistic deadline regex) reused by USA.gov/IRS/EnergyStar; one source-specific parser (Energy.gov appliances). All sources sequential, robots-checked, kill-switchable via registry settings, fixture-tested offline.
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Free-games (Epic/Steam) remains a Sprint 9 discussion candidate with per-store reviews — not smuggled into wave 1.
+- **Outcome:** ✅ Done — cheerio curated-page scraper (config titles, meta/paragraph descriptions, eligibility sections, opportunistic deadlines; robots per origin, conditional GET per URL, per-page failures collected) + Energy.gov appliance parser; registry now 5 sources. Verified: 110/110 offline tests; live CDP manual refresh — USA.gov 3 + IRS 3 + EnergyStar 1 inserted, Energy.gov first yielded 1 generic item until its USWDS accordion structure (`aria-controls` panels) was parsed (`1c8ade7`), then fetched/inserted 24 appliances; second run all-duplicates. DB direct check: 60 opportunities (seed 8, FR 20, USA 3, IRS 3, Energy.gov 25 incl. 1 pre-fix generic item, EnergyStar 1), every run in `scraper_logs`. Audit: cheerio adds 4 moderate `css-what` advisories (our selectors are hardcoded; remote input is HTML, not selectors) — total 5 (4 moderate + tar high).
+- **Commits:** `f1d3406` curated parser, `b6259d6` wave-1 sources, `e4ea667` style, `1c8ade7` fix(energy accordion)
+- **Lesson / follow-up:** Verify selectors against the live DOM at kickoff *and* first run — fetched-count logs caught the accordion mismatch immediately. Settlement sites + free-games (Epic/Steam) remain Sprint 9 candidates, each behind its own D7 review. Next: Sprint 9 wave 2 toward ≥10 sources.
 
 ## 2026-12-14 — Sprint 7 planning: notifications & expiry alerts
 

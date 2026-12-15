@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** Phase 1 `v0.1.0` complete; Phase 2 underway — Sprint 7 done (upgrades, scheduler, local notifications; 103 tests green). Next: Sprint 8 source wave 1. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** Phase 1 `v0.1.0` complete; Phase 2 underway — Sprint 8 done (source wave 1: USA.gov, IRS credits, Energy.gov, ENERGY STAR + Federal Register = 5 live sources; 110 tests green, live-verified). Next: Sprint 9 source wave 2. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 
@@ -47,7 +47,7 @@ Standard Opportunity fields: `id, title, description, category, reward/value, re
 
 ```text
 money-os/           # repo root is the project root (decision D6)
-├── backend/        # database/migrations, normalize, opportunities repo, seed, scoring v1, engine, settings, backup, scraperLogs, scrapers/ (+tests)
+├── backend/        # database/migrations, normalize, opportunities repo, seed, scoring v1, engine, settings, backup, scraperLogs, scrapers/ (robots, http, curatedPage, energyGov, federalRegister, registry, runner, scheduler) (+tests)
 ├── renderer/       # React UI: App.tsx dashboard, components/ (Card, DetailsPanel, FilterBar, SettingsPanel), hooks/, lib/ (format, selectors), styles/
 ├── electron/       # main.ts, preload.ts (bundled with esbuild for sandbox)
 ├── shared/         # opportunity.ts, ipc.ts — single source for types shared by main + renderer
