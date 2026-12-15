@@ -2,6 +2,9 @@ import type Database from 'better-sqlite3';
 import { isSourceEnabled } from '../settings';
 import { createCuratedPageScraper } from './curatedPage';
 import { createEnergyGovScraper } from './energyGov';
+import { createNewsroomListScraper } from './newsList';
+import { createRssScraper } from './rss';
+import { createSteamSpecialsScraper } from './steam';
 import {
   createFederalRegisterScraper,
   FEDERAL_REGISTER_ORIGIN,
@@ -126,6 +129,81 @@ export const SCRAPER_DEFINITIONS: ScraperDefinition[] = [
             category: 'Government',
             country: 'US',
             tags: ['energy', 'rebates'],
+          },
+        ],
+      }),
+  },
+  {
+    id: 'federal-register-treasury',
+    name: 'Federal Register (Treasury)',
+    homepageUrl: FEDERAL_REGISTER_ORIGIN,
+    createScraper: (deps) =>
+      createFederalRegisterScraper({
+        http: deps.http,
+        getRobotPolicy: deps.getRobotPolicy,
+        agencyIds: [497],
+        perPage: 20,
+        sourceId: 'federal-register-treasury',
+        name: 'Federal Register (Treasury)',
+      }),
+  },
+  {
+    id: 'cfpb-newsroom',
+    name: 'CFPB newsroom',
+    homepageUrl: 'https://www.consumerfinance.gov',
+    createScraper: (deps) =>
+      createRssScraper({
+        ...deps,
+        id: 'cfpb-newsroom',
+        name: 'CFPB newsroom',
+        feedUrl: 'https://www.consumerfinance.gov/about-us/newsroom/feed/',
+        category: 'Government',
+        tags: ['cfpb', 'consumer-finance'],
+      }),
+  },
+  {
+    id: 'irs-newsroom',
+    name: 'IRS newsroom',
+    homepageUrl: 'https://www.irs.gov',
+    createScraper: (deps) =>
+      createNewsroomListScraper({
+        ...deps,
+        id: 'irs-newsroom',
+        name: 'IRS newsroom',
+        pageUrl: 'https://www.irs.gov/newsroom',
+        limit: 10,
+      }),
+  },
+  {
+    id: 'steam-specials',
+    name: 'Steam specials',
+    homepageUrl: 'https://store.steampowered.com',
+    createScraper: (deps) =>
+      createSteamSpecialsScraper({ ...deps, id: 'steam-specials', name: 'Steam specials' }),
+  },
+  {
+    id: 'class-actions',
+    name: 'Class actions (official sites)',
+    homepageUrl: 'https://upgradewebsitesettlement.com',
+    createScraper: (deps) =>
+      createCuratedPageScraper({
+        ...deps,
+        id: 'class-actions',
+        name: 'Class actions (official sites)',
+        pages: [
+          {
+            title: 'Fisher v. Upgrade settlement — claim by Jan 22, 2027',
+            url: 'https://upgradewebsitesettlement.com/',
+            category: 'Class Action',
+            country: 'US',
+            tags: ['settlement', 'claim-deadline'],
+          },
+          {
+            title: 'RealPage rental settlement — claim by Jan 29, 2027',
+            url: 'https://www.realpagerentalsettlement.com/',
+            category: 'Class Action',
+            country: 'US',
+            tags: ['settlement', 'claim-deadline'],
           },
         ],
       }),

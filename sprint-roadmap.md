@@ -103,6 +103,7 @@ Ordering rationale: platform upgrades + scheduler first (Electron 37 audit debt;
 - **Acceptance:** Per source: robots+ToS note in worklog, fixture parser tests, live **manual** run idempotent, kill-switchable; ≥5 live sources total incl. Federal Register; one source failing never blocks others.
 
 ## Sprint 9 — Source wave 2: explicitly-allowed commercial sources (to ≥10 total)
+**Status:** Active (2026-12-14) — final wave (10 definitions): + Federal Register Treasury (agency 497), CFPB newsroom RSS (verified feed URL), IRS newsroom HTML list, Steam specials (public featured-categories JSON), class-action official sites (Upgrade + RealPage, deadlines Jan 2027). **Epic free games deferred**: collection page 403s bots and the working JSON backend is undocumented — fails this sprint's "clearly allows" gate; revisit only with an official feed/permission.
 **Goal:** Reach 10+ allowlisted live scrapers (architecture Phase 2 target) without lowering the gate.
 - **In:** Candidates only where ToS/robots **clearly** allow automated collection of public pages or an official RSS/API exists: manufacturer/retailer rebate centers, cashback portals' public offer surfaces, survey panels' official feeds, state/utility rebate program pages. Stricter gate than wave 1: worklog note quotes the allowing clause; anti-automation clause ⇒ skip, no exceptions.
 - **Out:** Any source needing accounts, cookies, captcha-solving, or evasion of any kind (D7 red list unchanged).

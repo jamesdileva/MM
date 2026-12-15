@@ -34,6 +34,21 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 9 planning: source wave 2 + D7 reviews (Epic deferred)
+
+- **Why:** Reach the architecture's 10+ source target under Sprint 9's stricter gate (clearly-allowed public surfaces only), including the user's free-games idea evaluated on evidence.
+- **Per-source reviews (live-checked 2026-12-14):**
+  - **CFPB newsroom RSS** — verified feed `consumerfinance.gov/about-us/newsroom/feed/` (official syndication); robots broadly allows (Sprint 8 check). Generic RSS parser.
+  - **IRS newsroom (HTML list)** — no RSS exists (confirmed Sprint 8); index page anchors verified live (release titles/dates); robots allows `/newsroom/` (search/login paths untouched). List parser, nav links excluded.
+  - **Federal Register (Treasury, agency 497)** — same verified API/robots as Sprint 3; second factory configuration, overlaps deduped by URL against the IRS feed.
+  - **Steam specials** — store robots allows `/api/` (only share/widget/account paths blocked); anonymous featured-categories JSON verified live (specials carry discount %, prices in cents, `discount_expiration`). Public GET only; purchase/claim always by user. Yellow-benign under D7: official storefront JSON, no scraping of user/login surfaces.
+  - **Class actions (official sites)** — Upgrade (`upgradewebsitesettlement.com`, court-authorized, claim deadline 2027-01-22; no robots.txt ⇒ no restrictions) and RealPage (`realpagerentalsettlement.com`, robots Allow:/ except `/_error/`; claim deadline 2027-01-29). Primary sources only; aggregators skipped.
+  - **Epic Games free games — DEFERRED:** collection page returns 403 to our polite UA; the working promotions JSON is an undocumented storefront backend (`store-site-backend-static.ak.epicgames.com`). That is not "clearly allows" under Sprint 9's gate, so no Epic scraper ships. Revisit only if Epic publishes an official feed/API/permission. (User's free-games notification goal is partially served meanwhile by Steam specials + expiry alerts.)
+- **Decision:** Reusable parsers first (generic RSS via curated-runner override, newsroom list, Steam JSON, FR factory source-id option), then five registry definitions → 10 total. Every source fixture-tested; live run manual-only via CDP poll.
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** "Works when fetched" ≠ "allowed" — Epic is the canonical example; evidence (403 + undocumented endpoint) decided deferral, not enthusiasm.
+
 ## 2026-12-14 — Sprint 8 planning: source wave 1 + D7 reviews
 
 - **Why:** One source (Federal Register notices, unscored) isn't a discovery product yet; wave 1 adds actionable benefit/credit/rebate pages behind the same interface.

@@ -30,23 +30,23 @@ describe('scraper registry', () => {
     getRobotPolicy: async () => parseRobotsTxt('User-agent: *\n'),
   };
 
-  it('defines all wave-1 sources with homepages', () => {
-    expect(SCRAPER_DEFINITIONS.map((d) => d.id)).toEqual([
+  it('defines wave-1 + wave-2 sources (10 definitions)', () => {
+    const expectedIds = [
       'federal-register',
       'usa-gov',
       'irs-credits',
       'energy-gov',
       'energystar',
-    ]);
+      'federal-register-treasury',
+      'cfpb-newsroom',
+      'irs-newsroom',
+      'steam-specials',
+      'class-actions',
+    ];
+    expect(SCRAPER_DEFINITIONS.map((d) => d.id)).toEqual(expectedIds);
     const def = SCRAPER_DEFINITIONS[0];
     expect(def.homepageUrl).toBe('https://www.federalregister.gov');
-    expect(createScrapers(deps).map((s) => s.id)).toEqual([
-      'federal-register',
-      'usa-gov',
-      'irs-credits',
-      'energy-gov',
-      'energystar',
-    ]);
+    expect(createScrapers(deps).map((s) => s.id)).toEqual(expectedIds);
   });
 
   it('sources are enabled by default and respect the persisted toggle', () => {
