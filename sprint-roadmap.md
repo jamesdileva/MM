@@ -217,6 +217,7 @@ Honest scope answer to "would this check marketplaces for underpriced items?": *
 - **In:** Credentials decision point (user-owned eBay developer app, local env/config gitignored, token never committed — agents.md stop-and-ask); if approved: server-side (main-process) Browse API search for watch keywords with robots/ToS-equivalent API terms recorded, rate limits, fixtures; if not approved: documented deferral. Installer rebuild, full regression + CDP, retrospective, tag `v0.5.0`.
 - **Out:** Facebook/OfferUp scraping in all cases (login-walled); auto-buying/messages (participation is always the user).
 - **Acceptance:** Decision recorded either way; no credentials in repo; tag pushed.
+- **Status:** ✅ Done 2026-12-15 — **decision: DEFER eBay Browse API** (user choice at the gate). No credential handling ships; documented future path: user-owned eBay developer app → Client ID/Secret in gitignored local `.env` → main-process OAuth client-credentials token → Browse API search behind D7-style rate limits, fixtures first. Phase 5 core (watchlist/profit/comps/alerts) releases as `v0.5.0`.
 
 ---
 
@@ -227,7 +228,7 @@ Honest scope answer to "would this check marketplaces for underpriced items?": *
 | Phase 2 — Additional sources | **Planned as Sprints 6–11 above** (upgrades+scheduler, notifications, 2 source waves to ≥10, scoring/dedup v2, v0.2.0) | After v0.1.0 ✅ |
 | Phase 3 — Intelligence | **Done as Sprints 12–15 above** (personalized scoring/hourly, analytics, recommendations/trends, v0.3.0) | After Phase 2 stable ✅ |
 | Phase 4 — Content Engine | **Done as Sprints 16–19 above** (content model, internal trend clustering, content scoring, v0.4.0) | Explicit go-ahead ✅ |
-| Phase 5 — Marketplace Intelligence | **Planned as Sprints 20–22 above** (watchlist+profit calculator, user-exported comps/alerts, official-API gate + v0.5.0). No marketplace scraping: eBay/FB/OfferUp are login/anti-automation surfaces. | Explicit go-ahead ✅ |
+| Phase 5 — Marketplace Intelligence | **Done as Sprints 20–22 above** (watchlist+profit calculator, user-exported comps/alerts, API gate deferred + v0.5.0). No marketplace scraping: eBay/FB/OfferUp are login/anti-automation surfaces. | Explicit go-ahead ✅ |
 | Phase 6 — Investment Research | News aggregation, dividends, economic calendar, watchlists (not trading) | Explicit go-ahead |
 | Phase 7 — Money OS | Unified dashboard, income tracking, learning center, knowledge graph, AI recommendations | Explicit go-ahead |
 

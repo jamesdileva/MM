@@ -34,6 +34,19 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-15 — Sprint 22: eBay API gate (deferred) + Phase 5 release (v0.5.0)
+
+- **Why:** Sprint 22's roadmap question was whether to build the eBay Browse API path. It needs user-owned developer credentials (Client ID/Secret → OAuth), which per repo rules must live only in local gitignored config and were not part of this session.
+- **Decision (user, at the gate): DEFER.** No credential handling, no Browse API code ships in v0.5.0. Documented future path: user creates an eBay developer app, puts Client ID/Secret in a local `.env` (gitignored, never committed/chat), main-process OAuth client-credentials flow, Browse API search with recorded terms/rate limits + fixture tests before any live call. Facebook/OfferUp automation remains permanently out (login-walled surfaces).
+- **Outcome:** ✅ Done — gate recorded, version bumped to 0.5.0, installer rebuilt (`Money OS Setup 0.5.0.exe`, unsigned), final regression + CDP matrix green (see Phase 5 retrospective). No secrets anywhere in repo (verified by grep/status).
+- **Commits:** _this docs/version commit_
+- **Lesson / follow-up:** Phase 5 retrospective below. Revisit the API gate only by explicit instruction with credentials staged locally by the user.
+
+### Phase 5 retrospective (2026-12-15)
+
+- **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
+- **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
+
 ## 2026-12-15 — Sprint 21: sold-comp imports + watch alerts
 
 - **Outcome:** ✅ Done — hand-rolled CSV parser (quoted fields, header aliases, headerless fallback, currency stripping, malformed rows skipped/counted); median matching (Jaccard ≥ 0.5, ≥2 comps, watching only); marketplace expiry/stale alerts through the fingerprint-deduped notification flow after refresh *and* comp-import runs; Import dialog + panel message. Verified: 167/167 tests; CDP panel/add/delete live (native dialog covered at service+UI-mock layers, not automated).
