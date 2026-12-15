@@ -35,6 +35,26 @@ describe('parseEnergyUpgrades', () => {
     expect(items[1].url).not.toBe(items[0].url);
   });
 
+  it('parses the live USWDS accordion structure (button + aria-controls panel)', () => {
+    const html = `
+      <html><body>
+        <span class="usa-accordion__heading"><button class="usa-accordion__button" aria-controls="acc-1">Air Conditioner (Non-Heat Pump)</button></span>
+        <div id="acc-1" class="usa-accordion__content"><p><strong>Amount: </strong>Credit up to $600.</p></div>
+        <span class="usa-accordion__heading"><button class="usa-accordion__button" aria-controls="acc-2">Heat Pump Clothes Dryer</button></span>
+        <div id="acc-2" class="usa-accordion__content"><p><strong>Amount: </strong>Rebate up to $840.</p></div>
+        <span class="usa-accordion__heading"><button class="usa-accordion__button" aria-controls="acc-3">Electric Stove or Oven</button></span>
+        <div id="acc-3" class="usa-accordion__content"><p><strong>Amount: </strong>Rebate up to $840.</p></div>
+      </body></html>`;
+    const items = parseEnergyUpgrades(html, 'https://www.energy.gov/save/home-upgrades');
+    expect(items.map((i) => i.title)).toEqual([
+      'Air Conditioner (Non-Heat Pump)',
+      'Heat Pump Clothes Dryer',
+      'Electric Stove or Oven',
+    ]);
+    expect(items[0].reward).toBe(600);
+    expect(items[1].reward).toBe(840);
+  });
+
   it('falls back to heading sections when list items carry no amounts', () => {
     const html = `
       <html><body><main>

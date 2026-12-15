@@ -39,6 +39,23 @@ interface Candidate {
   text: string;
 }
 
+/** Live-verified structure (2026-12-14): USWDS accordion buttons + controlled panels. */
+function collectFromAccordions($: CheerioAPI): Candidate[] {
+  const candidates: Candidate[] = [];
+  $('.usa-accordion__button').each((_, el) => {
+    const title = clean($(el).text());
+    const controls = $(el).attr('aria-controls');
+    if (!title || !controls) {
+      return;
+    }
+    const text = clean($(`#${controls}`).text());
+    if (text.includes('Amount:')) {
+      candidates.push({ title, text });
+    }
+  });
+  return candidates;
+}
+
 function collectFromListItems($: CheerioAPI): Candidate[] {
   const candidates: Candidate[] = [];
   $('li').each((_, el) => {
@@ -84,7 +101,10 @@ function collectFromHeadings($: CheerioAPI): Candidate[] {
  */
 export function parseEnergyUpgrades(html: string, pageUrl: string): RawOpportunityInput[] {
   const $ = load(html);
-  let candidates = collectFromListItems($);
+  let candidates = collectFromAccordions($);
+  if (candidates.length < 3) {
+    candidates = collectFromListItems($);
+  }
   if (candidates.length < 3) {
     const fromHeadings = collectFromHeadings($);
     if (fromHeadings.length > candidates.length) {
