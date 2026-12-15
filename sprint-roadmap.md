@@ -266,7 +266,7 @@ Unification phase: the dashboard, analytics, recommendations, watchlists, and po
 - **Status:** ✅ Done 2026-12-15 — ledger (v11) + summary + record-from-completed shipped. Verified: 186 tests; CDP live add→render→delete round-trip on the real DB.
 
 ## Sprint 28 — Knowledge graph + learning center
-**Status:** Active (2026-12-15) — entities are categories/sources/tags/watch symbols/title tokens with co-occurrence edges (deterministic counts); explorer is list-based (no graph library). Lessons are static local content in `shared/lessons.ts`.
+**Status:** ✅ Done 2026-12-15 — graph service (per-kind node budgets so symbols aren't crowded out — live-found fix), explorer + lessons shipped. Verified: 191 tests; CDP BTC node click → detail items render.
 **Goal:** See how your corpus connects, and learn the domain concepts behind your opportunities.
 - **In:** Graph service over local entities (categories, sources, tags, watch symbols, frequent title tokens) with co-occurrence edges; entity explorer UI (select entity → related entities + opportunities); static local lessons (scoring, settlements safety, rebates, automation ethics/D7, dividends basics) as expandable cards.
 - **Out:** External knowledge bases; ML embeddings.
