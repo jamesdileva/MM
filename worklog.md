@@ -47,13 +47,24 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Sprint 26: Phase 6 release (v0.6.0)
+
+- **Outcome:** ✅ Done — audit revisited (non-force fix no-op; residual 16 = tar high + cheerio/builder transitives, build-time/hardcoded-selector only, documented not silent), installer rebuilt at 0.6.0 (`Money OS Setup 0.6.0.exe`, unsigned, icon included), final CDP matrix: all panels render, 13 sources run (Fed +14, CoinDesk +10 first live news inserts; BLS 0 matched by filter), market snapshots recorded, notifications silent on unchanged data. 181/181 tests.
+- **Commits:** _this docs/version commit_ (installer script `4053e24` from Sprint 15; icon `6b6c2fb` Sprint 19)
+- **Lesson / follow-up:** Phase 6 retrospective below. Phase 7 (Money OS unification) remains parked until explicitly scoped.
+
+### Phase 6 retrospective (2026-12-15)
+
+- **What held:** Official no-key APIs made investment research genuinely automatic (Treasury/Coinbase/Fed/BLS/CoinDesk) where storefront scraping never could; filtering at ingestion (watchlist-matched news only) kept the feed signal-dense; paper simulation stayed honest (unpriced = cost only, never invented prices).
+- **What's next debt:** stock quotes still need a sanctioned source (eBay-style credentials gate applies to market-data APIs too); dividend schedules are manual (no reliable no-key ex-date source found); probability priors still guessed; installer signing/auto-update absent.
+
 ## 2026-12-15 — Sprint 25 planning: paper portfolio + dividends
 
 - **Why:** Watchlists/snapshots exist; simulation turns them into decisions (what is this worth, what did timing cost) without touching real accounts.
 - **Decision:** Paper positions keyed to watches (weighted-average cost on adds), valued from latest snapshots; allocation/gain computed on read. Dividends are user-entered schedules (no source reliably lists ex-dates without a key/scrape) with deduped ≤7d pre-ex alerts through the existing notification path. Stock positions without snapshots show cost only — never invented prices.
 - **Alternatives considered:** Broker sync (credentials/custody — out of scope forever); dividend scraping (same gate problem as Sprint 9); auto-simulated trading rules (advice-adjacent, deferred).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
+- **Outcome:** ✅ Done — paper positions (migration v10, weighted-avg accumulation, snapshot-valued with allocation/gain), user-entered dividend schedules with deduped ≤7d pre-ex alerts incl. payout estimates from paper quantities, Portfolio panel. Verified: service/alert/UI tests; positions render priced/unpriced honestly.
+- **Commits:** `8212080` backend, `5900144` label/schema fixes, `e6464f1` ui wiring, `0e66667` test scoping
 - **Lesson / follow-up:** Sprint 26 closes Phase 6: audit, installer rebuild at 0.6.0, CDP matrix, retrospective, tag.
 
 ## 2026-12-15 — Sprint 24 planning: filtered official-RSS news

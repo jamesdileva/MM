@@ -155,6 +155,7 @@ Local-first intelligence only: deterministic rules over the user's own data (no 
 - **In:** Notification digest/batching (from Sprint 9 burst lesson); installer (nsis) attempt with signing decision recorded; audit-major revisit (electron-builder transitives); full regression + CDP matrix; README Phase 3 docs; Phase 3 retrospective; tag `v0.3.0`.
 - **Out:** Content Engine / Marketplace / Investment phases.
 - **Acceptance:** All prior criteria pass; digest proven deduped in tests; tag pushed.
+- **Status:** ✅ Done 2026-12-15 — full regression (181 tests), CDP matrix over 154 live items (all panels, 13 sources idempotent/new news inserted, market snapshots recorded), installer rebuilt at 0.6.0, audit residual 16 documented. **Phase 6 complete — tagged `v0.6.0`.**
 - **Status:** ✅ Done 2026-12-14 — digest shipped (burst ⇒ one toast, fingerprints still claimed individually); NSIS installer builds unsigned (`Money OS Setup 0.3.0.exe`, 364.7 MB; not executed on dev machine); final audit: 142 tests, IPC surface reviewed, zero TODO/FIXME, audit residual 16 documented. **Phase 3 complete — tagged `v0.3.0`.**
 
 ---
@@ -233,14 +234,14 @@ Research only — never trading, never order execution. Data from official no-ke
 - **Acceptance:** Parser/service tests on fixtures; live CDP refresh stores snapshots for seeded defaults; failures per-source surfaced, never fatal.
 
 ## Sprint 24 — News aggregation (official RSS, watchlist-filtered)
-**Status:** Active (2026-12-15) — feeds verified live: Fed `press_all.xml` (200, BOM), BLS Atom `empsit.rss`/`cpi.rss` (200 with declared UA; robots 200), CoinDesk official RSS (200; robots allows `/arc/` for `*`). Treasury news skipped (robots disallows identified clients there). Items only stored when they match a watch (symbol or documented synonyms).
+**Status:** ✅ Done 2026-12-15 — filtered Fed/BLS/CoinDesk news live: first all-source refresh inserted Fed 14 + CoinDesk 10 watchlist-matched items (BLS matched 0 that run — filter working, not a fetch failure).
 **Goal:** Research headlines that match your watches, from official feeds.
 - **In:** RSS sources after per-feed verification (Federal Reserve, BLS, Treasury, CFPB already live, CoinDesk if feed/robots check passes); reuse RSS scraper with watchlist-symbol filtering into Investment opportunities; relevance tags.
 - **Out:** Scraped news sites/paywalls; sentiment scores without provenance.
 - **Acceptance:** Feed fixtures + filter tests; live run idempotent; non-matching headlines excluded.
 
 ## Sprint 25 — Simulation tools + dividend tracking
-**Status:** Active (2026-12-15) — paper positions valued from Sprint 23 snapshots (stock positions stay manual-priced until an official quote source exists); dividends are user-entered schedules with deduped pre-ex-date alerts. No broker connections, no advice.
+**Status:** ✅ Done 2026-12-15 — paper positions (weighted-avg cost, snapshot-valued, allocation), user-entered dividend schedules with deduped ≤7d pre-ex alerts (payout estimated from paper quantity). No broker connections, no advice.
 **Goal:** Paper-portfolio what-if math and dividend-date awareness from user-entered schedules.
 - **In:** Simulated holdings (symbol/qty/avg cost, manual prices or latest snapshots); portfolio value/gain/allocation from snapshots; what-if calculator (shares × price scenarios); dividend schedule entries (ex-date/pay-date/amount) with pre-ex-date alerts via notification dedupe.
 - **Out:** Broker connections, order execution, tax advice.
