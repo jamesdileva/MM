@@ -1,0 +1,207 @@
+import { randomUUID } from 'node:crypto';
+import type Database from 'better-sqlite3';
+import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
+import { computeDedupKeys, type NormalizedOpportunity } from './normalize';
+
+interface OpportunityRow {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  reward: number;
+  reward_type: string;
+  estimated_minutes: number;
+  difficulty: number;
+  risk: number;
+  country: string;
+  requirements: string;
+  expiration: string | null;
+  url: string;
+  source: string;
+  tags: string;
+  score: number | null;
+  status: OpportunityStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+const COLUMNS = [
+  'id',
+  'title',
+  'description',
+  'category',
+  'reward',
+  'reward_type',
+  'estimated_minutes',
+  'difficulty',
+  'risk',
+  'country',
+  'requirements',
+  'expiration',
+  'url',
+  'source',
+  'tags',
+  'score',
+  'status',
+  'created_at',
+  'updated_at',
+].join(', ');
+
+function parseTags(json: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(json);
+    return Array.isArray(parsed) ? parsed.map((t) => String(t)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function rowToOpportunity(row: OpportunityRow): Opportunity {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    category: row.category,
+    reward: row.reward,
+    rewardType: row.reward_type,
+    estimatedMinutes: row.estimated_minutes,
+    difficulty: row.difficulty,
+    risk: row.risk,
+    country: row.country,
+    requirements: row.requirements,
+    expiration: row.expiration,
+    url: row.url,
+    source: row.source,
+    tags: parseTags(row.tags),
+    score: row.score,
+    status: row.status,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export type InsertOutcome =
+  | { outcome: 'inserted'; id: string }
+  | { outcome: 'duplicate'; existingId: string };
+
+function findDuplicateId(
+  db: Database.Database,
+  keys: ReturnType<typeof computeDedupKeys>,
+): string | undefined {
+  const byUrl =
+    keys.urlKey === ''
+      ? undefined
+      : (
+          db
+            .prepare('SELECT id FROM opportunities WHERE dedup_url = ?')
+            .get(keys.urlKey) as { id: string } | undefined
+        );
+  if (byUrl) {
+    return byUrl.id;
+  }
+  const byTitle = db
+    .prepare('SELECT id FROM opportunities WHERE source_key = ? AND title_key = ?')
+    .get(keys.sourceKey, keys.titleKey) as { id: string } | undefined;
+  return byTitle?.id;
+}
+
+/**
+ * Inserts a normalized opportunity unless a dual-key duplicate exists
+ * (same normalized URL, or same source+title). DB unique indexes
+ * backstop the pre-check under races.
+ */
+export function insertOpportunity(
+  db: Database.Database,
+  opportunity: NormalizedOpportunity,
+): InsertOutcome {
+  const keys = computeDedupKeys(opportunity);
+  const existingId = findDuplicateId(db, keys);
+  if (existingId) {
+    return { outcome: 'duplicate', existingId };
+  }
+
+  const id = randomUUID();
+  try {
+    db.prepare(
+      `INSERT INTO opportunities (${COLUMNS}, dedup_url, source_key, title_key)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      id,
+      opportunity.title,
+      opportunity.description,
+      opportunity.category,
+      opportunity.reward,
+      opportunity.rewardType,
+      opportunity.estimatedMinutes,
+      opportunity.difficulty,
+      opportunity.risk,
+      opportunity.country,
+      opportunity.requirements,
+      opportunity.expiration,
+      opportunity.url,
+      opportunity.source,
+      JSON.stringify(opportunity.tags),
+      opportunity.score,
+      opportunity.status,
+      opportunity.createdAt,
+      opportunity.updatedAt,
+      keys.urlKey,
+      keys.sourceKey,
+      keys.titleKey,
+    );
+  } catch (err) {
+    if (err instanceof Error && err.message.includes('UNIQUE constraint failed')) {
+      const racedId = findDuplicateId(db, keys);
+      if (racedId) {
+        return { outcome: 'duplicate', existingId: racedId };
+      }
+    }
+    throw err;
+  }
+  return { outcome: 'inserted', id };
+}
+
+export function getOpportunityById(
+  db: Database.Database,
+  id: string,
+): Opportunity | undefined {
+  const row = db.prepare(`SELECT ${COLUMNS} FROM opportunities WHERE id = ?`).get(id) as
+    | OpportunityRow
+    | undefined;
+  return row ? rowToOpportunity(row) : undefined;
+}
+
+export interface ListOpportunitiesOptions {
+  status?: OpportunityStatus;
+  limit?: number;
+  offset?: number;
+}
+
+export function listOpportunities(
+  db: Database.Database,
+  options: ListOpportunitiesOptions = {},
+): Opportunity[] {
+  const limit = options.limit && options.limit > 0 ? Math.floor(options.limit) : 100;
+  const offset = options.offset && options.offset > 0 ? Math.floor(options.offset) : 0;
+  const rows = (
+    options.status
+      ? db
+          .prepare(
+            `SELECT ${COLUMNS} FROM opportunities WHERE status = ?
+             ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?`,
+          )
+          .all(options.status, limit, offset)
+      : db
+          .prepare(
+            `SELECT ${COLUMNS} FROM opportunities
+             ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?`,
+          )
+          .all(limit, offset)
+  ) as OpportunityRow[];
+  return rows.map(rowToOpportunity);
+}
+
+export function countOpportunities(db: Database.Database): number {
+  const row = db.prepare('SELECT COUNT(*) AS n FROM opportunities').get() as { n: number };
+  return row.n;
+}

@@ -1,0 +1,58 @@
+export interface Migration {
+  version: number;
+  name: string;
+  sql: string;
+}
+
+/**
+ * Ordered schema migrations. Applied migrations are tracked in the
+ * `_migrations` table by the database initializer. Append-only:
+ * never edit a shipped migration, add the next version instead.
+ * Column names follow architecture.md Database Design (snake_case);
+ * the repository maps them to the camelCase Opportunity type.
+ */
+export const migrations: Migration[] = [
+  {
+    version: 1,
+    name: 'create_opportunities',
+    sql: `
+      CREATE TABLE IF NOT EXISTS opportunities (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        category TEXT NOT NULL DEFAULT 'Other',
+        reward REAL NOT NULL DEFAULT 0 CHECK (reward >= 0),
+        reward_type TEXT NOT NULL DEFAULT 'cash',
+        estimated_minutes REAL NOT NULL DEFAULT 0 CHECK (estimated_minutes >= 0),
+        difficulty REAL NOT NULL DEFAULT 0 CHECK (difficulty >= 0),
+        risk REAL NOT NULL DEFAULT 0 CHECK (risk >= 0),
+        country TEXT NOT NULL DEFAULT '',
+        requirements TEXT NOT NULL DEFAULT '',
+        expiration TEXT,
+        url TEXT NOT NULL DEFAULT '',
+        source TEXT NOT NULL,
+        tags TEXT NOT NULL DEFAULT '[]',
+        score REAL,
+        status TEXT NOT NULL DEFAULT 'open'
+          CHECK (status IN ('open', 'completed', 'ignored', 'favorite')),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        dedup_url TEXT NOT NULL DEFAULT '',
+        source_key TEXT NOT NULL,
+        title_key TEXT NOT NULL
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_dedup_url
+        ON opportunities (dedup_url) WHERE dedup_url <> '';
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_source_title
+        ON opportunities (source_key, title_key);
+      CREATE INDEX IF NOT EXISTS idx_opportunities_category
+        ON opportunities (category);
+      CREATE INDEX IF NOT EXISTS idx_opportunities_status
+        ON opportunities (status);
+      CREATE INDEX IF NOT EXISTS idx_opportunities_expiration
+        ON opportunities (expiration);
+      CREATE INDEX IF NOT EXISTS idx_opportunities_score
+        ON opportunities (score DESC);
+    `,
+  },
+];

@@ -1,0 +1,116 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type Database from 'better-sqlite3';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { initializeDatabase } from './database';
+import { normalizeOpportunity, type RawOpportunityInput } from './normalize';
+import {
+  countOpportunities,
+  getOpportunityById,
+  insertOpportunity,
+  listOpportunities,
+} from './opportunities';
+
+const FIXED_NOW = '2026-12-14T00:00:00.000Z';
+
+function normalized(raw: RawOpportunityInput) {
+  return normalizeOpportunity(raw, { now: () => FIXED_NOW });
+}
+
+describe('opportunities repository', () => {
+  let dir: string;
+  let db: Database.Database;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'money-os-repo-'));
+    db = initializeDatabase(join(dir, 'test.db'));
+  });
+
+  afterEach(() => {
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('inserts and round-trips an opportunity', () => {
+    const result = insertOpportunity(
+      db,
+      normalized({
+        title: '  Bank Bonus  ',
+        description: 'Checking bonus',
+        category: 'Signup Bonus',
+        reward: 300,
+        rewardType: 'cash',
+        estimatedMinutes: 30,
+        difficulty: 2,
+        risk: 1,
+        country: 'us',
+        requirements: 'Direct deposit',
+        url: 'https://Example.com/bonus/',
+        source: 'Seed',
+        tags: ['Bank', 'bank'],
+      }),
+    );
+    expect(result.outcome).toBe('inserted');
+    if (result.outcome !== 'inserted') {
+      return;
+    }
+    const stored = getOpportunityById(db, result.id);
+    expect(stored?.title).toBe('Bank Bonus');
+    expect(stored?.country).toBe('US');
+    expect(stored?.tags).toEqual(['bank']);
+    expect(stored?.score).toBeNull();
+    expect(stored?.createdAt).toBe(FIXED_NOW);
+    expect(countOpportunities(db)).toBe(1);
+  });
+
+  it('treats the same normalized URL as a duplicate even with a different title', () => {
+    const first = insertOpportunity(
+      db,
+      normalized({ title: 'Offer A', url: 'https://example.com/offer', source: 'seed' }),
+    );
+    const second = insertOpportunity(
+      db,
+      normalized({ title: 'Offer A renamed', url: 'https://EXAMPLE.com/offer/', source: 'other' }),
+    );
+    expect(first.outcome).toBe('inserted');
+    expect(second.outcome).toBe('duplicate');
+    expect(countOpportunities(db)).toBe(1);
+  });
+
+  it('treats the same source+title as a duplicate even with a different URL', () => {
+    insertOpportunity(
+      db,
+      normalized({ title: 'Same Offer', url: 'https://example.com/one', source: 'seed' }),
+    );
+    const duplicate = insertOpportunity(
+      db,
+      normalized({ title: 'same   offer', url: 'https://example.com/two', source: 'SEED' }),
+    );
+    expect(duplicate.outcome).toBe('duplicate');
+    expect(countOpportunities(db)).toBe(1);
+  });
+
+  it('allows the same title from a different source', () => {
+    insertOpportunity(
+      db,
+      normalized({ title: 'Same Offer', url: 'https://example.com/one', source: 'seed' }),
+    );
+    const other = insertOpportunity(
+      db,
+      normalized({ title: 'Same Offer', url: 'https://example.com/two', source: 'manual' }),
+    );
+    expect(other.outcome).toBe('inserted');
+    expect(countOpportunities(db)).toBe(2);
+  });
+
+  it('lists newest first and filters by status', () => {
+    insertOpportunity(db, normalized({ title: 'First', source: 'seed' }));
+    insertOpportunity(db, normalized({ title: 'Second', source: 'seed', status: 'completed' }));
+    const all = listOpportunities(db);
+    expect(all.map((o) => o.title)).toEqual(['Second', 'First']);
+    expect(listOpportunities(db, { status: 'completed' }).map((o) => o.title)).toEqual([
+      'Second',
+    ]);
+  });
+});
