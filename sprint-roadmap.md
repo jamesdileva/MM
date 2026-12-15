@@ -168,6 +168,7 @@ Local-first content intelligence: content topics ride the existing Opportunity p
 - **In:** `Content` category (normalizer + scoring prior 0.6); seed content topics (blog/YouTube/short-form, sample-labeled); dashboard Content Opportunities section (top scored open content items); platform tags preserved through details.
 - **Out:** External trend ingestion (Sprint 17); content-specific scoring factors (Sprint 18).
 - **Acceptance:** Category/prior/seed/selector tests; live launch seeds new topics idempotently; section renders via CDP.
+- **Status:** ✅ Done 2026-12-15 — Content category + 0.6 prior, 4 seed topics, dashboard section. Verified: 144 tests; live launch inserted 4 (total 130), section renders scored topics.
 - **Status:** Active (2026-12-15)
 
 ## Sprint 17 — Trend discovery + topic clustering (internal signals)
