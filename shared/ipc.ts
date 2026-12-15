@@ -54,8 +54,10 @@ export interface OpportunityFilter {
   expiresBefore?: string;
   /** Only opportunities expiring within this many days from `now` (not yet expired). */
   expiringWithinDays?: number;
-  /** Minimum computed v1 score; unscored (null) never matches. */
+  /** Minimum computed v2 score; unscored (null) never matches. */
   minScore?: number;
+  /** Sort tiebreak only (never a filter): matching-country items rank first at equal score. */
+  preferredCountry?: string;
   /** Injectable clock (ISO string) for expiry-window filters; defaults to real now. */
   now?: string;
 }

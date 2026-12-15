@@ -57,10 +57,23 @@ export function sortOpportunities(items: Opportunity[], sort: DashboardSort): Op
   }
 }
 
-export function topByScore(items: Opportunity[], limit = 5): Opportunity[] {
+export function topByScore(
+  items: Opportunity[],
+  limit = 5,
+  preferredCountry?: string,
+): Opportunity[] {
+  const pref = preferredCountry?.trim().toUpperCase() || null;
   return items
     .filter((o) => o.score !== null)
-    .sort((a, b) => byScoreDesc(a, b) || byRewardDesc(a, b))
+    .sort((a, b) => {
+      const byScore = byScoreDesc(a, b);
+      if (byScore !== 0 || !pref) {
+        return byScore || byRewardDesc(a, b);
+      }
+      const aMatch = a.country.toUpperCase() === pref ? 0 : 1;
+      const bMatch = b.country.toUpperCase() === pref ? 0 : 1;
+      return aMatch - bMatch || byRewardDesc(a, b);
+    })
     .slice(0, limit);
 }
 

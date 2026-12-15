@@ -114,11 +114,19 @@ function matchesFilter(
   return true;
 }
 
-function compareScored(a: Opportunity, b: Opportunity): number {
+function compareScored(a: Opportunity, b: Opportunity, preferredCountry?: string): number {
   if (a.score === null && b.score !== null) return 1;
   if (a.score !== null && b.score === null) return -1;
   if (a.score !== null && b.score !== null && a.score !== b.score) {
     return b.score - a.score;
+  }
+  if (preferredCountry) {
+    const pref = preferredCountry.toUpperCase();
+    const aMatch = a.country.toUpperCase() === pref ? 0 : 1;
+    const bMatch = b.country.toUpperCase() === pref ? 0 : 1;
+    if (aMatch !== bMatch) {
+      return aMatch - bMatch;
+    }
   }
   if (a.reward !== b.reward) return b.reward - a.reward;
   if (a.createdAt !== b.createdAt) return b.createdAt.localeCompare(a.createdAt);
@@ -126,7 +134,7 @@ function compareScored(a: Opportunity, b: Opportunity): number {
 }
 
 /**
- * Opportunity Engine read path: loads everything, computes v1 scores
+ * Opportunity Engine read path: loads everything, computes v2 scores
  * on read (the stored column is only a snapshot), filters, and sorts
  * best-first with unscored items last.
  */
@@ -135,10 +143,13 @@ export function searchOpportunities(
   filter: OpportunityFilter = {},
 ): Opportunity[] {
   const nowMs = parseInstant(filter.now);
+  const preferredCountry = filter.preferredCountry?.trim()
+    ? filter.preferredCountry.trim().toUpperCase()
+    : undefined;
   return listAllOpportunities(db)
     .map(withScore)
     .filter((opportunity) => matchesFilter(opportunity, filter, nowMs))
-    .sort(compareScored);
+    .sort((a, b) => compareScored(a, b, preferredCountry));
 }
 
 /** Sets status (open/completed/ignored/favorite); undefined when the id is unknown. */

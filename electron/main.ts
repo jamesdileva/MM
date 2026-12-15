@@ -44,7 +44,14 @@ function sanitizeOpportunityFilter(value: unknown): OpportunityFilter {
   }
   const raw = value as Record<string, unknown>;
   const filter: OpportunityFilter = {};
-  const stringKeys = ['keyword', 'category', 'source', 'country', 'expiresBefore'] as const;
+  const stringKeys = [
+    'keyword',
+    'category',
+    'source',
+    'country',
+    'expiresBefore',
+    'preferredCountry',
+  ] as const;
   for (const key of stringKeys) {
     if (typeof raw[key] === 'string') {
       filter[key] = raw[key];

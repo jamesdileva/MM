@@ -37,7 +37,10 @@ export function useOpportunities(filter: OpportunityFilter) {
         const parsedFilter = JSON.parse(filterKey) as OpportunityFilter;
         const [feed, openItems, allItems] = await Promise.all([
           bridge.searchOpportunities(parsedFilter),
-          bridge.searchOpportunities({ status: 'open' }),
+          bridge.searchOpportunities({
+            status: 'open',
+            preferredCountry: parsedFilter.preferredCountry,
+          }),
           bridge.searchOpportunities({}),
         ]);
         if (!isCancelled()) {

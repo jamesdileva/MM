@@ -125,6 +125,9 @@ export default function App() {
       .then((loaded) => {
         if (!cancelled) {
           setSettings(loaded);
+          if (loaded.country) {
+            setFilter((prev) => ({ ...prev, preferredCountry: loaded.country }));
+          }
         }
       })
       .catch(() => undefined);
@@ -208,6 +211,17 @@ export default function App() {
     const bridge = window.moneyOS;
     const next = { ...settings, [key]: value } as AppSettings;
     setSettings(next);
+    if (key === 'country' && typeof value === 'string') {
+      setFilter((prev) => {
+        const updated = { ...prev };
+        if (value) {
+          updated.preferredCountry = value;
+        } else {
+          delete updated.preferredCountry;
+        }
+        return updated;
+      });
+    }
     if (!bridge) {
       return;
     }
@@ -345,7 +359,7 @@ export default function App() {
           <div className={styles.sectionsGrid}>
             <Section
               title="Today's Best"
-              items={topByScore(openItems)}
+              items={topByScore(openItems, 5, settings.country || undefined)}
               selectedId={selectedId}
               onSelect={(o) => setSelectedId(o.id)}
               currency={settings.currency}

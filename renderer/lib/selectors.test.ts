@@ -97,6 +97,13 @@ describe('dashboard selectors', () => {
     expect(sorted[sorted.length - 1].id).toBe('mystery');
   });
 
+  it('topByScore honors the country preference as a tiebreak', () => {
+    const us = sample({ id: 'us', title: 'US deal', country: 'US', score: 2 });
+    const ca = sample({ id: 'ca', title: 'CA deal', country: 'CA', score: 2 });
+    expect(topByScore([us, ca], 5, 'CA').map((o) => o.id)).toEqual(['ca', 'us']);
+    expect(topByScore([us, ca], 5, 'CA')).toHaveLength(2);
+  });
+
   it('computeStats counts statuses, scores, potential, and near expiries', () => {
     const stats = computeStats(all, NOW);
     expect(stats.open).toBe(3);

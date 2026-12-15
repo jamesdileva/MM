@@ -157,6 +157,34 @@ describe('Opportunity Engine', () => {
     expect(setOpportunityStatus(db, 'no-such-id', 'ignored')).toBeUndefined();
   });
 
+  it('preferredCountry breaks score ties without filtering anything out', () => {
+    insert(db, {
+      title: 'Tie US item',
+      reward: 100,
+      estimatedMinutes: 20,
+      difficulty: 2,
+      risk: 1,
+      country: 'US',
+      source: 'seed',
+    });
+    insert(db, {
+      title: 'Tie CA item',
+      reward: 100,
+      estimatedMinutes: 20,
+      difficulty: 2,
+      risk: 1,
+      country: 'CA',
+      source: 'seed',
+    });
+    const preferred = searchOpportunities(db, {
+      keyword: 'Tie',
+      preferredCountry: 'CA',
+      now: NOW,
+    });
+    expect(preferred.map((o) => o.title)).toEqual(['Tie CA item', 'Tie US item']);
+    expect(preferred[0].score).toBeCloseTo(preferred[1].score as number);
+  });
+
   it('rescoreAll persists snapshots once, then reports no changes', () => {
     const summary = rescoreAll(db, { now: () => NOW });
     expect(summary).toEqual({ scored: 3, unscored: 1, updated: 3 });
