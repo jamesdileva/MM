@@ -11,7 +11,7 @@ import { loadOpportunities, type LoadSummary } from './seed';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const GENERIC_TOKENS = new Set([
+export const GENERIC_TOKENS = new Set([
   'example',
   'sample',
   'offer',

@@ -47,6 +47,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Sprint 28 planning: knowledge graph + learning center
+
+- **Why:** 154 items across 13 sources/categories form an implicit map nobody can see; making connections explicit turns the corpus into navigable knowledge and teaches the concepts behind the numbers.
+- **Decision:** Deterministic entity graph computed on read from existing rows (categories, sources, tags, watch symbols via Sprint 24 keyword matching, frequent title tokens) with per-item co-occurrence edges; node budget prioritizes categories/sources then tags/symbols/tokens. Explorer is list-based selection (related entities + opportunities), no graph-rendering dependency. Lessons are versioned static content in `shared/` (scoring, settlements safety, rebates, D7 automation ethics, dividend basics).
+- **Alternatives considered:** Graph database/embeddings (operational weight + opacity for zero benefit at this scale); external wiki/content APIs (network dependency for static text); canvas force-layout (pretty but unreadable/accessibility-poor vs lists).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 29 assistant can answer over this same entity index (entity → opportunities is already the explorer query).
+
 ## 2026-12-15 — Sprint 27: income ledger
 
 - **Outcome:** ✅ Done — `income_entries` (migration v11), service (add/list/delete, summary with month + category buckets, record-from-completed with zero-reward rejection), validated IPC, Income panel (this-month/all-time totals, add form), DetailsPanel "Record income" for completed items. Verified: 186/186 tests; CDP live add→render→delete round-trip on the real DB (schema v11 applied, 154 items intact).
