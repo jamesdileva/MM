@@ -474,6 +474,49 @@ describe('Money OS dashboard', () => {
     );
   });
 
+  it('renders marketplace profit and adds a watch through the bridge', async () => {
+    const watched = {
+      id: 'm1',
+      title: 'Retro console',
+      platform: 'ebay' as const,
+      url: '',
+      askingPrice: 100,
+      marketPrice: 200,
+      buyShipping: 10,
+      sellShipping: 5,
+      feePercent: 13.6,
+      fixedFee: 0.4,
+      otherCosts: 0,
+      expiresAt: null,
+      status: 'watching' as const,
+      notes: '',
+      createdAt: '2026-12-13T00:00:00.000Z',
+      updatedAt: '2026-12-13T00:00:00.000Z',
+    };
+    const createMarketplaceItem = vi.fn(async () => watched);
+    installBridge({
+      listMarketplaceItems: async () => [watched],
+      createMarketplaceItem,
+    });
+    render(<App />);
+
+    const panel = await screen.findByLabelText('Marketplace watchlist');
+    expect(within(panel).getByText(/Net \$57\.40/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Listing title'), {
+      target: { value: 'Another console' },
+    });
+    fireEvent.change(screen.getByLabelText(/Asking price/), {
+      target: { value: '80' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Add watch' }));
+    await waitFor(() =>
+      expect(createMarketplaceItem).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Another console', askingPrice: 80, platform: 'ebay' }),
+      ),
+    );
+  });
+
   it('shows bridge-missing fallback outside Electron', async () => {
     render(<App />);
     expect(await screen.findByText(/Database bridge unavailable/)).toBeTruthy();

@@ -3,6 +3,11 @@ import type { OpportunityFilter } from '../shared/ipc';
 import type { SchedulerStatus, ScraperSourceStatus } from '../shared/scraper';
 import type { AnalyticsSummary } from '../shared/analytics';
 import type { ContentCandidate, TrendsSummary } from '../shared/content';
+import type {
+  CreateMarketplaceItemPayload,
+  UpdateMarketplacePricesPayload,
+} from '../shared/ipc';
+import type { MarketplaceItem, MarketplaceStatus } from '../shared/marketplace';
 import type { PossibleDuplicatePair, RecommendationsSummary } from '../shared/recommendations';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
 import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
@@ -12,6 +17,7 @@ import OpportunityCard from './components/OpportunityCard';
 import AnalyticsPanel from './components/AnalyticsPanel';
 import RecommendationsPanel from './components/RecommendationsPanel';
 import TrendsPanel from './components/TrendsPanel';
+import MarketplacePanel from './components/MarketplacePanel';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
 import { useOpportunities } from './hooks/useOpportunities';
@@ -101,6 +107,7 @@ export default function App() {
   const [possibleDuplicates, setPossibleDuplicates] = useState<PossibleDuplicatePair[]>([]);
   const [trendsSummary, setTrendsSummary] = useState<TrendsSummary | null>(null);
   const [addedCandidateKeys, setAddedCandidateKeys] = useState<string[]>([]);
+  const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
 
   const { feed, openItems, allItems, loading, error, reload } = useOpportunities(filter);
 
@@ -117,6 +124,7 @@ export default function App() {
         loadedRecs,
         loadedDuplicates,
         loadedTrends,
+        loadedMarketplace,
       ] = await Promise.all([
         bridge.listScrapers(),
         bridge.getSchedulerStatus(),
@@ -124,6 +132,7 @@ export default function App() {
         bridge.getRecommendations(),
         bridge.listPossibleDuplicates(),
         bridge.getTrends(),
+        bridge.listMarketplaceItems(),
       ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
@@ -131,6 +140,7 @@ export default function App() {
       setRecommendationsSummary(loadedRecs);
       setPossibleDuplicates(loadedDuplicates);
       setTrendsSummary(loadedTrends);
+      setMarketplaceItems(loadedMarketplace);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
     }
@@ -358,6 +368,58 @@ export default function App() {
     }
   }
 
+  async function handleCreateMarketplaceItem(
+    input: CreateMarketplaceItemPayload,
+  ): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.createMarketplaceItem(input);
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleUpdateMarketplaceStatus(
+    id: string,
+    status: MarketplaceStatus,
+  ): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.updateMarketplaceStatus(id, status);
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleUpdateMarketplacePrices(
+    id: string,
+    patch: UpdateMarketplacePricesPayload,
+  ): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.updateMarketplacePrices(id, patch);
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleDeleteMarketplaceItem(id: string): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.deleteMarketplaceItem(id);
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function handleExportBackup(): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
@@ -503,6 +565,16 @@ export default function App() {
         addedKeys={addedCandidateKeys}
         onAddCandidate={handleAddCandidate}
         disabled={status.state !== 'ready'}
+      />
+
+      <MarketplacePanel
+        items={marketplaceItems}
+        currency={settings.currency}
+        disabled={status.state !== 'ready'}
+        onCreate={handleCreateMarketplaceItem}
+        onUpdateStatus={handleUpdateMarketplaceStatus}
+        onUpdatePrices={handleUpdateMarketplacePrices}
+        onDelete={handleDeleteMarketplaceItem}
       />
 
       <FilterBar
