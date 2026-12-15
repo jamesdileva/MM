@@ -34,6 +34,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 6 planning: upgrades + scheduler foundation
+
+- **Why:** Electron 37/Vitest 3 carry the known audit residual, and the frequency setting is still a placeholder. Both block trustworthy Phase 2 source work.
+- **Decision:** Upgrade in isolated, separately-verified steps — Vitest 5.1.2 first, then Electron toward latest (45.7.0 at kickoff; @electron/rebuild 4.2.1, better-sqlite3 bumped if its prebuilds require it), falling back only on evidenced rebuild/launch failure. Then source registry (all scrapers defined once, per-source enabled setting) + scheduler (pure due-calculation; main timer; run-on-launch-if-due from `scraper_logs`; no overlaps; manual default unchanged; manual IPC and scheduled runs share one guarded path).
+- **Parked idea (user, 2026-12-14):** free-games notifications (Epic Games free promotions, Steam specials/free weekends). Recorded as a Sprint 8/9 source candidate only — storefront collection terms differ per store and need individual D7 reviews; official RSS/API surfaces preferred over page scraping. No Sprint 6 work.
+- **Outcome:** ✅ Done — Vitest 5.1.2 first (88/88 green immediately, jsdom env unchanged), then Electron 45.7.0 + @electron/rebuild 4.2.1 + better-sqlite3 13.2.0 (kept in runtime dependencies after an npm misfile into devDependencies was caught and fixed); native rebuild and CDP dashboard launch pass on Electron 45. Audit 6→1: sole residual is `tar` (high) transitive via @electron/rebuild→node-gyp@12 — dev/build-time only, non-force `npm audit fix` cannot move it; revisit when node-gyp/rebuild releases allow. Registry + per-source enable setting + RefreshScheduler (pure due math, overlap join, run-on-launch-if-due, manual default) wired so manual IPC and scheduled runs share one guarded path; frequency changes reschedule live. Verified live: manual mode produces no startup run; manual refresh clicks fetch 20 / insert 0 (idempotent).
+- **Commits:** `504de2b` Vitest 5, `bceb04b` Electron 45, `c78c602` registry+scheduler, `3154c5a` main wiring
+- **Lesson / follow-up:** Major upgrades land one at a time with the full suite + CDP launch between them — never bundle Electron+Vitest in one commit. Free-games (Epic/Steam) idea stays parked for the Sprint 8/9 source discussion with per-store D7 reviews. Next: Sprint 7 notifications.
+
 ## 2026-12-14 — Phase 2 planning: Sprints 6–11
 
 - **Why:** `v0.1.0` shipped Phase 1; architecture Phase 2 (10+ sources, notifications, background updates, dedup/scoring v2) was a parking-lot row. This entry converts it into scoped sprints with gates, per the roadmap rule (amend roadmap + worklog before new-phase work).
