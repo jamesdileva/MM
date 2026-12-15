@@ -26,9 +26,23 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 | D4 | License | e.g. MIT vs proprietary/all-rights-reserved | Before first public release |
 | D5 | Test runner + lint/format | **Resolved (Sprint 0): Vitest + ESLint (flat config, `.mjs`) + Prettier**, all project-local | Done |
 | D6 | Folder naming | **Resolved (Sprint 0): repo root is the project root** (architecture's `money-os/` is the same folder) | Done |
-| D7 | Driver-in-loop automation scope (deferred) | Tentative: aids/guides/pre-fills with the user as driver/submitter; ToS safety judged per source. Full participation automation rejected for now (contradicts `architecture.md:13`). See entry below | Discuss before Sprint 3/4 scraper+UI work |
+| D7 | Driver-in-loop automation scope | **Resolved (2026-12-14): green/yellow/red policy below** — automate discovery+guidance, human executes participation; per-source robots+ToS review before allowlisting. Sprint 3 pilot: Federal Register API/RSS (agency-filtered) | Done |
 
 ---
+
+## 2026-12-14 — D7 resolved: automation policy + Sprint 3 pilot source
+
+- **Why:** Before any scraper work, define what Money OS may automate ("does it for us, we are the driver") without abusing ToS.
+- **Decision — the line:** *Automate discovery + guidance; the human executes participation.*
+  - **Green (build freely):** fetch public RSS/APIs/robots-allowed pages; change-detection, dedup/score/alerts (Sprints 1–2); deep links to official pages; checklists from public requirements; local worksheet the user transcribes; copy-packet to clipboard; local status tracking; facts stored in our own words + canonical link.
+  - **Yellow (per-source worklog review first; ambiguous ⇒ no):** static promo HTML where robots *and* ToS both allow automated collection; browser assists that stop before submit; aggregator RSS/API (prefer primary source).
+  - **Red (never):** account creation, claim/submit/complete tasks, purchases; captcha/bot-evasion (UA spoofing, proxies, fingerprint stealth); logged-in/paywalled/geo-restricted access; ignoring robots/crawl-delay; rapid/retry-storm fetching; storing site credentials; wholesale copying of page content/images.
+- **Decision — Sprint 3 pilot:** government feed/API first. **Federal Register** official API/RSS (`/api/v1/documents.rss`, agency filter; IRS agency id 254 via `/api/v1/agencies`; no key required) behind the scraper interface, manual refresh only. EnergyStar curated rebate pages next; bank/card promo scraping last (highest ToS variance). Per-source protocol is Sprint 3 scope: fetch/parse robots.txt per host (cached TTL), honest `MoneyOS/0.1` UA, allowlist only (no generic crawling), rate ≥ crawl-delay, conditional GET, stop on 403/429/captcha, public GET only, fixture tests (never live), per-source kill switch + fetch logging, robots/ToS note recorded here before enabling.
+- **Verified 2026-12-14 (live checks):** USA.gov robots allows broadly with `Crawl-delay: 10`; IRS.gov allows public pages (search/login/downloads disallowed) **but has no RSS feed** (HTML index only — earlier "IRS RSS" assumption corrected); Energy.gov/EnergyStar generic-allow public pages (EnergyStar also blocks named AI bots e.g. ClaudeBot — per-source UA rules are real); CFPB broadly allows; FTC has no robots.txt; Microsoft broadly allows info pages (Rewards participation stays red). Guessed FTC/DOL feed URLs failed (404/403) — **lesson: verify every feed live with our UA at Sprint 3 kickoff; never hardcode stale third-party feed lists.**
+- **Alternatives considered:** Full participation automation (rejected — ToS/ban risk, contradicts `architecture.md:13`); bank/card promo page pilot (deferred — ToS variance); IRS Newsroom RSS (does not exist).
+- **Outcome:** Policy approved by user 2026-12-14; D7 resolved; Sprint 3 scope refined in `sprint-roadmap.md`. No scraper code yet.
+- **Commits:** _pending — this docs commit_
+- **Lesson / follow-up:** Robots-allowed ≠ ToS-allowed; honor both, and re-verify per source. FR documents will often have unspecified reward (score stays null) — honest data over invented scores.
 
 ## 2026-12-14 — Sprint 2 planning: scoring, engine, search — and the blank-window bug
 

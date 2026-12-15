@@ -55,7 +55,7 @@ Maps `architecture.md` Phase 1 (Foundation) into sprints. Phases 2–7 stay as a
 
 ## Sprint 3 — Scraper Engine v1 + manual refresh
 **Goal:** One real public source scraped end-to-end into normalized, deduplicated storage.
-- **In:** Scraper interface (new scraper ≠ UI/DB changes); one public promotion page per architecture Phase 1 (respect robots/ToS, rate-limit, clear UA); RSS/API parsing path if the chosen source offers it; error handling + `scraper_logs` (future table — add now only if trivial, else log to console + worklog); Manual Refresh trigger (scheduler Phase 1 = manual only).
+- **In:** Scraper interface (new scraper ≠ UI/DB changes); **pilot = Federal Register API/RSS agency-filtered (IRS/Treasury), allowlisted after live robots/ToS verification per worklog D7 protocol** (robots parsing+cache, honest UA, rate-limit ≥ crawl-delay, conditional GET, stop-on-403/429, public GET only); RSS/API fixture parser path; error handling + `scraper_logs` (future table — add now only if trivial, else log to console + worklog); Manual Refresh trigger (scheduler Phase 1 = manual only). Note: FR docs often have unspecified reward — score stays null, never invented.
 - **Out:** Headless browser; 10+ sources (that's Phase 2); background/hourly scheduling.
 - **Acceptance:** Fixture-based parser tests (saved HTML/feed → expected Opportunities); live run is manual-only and idempotent (re-run inserts 0 dupes); failures surface visibly, never crash the app.
 - **Status:** Not started

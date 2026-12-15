@@ -13,7 +13,7 @@ Applies to anyone/anything editing this repo. Read this + `architecture.md` befo
 ## Non-negotiable product/architecture constraints
 
 - **Local-first:** no accounts, no cloud backend, no required subscription, no telemetry-by-default. SQLite only; user owns all data.
-- **Legitimate discovery only:** Money OS surfaces/scores opportunities. Never build automation that participates in promotions on the user's behalf or bypasses platform rules/ToS.
+- **Legitimate discovery only:** Money OS surfaces/scores opportunities. Never build automation that participates in promotions on the user's behalf or bypasses platform rules/ToS. Automation scope = `worklog.md` D7 (green/yellow/red): discovery+guidance automated, participation always by the user; every source needs a recorded robots+ToS review before allowlisting.
 - **Modular boundaries:**
   - Adding a scraper must not require changing the UI.
   - Adding/changing a scoring algorithm must not require changing the database schema.
