@@ -8,6 +8,7 @@ export const DbPingChannel = 'db:ping';
 export const OpportunitiesListChannel = 'opportunities:list';
 export const OpportunitiesSearchChannel = 'opportunities:search';
 export const OpportunitiesSetStatusChannel = 'opportunities:set-status';
+export const OpportunitiesSetProbabilityChannel = 'opportunities:set-probability';
 export const ScrapersRunChannel = 'scrapers:run';
 export const ScrapersListChannel = 'scrapers:list';
 export const ScrapersSetEnabledChannel = 'scrapers:set-enabled';
@@ -75,6 +76,10 @@ export interface MoneyOSBridge {
   listOpportunities: () => Promise<Opportunity[]>;
   searchOpportunities: (filter: OpportunityFilter) => Promise<Opportunity[]>;
   setOpportunityStatus: (id: string, status: OpportunityStatus) => Promise<Opportunity | null>;
+  setOpportunityProbability: (
+    id: string,
+    probability: number | null,
+  ) => Promise<Opportunity | null>;
   runScrapers: () => Promise<ScraperRunSummary[]>;
   listScrapers: () => Promise<ScraperSourceStatus[]>;
   setSourceEnabled: (id: string, enabled: boolean) => Promise<ScraperSourceStatus[]>;

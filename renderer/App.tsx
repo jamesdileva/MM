@@ -9,7 +9,7 @@ import OpportunityCard from './components/OpportunityCard';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
 import { useOpportunities } from './hooks/useOpportunities';
-import { formatReward } from './lib/format';
+import { formatMoneyAmount, formatReward } from './lib/format';
 import {
   computeStats,
   expiringSoon,
@@ -212,6 +212,23 @@ export default function App() {
     }
   }
 
+  async function handleProbabilityChange(
+    id: string,
+    probability: number | null,
+  ): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) {
+      return;
+    }
+    setActionError(null);
+    try {
+      await bridge.setOpportunityProbability(id, probability);
+      await reload();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function handleRefresh() {
     const bridge = window.moneyOS;
     if (!bridge || refreshing) {
@@ -401,6 +418,14 @@ export default function App() {
           <span className={styles.statValue}>{stats.expiringSoon}</span>
           <span className={styles.statLabel}>Expiring ≤7 days</span>
         </div>
+        <div className={styles.stat}>
+          <span className={styles.statValue}>
+            {stats.avgHourlyValue > 0
+              ? `${formatMoneyAmount(stats.avgHourlyValue, settings.currency)}/hr`
+              : '—'}
+          </span>
+          <span className={styles.statLabel}>Avg est. hourly</span>
+        </div>
       </section>
 
       <FilterBar
@@ -487,6 +512,7 @@ export default function App() {
             opportunity={selected}
             onClose={() => setSelectedId(null)}
             onStatusChange={handleStatusChange}
+            onProbabilityChange={handleProbabilityChange}
             currency={settings.currency}
           />
         ) : null}

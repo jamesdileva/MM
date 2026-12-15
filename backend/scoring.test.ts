@@ -97,10 +97,10 @@ describe('per-item probability override + hourly value', () => {
 
   it('expectedHourlyValue probability-weights reward over hours', () => {
     expect(
-      expectedHourlyValue({ reward: 100, estimatedMinutes: 20, difficulty: 2, category: 'Cashback' }),
+      expectedHourlyValue({ reward: 100, estimatedMinutes: 20, category: 'Cashback' }),
     ).toBeCloseTo(270);
-    expect(expectedHourlyValue({ reward: 0, estimatedMinutes: 20, difficulty: 1 })).toBeNull();
-    expect(expectedHourlyValue({ reward: 10, estimatedMinutes: 0, difficulty: 1 })).toBeNull();
+    expect(expectedHourlyValue({ reward: 0, estimatedMinutes: 20 })).toBeNull();
+    expect(expectedHourlyValue({ reward: 10, estimatedMinutes: 0 })).toBeNull();
   });
 });
 

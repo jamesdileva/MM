@@ -2,6 +2,7 @@ import type { Opportunity, OpportunityStatus } from '../../shared/opportunity';
 import {
   formatDate,
   formatExpiration,
+  formatHourlyValue,
   formatLevel,
   formatMinutes,
   formatReward,
@@ -14,6 +15,7 @@ interface DetailsPanelProps {
   opportunity: Opportunity;
   onClose: () => void;
   onStatusChange?: (id: string, status: OpportunityStatus) => void;
+  onProbabilityChange?: (id: string, probability: number | null) => void;
   currency?: string;
 }
 
@@ -30,6 +32,7 @@ export default function DetailsPanel({
   opportunity,
   onClose,
   onStatusChange,
+  onProbabilityChange,
   currency = 'USD',
 }: DetailsPanelProps) {
   return (
@@ -52,6 +55,15 @@ export default function DetailsPanel({
           value={`${formatReward(opportunity, currency)} (${opportunity.rewardType})`}
         />
         <Row label="Score" value={formatScore(opportunity.score)} />
+        <Row
+          label="Probability"
+          value={
+            opportunity.probability === null
+              ? 'Auto (category prior)'
+              : `${Math.round(opportunity.probability * 100)}% (yours)`
+          }
+        />
+        <Row label="Est. hourly value" value={formatHourlyValue(opportunity, currency)} />
         <Row label="Time required" value={formatMinutes(opportunity.estimatedMinutes)} />
         <Row label="Difficulty" value={formatLevel(opportunity.difficulty)} />
         <Row label="Risk" value={formatLevel(opportunity.risk)} />
@@ -65,6 +77,28 @@ export default function DetailsPanel({
         <Row label="Found" value={formatDate(opportunity.createdAt)} />
         <Row label="Updated" value={formatDate(opportunity.updatedAt)} />
       </dl>
+      {onProbabilityChange ? (
+        <label className={styles.probabilityField} htmlFor="details-probability">
+          <span>Your probability</span>
+          <select
+            id="details-probability"
+            value={opportunity.probability === null ? '' : String(opportunity.probability)}
+            onChange={(e) =>
+              onProbabilityChange(
+                opportunity.id,
+                e.target.value === '' ? null : Number(e.target.value),
+              )
+            }
+          >
+            <option value="">Auto (category prior)</option>
+            <option value="0.25">25%</option>
+            <option value="0.5">50%</option>
+            <option value="0.75">75%</option>
+            <option value="0.9">90%</option>
+            <option value="1">100%</option>
+          </select>
+        </label>
+      ) : null}
       {opportunity.url ? (
         <a className={styles.sourceLink} href={opportunity.url} target="_blank" rel="noreferrer">
           Open official page

@@ -1,4 +1,5 @@
 import type { Opportunity } from '../../shared/opportunity';
+import { expectedHourlyValue } from '../../shared/scoring';
 import { daysUntilExpiration } from './format';
 
 export type DashboardSort = 'score' | 'reward' | 'quickest' | 'newest' | 'expiring';
@@ -114,6 +115,8 @@ export interface DashboardStats {
   scored: number;
   potentialReward: number;
   expiringSoon: number;
+  /** Mean expected $/hour over open items with a computable hourly value (0 = none). */
+  avgHourlyValue: number;
 }
 
 export function computeStats(
@@ -128,18 +131,29 @@ export function computeStats(
     scored: 0,
     potentialReward: 0,
     expiringSoon: 0,
+    avgHourlyValue: 0,
   };
+  let hourlySum = 0;
+  let hourlyCount = 0;
   for (const item of items) {
     if (item.status === 'open') stats.open += 1;
     if (item.status === 'completed') stats.completed += 1;
     if (item.status === 'ignored') stats.ignored += 1;
     if (item.status === 'favorite') stats.favorites += 1;
     if (item.score !== null) stats.scored += 1;
-    if (item.status === 'open') stats.potentialReward += item.reward;
+    if (item.status === 'open') {
+      stats.potentialReward += item.reward;
+      const hourly = expectedHourlyValue(item);
+      if (hourly !== null) {
+        hourlySum += hourly;
+        hourlyCount += 1;
+      }
+    }
     const days = daysUntilExpiration(item.expiration, now);
     if (item.status === 'open' && days !== null && days >= 0 && days <= 7) {
       stats.expiringSoon += 1;
     }
   }
+  stats.avgHourlyValue = hourlyCount > 0 ? hourlySum / hourlyCount : 0;
   return stats;
 }

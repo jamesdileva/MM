@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   daysUntilExpiration,
   formatExpiration,
+  formatHourlyValue,
   formatLevel,
   formatMinutes,
   formatReward,
@@ -28,6 +29,15 @@ describe('formatReward', () => {
   it('honors the configured currency and falls back to USD for invalid codes', () => {
     expect(formatReward({ reward: 300, rewardType: 'cash' }, 'EUR')).toBe('€300');
     expect(formatReward({ reward: 300, rewardType: 'cash' }, '')).toBe('$300');
+  });
+});
+
+describe('formatHourlyValue', () => {
+  it('probability-weights hourly value and honors overrides', () => {
+    const base = { reward: 100, estimatedMinutes: 20, category: 'Cashback', probability: null };
+    expect(formatHourlyValue(base)).toBe('$270/hr');
+    expect(formatHourlyValue({ ...base, probability: 0.25 })).toBe('$75/hr');
+    expect(formatHourlyValue({ ...base, estimatedMinutes: 0 })).toBe('—');
   });
 });
 

@@ -1,6 +1,7 @@
 import type { Opportunity, OpportunityStatus } from '../../shared/opportunity';
 import {
   formatExpiration,
+  formatHourlyValue,
   formatLevel,
   formatMinutes,
   formatReward,
@@ -62,6 +63,7 @@ export default function OpportunityCard({
       <div className={styles.metaRow}>
         <span className={styles.reward}>{formatReward(opportunity, currency)}</span>
         <span className={styles.pill}>Score {formatScore(opportunity.score)}</span>
+        <span className={styles.pill}>~{formatHourlyValue(opportunity, currency)}</span>
         <span className={styles.pill}>{opportunity.category}</span>
         <span className={styles.pill}>{opportunity.source}</span>
         <span className={styles.pill}>{opportunity.status}</span>

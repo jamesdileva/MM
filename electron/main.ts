@@ -2,7 +2,12 @@ import { app, BrowserWindow, dialog, ipcMain, Notification, shell } from 'electr
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { getSchemaVersion, initializeDatabase } from '../backend/database';
-import { rescoreAll, searchOpportunities, setOpportunityStatus } from '../backend/engine';
+import {
+  rescoreAll,
+  searchOpportunities,
+  setOpportunityProbability,
+  setOpportunityStatus,
+} from '../backend/engine';
 import { listAllOpportunities, listOpportunities } from '../backend/opportunities';
 import { notifyAfterRun, type AlertCandidate } from '../backend/notifications';
 import { loadSeedOpportunities } from '../backend/seed';
@@ -25,6 +30,7 @@ import {
   OpportunitiesListChannel,
   OpportunitiesSearchChannel,
   OpportunitiesSetStatusChannel,
+  OpportunitiesSetProbabilityChannel,
   ScrapersRunChannel,
   ScrapersListChannel,
   ScrapersSetEnabledChannel,
@@ -209,6 +215,25 @@ app.whenReady().then(() => {
     }
     return setOpportunityStatus(db, id, sanitizeStatus(status)) ?? null;
   });
+
+  ipcMain.handle(
+    OpportunitiesSetProbabilityChannel,
+    (_event, id: unknown, probability: unknown) => {
+      if (!db || typeof id !== 'string' || id === '' || id.length > 200) {
+        return null;
+      }
+      if (
+        probability !== null &&
+        (typeof probability !== 'number' ||
+          !Number.isFinite(probability) ||
+          probability <= 0 ||
+          probability > 1)
+      ) {
+        throw new Error(`Invalid probability: ${String(probability)}`);
+      }
+      return setOpportunityProbability(db, id, probability) ?? null;
+    },
+  );
 
   // Manual-refresh scrapers (D7 allowlist: Federal Register pilot).
   // Robots policy is fetched through a plain GET; the API call itself

@@ -104,6 +104,7 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     listOpportunities: async () => dataset,
     searchOpportunities,
     setOpportunityStatus,
+    setOpportunityProbability: async () => null,
     runScrapers,
     getSettings: async () => ({
       theme: 'dark',
@@ -182,6 +183,19 @@ describe('Money OS dashboard', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Close details' }));
     await waitFor(() => expect(screen.queryByText('Everyday card bonus description')).toBeNull());
+  });
+
+  it('sets a per-item probability from the details panel', async () => {
+    const setOpportunityProbability = vi.fn(async () => null);
+    installBridge({ setOpportunityProbability });
+    render(<App />);
+    const titleButtons = await screen.findAllByRole('button', { name: 'Quick card cashback' });
+    fireEvent.click(titleButtons[0]);
+    const select = await screen.findByLabelText('Your probability');
+    fireEvent.change(select, { target: { value: '0.25' } });
+    await waitFor(() =>
+      expect(setOpportunityProbability).toHaveBeenCalledWith('quick', 0.25),
+    );
   });
 
   it('changes status through the bridge and reloads', async () => {

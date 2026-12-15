@@ -112,5 +112,7 @@ describe('dashboard selectors', () => {
     expect(stats.scored).toBe(3);
     expect(stats.potentialReward).toBe(410);
     expect(stats.expiringSoon).toBe(1);
+    // Open hourly values: quick (100×.9)/(1/3h)=270, big (300×.9)/2h=135; mystery null, done excluded.
+    expect(stats.avgHourlyValue).toBeCloseTo(202.5);
   });
 });

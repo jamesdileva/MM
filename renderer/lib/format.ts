@@ -1,4 +1,5 @@
 import type { Opportunity } from '../../shared/opportunity';
+import { expectedHourlyValue } from '../../shared/scoring';
 
 function formatCurrency(amount: number, currency = 'USD'): string {
   const fractionDigits = Number.isInteger(amount) ? 0 : 2;
@@ -34,6 +35,18 @@ export function formatReward(
     return `${opportunity.reward} pts`;
   }
   return formatCurrency(opportunity.reward, currency);
+}
+
+export function formatMoneyAmount(amount: number, currency = 'USD'): string {
+  return formatCurrency(amount, currency);
+}
+
+export function formatHourlyValue(
+  opportunity: Pick<Opportunity, 'reward' | 'estimatedMinutes' | 'category' | 'probability'>,
+  currency = 'USD',
+): string {
+  const hourly = expectedHourlyValue(opportunity);
+  return hourly === null ? '—' : `${formatCurrency(hourly, currency)}/hr`;
 }
 
 export function formatMinutes(minutes: number): string {

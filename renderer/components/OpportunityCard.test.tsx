@@ -33,6 +33,7 @@ describe('OpportunityCard', () => {
     render(<OpportunityCard opportunity={sample} onSelect={() => undefined} />);
     expect(screen.getByText('$100')).toBeTruthy();
     expect(screen.getByText('Score 2.50')).toBeTruthy();
+    expect(screen.getByText('~$270/hr')).toBeTruthy();
     expect(screen.getByText('20 min')).toBeTruthy();
     expect(screen.getByText('2/5')).toBeTruthy();
   });

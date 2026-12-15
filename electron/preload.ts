@@ -7,6 +7,7 @@ import {
   OpportunitiesListChannel,
   OpportunitiesSearchChannel,
   OpportunitiesSetStatusChannel,
+  OpportunitiesSetProbabilityChannel,
   ScrapersRunChannel,
   ScrapersListChannel,
   ScrapersSetEnabledChannel,
@@ -22,6 +23,8 @@ const bridge: MoneyOSBridge = {
   searchOpportunities: (filter) => ipcRenderer.invoke(OpportunitiesSearchChannel, filter),
   setOpportunityStatus: (id, status) =>
     ipcRenderer.invoke(OpportunitiesSetStatusChannel, id, status),
+  setOpportunityProbability: (id, probability) =>
+    ipcRenderer.invoke(OpportunitiesSetProbabilityChannel, id, probability),
   runScrapers: () => ipcRenderer.invoke(ScrapersRunChannel),
   listScrapers: () => ipcRenderer.invoke(ScrapersListChannel),
   setSourceEnabled: (id, enabled) => ipcRenderer.invoke(ScrapersSetEnabledChannel, id, enabled),

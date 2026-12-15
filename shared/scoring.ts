@@ -84,7 +84,9 @@ export function scoreOpportunity(input: ScoreInput): number | null {
 }
 
 /** Expected $/hour: probability-weighted reward over estimated hours. */
-export function expectedHourlyValue(input: ScoreInput): number | null {
+export function expectedHourlyValue(
+  input: Pick<ScoreInput, 'reward' | 'estimatedMinutes' | 'category' | 'probability'>,
+): number | null {
   const { reward, estimatedMinutes } = input;
   if (!Number.isFinite(reward) || reward <= 0) {
     return null;

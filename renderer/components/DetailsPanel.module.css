@@ -61,6 +61,24 @@
   font-weight: 600;
 }
 
+.probabilityField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.probabilityField select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
 .noLink {
   color: var(--text-muted);
   font-size: 0.9rem;
