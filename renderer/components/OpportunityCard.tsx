@@ -13,6 +13,7 @@ interface OpportunityCardProps {
   onSelect: (opportunity: Opportunity) => void;
   onStatusChange?: (id: string, status: OpportunityStatus) => void;
   selected?: boolean;
+  currency?: string;
 }
 
 const STATUS_ACTIONS: { status: OpportunityStatus; label: string; hideWhen: OpportunityStatus }[] =
@@ -51,6 +52,7 @@ export default function OpportunityCard({
   onSelect,
   onStatusChange,
   selected = false,
+  currency = 'USD',
 }: OpportunityCardProps) {
   return (
     <article className={`${styles.card} ${selected ? styles.cardSelected : ''}`}>
@@ -58,7 +60,7 @@ export default function OpportunityCard({
         {opportunity.title}
       </button>
       <div className={styles.metaRow}>
-        <span className={styles.reward}>{formatReward(opportunity)}</span>
+        <span className={styles.reward}>{formatReward(opportunity, currency)}</span>
         <span className={styles.pill}>Score {formatScore(opportunity.score)}</span>
         <span className={styles.pill}>{opportunity.category}</span>
         <span className={styles.pill}>{opportunity.source}</span>

@@ -1,15 +1,28 @@
 import type { Opportunity } from '../../shared/opportunity';
 
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
+function formatCurrency(amount: number, currency = 'USD'): string {
+  const fractionDigits = Number.isInteger(amount) ? 0 : 2;
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  }
 }
 
-export function formatReward(opportunity: Pick<Opportunity, 'reward' | 'rewardType'>): string {
+export function formatReward(
+  opportunity: Pick<Opportunity, 'reward' | 'rewardType'>,
+  currency = 'USD',
+): string {
   const type = opportunity.rewardType.trim().toLowerCase();
   if (type === 'information' || type === 'none') {
     return 'Info only';
@@ -20,7 +33,7 @@ export function formatReward(opportunity: Pick<Opportunity, 'reward' | 'rewardTy
   if (type === 'points') {
     return `${opportunity.reward} pts`;
   }
-  return formatCurrency(opportunity.reward);
+  return formatCurrency(opportunity.reward, currency);
 }
 
 export function formatMinutes(minutes: number): string {

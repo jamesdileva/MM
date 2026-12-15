@@ -24,6 +24,11 @@ describe('formatReward', () => {
   it('reports unknown for zero rewards', () => {
     expect(formatReward({ reward: 0, rewardType: 'cash' })).toBe('Unknown');
   });
+
+  it('honors the configured currency and falls back to USD for invalid codes', () => {
+    expect(formatReward({ reward: 300, rewardType: 'cash' }, 'EUR')).toBe('€300');
+    expect(formatReward({ reward: 300, rewardType: 'cash' }, '')).toBe('$300');
+  });
 });
 
 describe('formatMinutes / formatLevel / formatScore', () => {

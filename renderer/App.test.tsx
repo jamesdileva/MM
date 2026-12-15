@@ -208,6 +208,32 @@ describe('Money OS dashboard', () => {
     expect(await screen.findByText(/Refreshed: fetched 3, inserted 2, duplicates 1/)).toBeTruthy();
   });
 
+  it('applies and persists a theme change', async () => {
+    const setSettings = vi.fn(async (partial: Partial<import('../shared/settings').AppSettings>) => ({
+      theme: 'dark' as const,
+      country: '',
+      currency: 'USD',
+      scraperFrequency: 'manual' as const,
+      ...partial,
+    }));
+    installBridge({ setSettings });
+    render(<App />);
+    const themeSelect = await screen.findByLabelText('Theme');
+    fireEvent.change(themeSelect, { target: { value: 'light' } });
+    await waitFor(() => expect(setSettings).toHaveBeenCalledWith({ theme: 'light' }));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('light'));
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('reports a database backup path from the settings panel', async () => {
+    installBridge({
+      exportDatabaseBackup: async () => ({ cancelled: false, path: 'C:\\backups\\money-os.db' }),
+    });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Backup database/ }));
+    expect(await screen.findByText(/Database backup saved to/)).toBeTruthy();
+  });
+
   it('shows bridge-missing fallback outside Electron', async () => {
     render(<App />);
     expect(await screen.findByText(/Database bridge unavailable/)).toBeTruthy();

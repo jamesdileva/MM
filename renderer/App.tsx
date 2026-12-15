@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { OpportunityFilter } from '../shared/ipc';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
+import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import DetailsPanel from './components/DetailsPanel';
 import FilterBar from './components/FilterBar';
 import OpportunityCard from './components/OpportunityCard';
+import SettingsPanel from './components/SettingsPanel';
 import { useOpportunities } from './hooks/useOpportunities';
 import { formatReward } from './lib/format';
 import {
@@ -42,11 +44,13 @@ function Section({
   items,
   selectedId,
   onSelect,
+  currency,
 }: {
   title: string;
   items: Opportunity[];
   selectedId: string | null;
   onSelect: (opportunity: Opportunity) => void;
+  currency: string;
 }) {
   return (
     <section className={styles.section} aria-label={title}>
@@ -61,6 +65,7 @@ function Section({
               opportunity={opportunity}
               onSelect={onSelect}
               selected={opportunity.id === selectedId}
+              currency={currency}
             />
           ))}
         </div>
@@ -77,6 +82,8 @@ export default function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshMessage, setRefreshMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [settings, setSettings] = useState<AppSettings>({ ...DEFAULT_SETTINGS });
+  const [dataMessage, setDataMessage] = useState<string | null>(null);
 
   const { feed, openItems, allItems, loading, error, reload } = useOpportunities(filter);
 
@@ -106,6 +113,29 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    const bridge = window.moneyOS;
+    if (!bridge) {
+      return;
+    }
+    let cancelled = false;
+    bridge
+      .getSettings()
+      .then((loaded) => {
+        if (!cancelled) {
+          setSettings(loaded);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme;
+  }, [settings.theme]);
 
   const stats = useMemo(() => computeStats(allItems), [allItems]);
   const categories = useMemo(
@@ -171,6 +201,67 @@ export default function App() {
     }
   }
 
+  async function handleSettingChange(key: keyof AppSettings, value: string): Promise<void> {
+    const bridge = window.moneyOS;
+    const next = { ...settings, [key]: value } as AppSettings;
+    setSettings(next);
+    if (!bridge) {
+      return;
+    }
+    try {
+      setSettings(await bridge.setSettings({ [key]: value } as Partial<AppSettings>));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleExportBackup(): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      const result = await bridge.exportDatabaseBackup();
+      setDataMessage(
+        result.cancelled ? 'Backup cancelled.' : `Database backup saved to ${result.path}`,
+      );
+    } catch (err) {
+      setDataMessage(`Backup failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function handleExportJson(): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      const result = await bridge.exportOpportunitiesJson();
+      setDataMessage(
+        result.cancelled
+          ? 'Export cancelled.'
+          : `Exported ${result.exported ?? 0} opportunities to ${result.path}`,
+      );
+    } catch (err) {
+      setDataMessage(`Export failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function handleImportJson(): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      const result = await bridge.importOpportunitiesJson();
+      if (result.cancelled) {
+        setDataMessage('Import cancelled.');
+        return;
+      }
+      setDataMessage(
+        `Imported: inserted ${result.inserted ?? 0}, duplicates ${result.duplicates ?? 0}, ` +
+          `failures ${result.failures?.length ?? 0}.`,
+      );
+      await reload();
+    } catch (err) {
+      setDataMessage(`Import failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
   const completedItems = useMemo(
     () => recentlyAdded(allItems.filter((o) => o.status === 'completed')),
     [allItems],
@@ -181,7 +272,7 @@ export default function App() {
       <header className={styles.header}>
         <h1 className={styles.title}>Money OS</h1>
         <p className={styles.subtitle}>
-          Sprint 4 — dashboard over the Opportunity Engine. Best score first; you drive every
+          Sprint 5 — settings + your data under your control. Best score first; you drive every
           application.
         </p>
       </header>
@@ -202,6 +293,16 @@ export default function App() {
         {refreshMessage ? <p role="status">{refreshMessage}</p> : null}
       </section>
 
+      <SettingsPanel
+        settings={settings}
+        onChange={handleSettingChange}
+        onExportBackup={handleExportBackup}
+        onExportJson={handleExportJson}
+        onImportJson={handleImportJson}
+        dataMessage={dataMessage}
+        disabled={status.state !== 'ready'}
+      />
+
       <section className={styles.statsGrid} aria-label="Statistics">
         <div className={styles.stat}>
           <span className={styles.statValue}>{stats.open}</span>
@@ -217,7 +318,10 @@ export default function App() {
         </div>
         <div className={styles.stat}>
           <span className={styles.statValue}>
-            {formatReward({ reward: stats.potentialReward, rewardType: 'cash' })}
+            {formatReward(
+              { reward: stats.potentialReward, rewardType: 'cash' },
+              settings.currency,
+            )}
           </span>
           <span className={styles.statLabel}>Open reward potential</span>
         </div>
@@ -244,36 +348,42 @@ export default function App() {
               items={topByScore(openItems)}
               selectedId={selectedId}
               onSelect={(o) => setSelectedId(o.id)}
+              currency={settings.currency}
             />
             <Section
               title="Highest Reward"
               items={highestReward(openItems)}
               selectedId={selectedId}
               onSelect={(o) => setSelectedId(o.id)}
+              currency={settings.currency}
             />
             <Section
               title="Quickest Money"
               items={quickestMoney(openItems)}
               selectedId={selectedId}
               onSelect={(o) => setSelectedId(o.id)}
+              currency={settings.currency}
             />
             <Section
               title="Expiring Soon"
               items={expiringSoon(openItems)}
               selectedId={selectedId}
               onSelect={(o) => setSelectedId(o.id)}
+              currency={settings.currency}
             />
             <Section
               title="Recently Added"
               items={recentlyAdded(openItems)}
               selectedId={selectedId}
               onSelect={(o) => setSelectedId(o.id)}
+              currency={settings.currency}
             />
             <Section
               title="Completed"
               items={completedItems}
               selectedId={selectedId}
               onSelect={(o) => setSelectedId(o.id)}
+              currency={settings.currency}
             />
           </div>
 
@@ -292,6 +402,7 @@ export default function App() {
                     onSelect={(o) => setSelectedId(o.id)}
                     onStatusChange={handleStatusChange}
                     selected={opportunity.id === selectedId}
+                    currency={settings.currency}
                   />
                 ))}
               </div>
@@ -304,6 +415,7 @@ export default function App() {
             opportunity={selected}
             onClose={() => setSelectedId(null)}
             onStatusChange={handleStatusChange}
+            currency={settings.currency}
           />
         ) : null}
       </div>

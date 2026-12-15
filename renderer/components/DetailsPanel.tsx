@@ -14,6 +14,7 @@ interface DetailsPanelProps {
   opportunity: Opportunity;
   onClose: () => void;
   onStatusChange?: (id: string, status: OpportunityStatus) => void;
+  currency?: string;
 }
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -25,7 +26,12 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function DetailsPanel({ opportunity, onClose, onStatusChange }: DetailsPanelProps) {
+export default function DetailsPanel({
+  opportunity,
+  onClose,
+  onStatusChange,
+  currency = 'USD',
+}: DetailsPanelProps) {
   return (
     <aside className={styles.panel} aria-label="Opportunity details">
       <div className={styles.headingRow}>
@@ -41,7 +47,10 @@ export default function DetailsPanel({ opportunity, onClose, onStatusChange }: D
       </div>
       <p className={styles.description}>{opportunity.description || 'No description provided.'}</p>
       <dl className={styles.rows}>
-        <Row label="Reward" value={`${formatReward(opportunity)} (${opportunity.rewardType})`} />
+        <Row
+          label="Reward"
+          value={`${formatReward(opportunity, currency)} (${opportunity.rewardType})`}
+        />
         <Row label="Score" value={formatScore(opportunity.score)} />
         <Row label="Time required" value={formatMinutes(opportunity.estimatedMinutes)} />
         <Row label="Difficulty" value={formatLevel(opportunity.difficulty)} />

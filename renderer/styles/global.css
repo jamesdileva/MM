@@ -8,6 +8,16 @@
   --accent: #4ade80;
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --border: #d3dae2;
+  --text: #17202a;
+  --text-muted: #5b6b7c;
+  --accent: #15803d;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
