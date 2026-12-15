@@ -36,9 +36,9 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **Blank-window diagnosis:** CDP DOM inspection (`--remote-debugging-port`, `Runtime.evaluate`) showed `innerText=""`, zero loaded resources, while preload/DB/seed were healthy. Root cause: Vite emitted absolute `/assets/...` URLs, which under `file://` resolve to `C:\assets\...` — JS/CSS never loaded, leaving only the window background color. Fix: top-level `base: './'` in `vite.config.ts` (note: `base` is **not** a `build.*` option). Re-verified via CDP: full content + 8 opportunities render. Lesson: jsdom/Vite-dev smoke tests can't catch `file://` packaging bugs — keep a CDP/DOM launch check per sprint.
 - **Decision (scoring/search):** v1 `score = reward / (estimatedMinutes × difficulty)`; `null` (unscored) when reward/time/difficulty ≤ 0 — never divide by zero, never score a $0 reward. Scores computed on read; `rescoreAll` persists changed-only snapshots into the `score` column. Filters treat `0` as unspecified: field bounds exclude unspecified values. Expiry window is relative to an injectable `now`.
 - **Alternatives considered:** Persist-score-on-every-write (stale risk, writes on reads); defaulting missing difficulty at normalization (rejected in Sprint 1 — unspecified stays unspecified).
-- **Outcome:** _in progress_
-- **Commits:** _pending_
-- **Lesson / follow-up:** Title/stderr checks do not prove a UI renders — inspect the DOM.
+- **Outcome:** ✅ Done — `scoreOpportunity` v1 with null-unscored guards; Engine `searchOpportunities` (keyword/category/source/country/status, reward bounds, unspecified-aware time/difficulty/risk bounds, expiry windows vs injectable clock, minScore, score-desc/nulls-last sort), `setOpportunityStatus` (persisted, verified after DB reopen), `rescoreAll` changed-only snapshots; main rescores on startup. Verified: 37/37 tests, typecheck/lint/build green, Electron CDP launch renders DOM and logs `8 scored, 0 unscored`.
+- **Commits:** `80ae62c` fix(renderer) blank window, `3b7372c` feat(engine), `9447d06` feat(electron) rescore-on-startup, `08edfef` style
+- **Lesson / follow-up:** Title/stderr checks do not prove a UI renders — inspect the DOM. Next: Sprint 3 — one real public source behind the scraper interface (fixture tests, manual refresh, idempotent). D7 driver-in-loop discussion is due before that scraper/UI work.
 
 ## 2026-12-14 — Sprint 1 planning: model, DB, normalization, seed
 

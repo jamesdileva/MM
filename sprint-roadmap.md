@@ -51,7 +51,7 @@ Maps `architecture.md` Phase 1 (Foundation) into sprints. Phases 2–7 stay as a
 - **In:** Opportunity Engine (load/update/status: open·completed·ignored·favorite); Scoring v1 `reward / (time × difficulty)` with zero-guards; search/filter service (category, reward, time, difficulty, risk, country, expiration, keyword, source, status).
 - **Out:** UI; scoring v2; persistence of scores if recompute-on-read is chosen (note choice in worklog).
 - **Acceptance:** Scoring + filter unit tests (incl. zero/edge values); querying with combined filters returns expected sets; status transitions persist.
-- **Status:** Active (2026-12-14) — scoring decision: compute on read, persist via `rescoreAll` (changed-only writes) so the `score` column is a snapshot, never a second source of truth. Unspecified (`0`) time/difficulty/risk values are excluded when a bound on that field is set. Also carries the blank-window fix (`80ae62c`, Vite `base: './'`) found at kickoff.
+- **Status:** ✅ Done 2026-12-14 — scoring decision implemented as planned (compute on read, `rescoreAll` changed-only snapshots, unspecified `0` excluded by bounds). Verified: 37 tests green; Electron launch renders the DOM (CDP-checked) and logs `8 scored, 0 unscored, 8 updated`. Blank-window fix shipped at kickoff (`80ae62c`).
 
 ## Sprint 3 — Scraper Engine v1 + manual refresh
 **Goal:** One real public source scraped end-to-end into normalized, deduplicated storage.

@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** Sprint 1 complete (opportunities schema + normalization + seed data; 24 tests green, Electron verified). Sprint 2 next. See [`sprint-roadmap.md`](sprint-roadmap.md) for the plan and [`architecture.md`](architecture.md) for the full technical design (source of truth).
+**Status:** Sprint 2 complete (scoring v1 + Opportunity Engine search/status; 37 tests green, Electron DOM verified via CDP). Sprint 3 next. See [`sprint-roadmap.md`](sprint-roadmap.md) for the plan and [`architecture.md`](architecture.md) for the full technical design (source of truth).
 
 ## What it is / is not
 
@@ -47,7 +47,7 @@ Standard Opportunity fields: `id, title, description, category, reward/value, re
 
 ```text
 money-os/           # repo root is the project root (decision D6)
-├── backend/        # database.ts, migrations.ts, normalize.ts, opportunities.ts, seed.ts (+tests); scrapers/scoring Sprint 2–3
+├── backend/        # database/migrations, normalize, opportunities repo, seed, scoring v1, engine (search/status/rescore) (+tests); scrapers Sprint 3
 ├── renderer/       # React UI: main.tsx, App.tsx, App.module.css, styles/ (components/pages later)
 ├── electron/       # main.ts, preload.ts (bundled with esbuild for sandbox)
 ├── shared/         # opportunity.ts, ipc.ts — single source for types shared by main + renderer
