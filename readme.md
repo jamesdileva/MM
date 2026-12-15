@@ -2,7 +2,7 @@
 
 > Local-first desktop app that discovers, aggregates, scores, and organizes legitimate money-making opportunities from across the internet.
 
-**Status:** 🎉 Phase 5 complete — `v0.5.0` (marketplace watchlist + profit calculator, user-exported sold-comp estimates, expiry/stale alerts; eBay Browse API deliberately deferred behind a credentials gate). No marketplace scraping anywhere: watches/comps are user-provided, listings open in your browser. Phases 6–7 remain in the roadmap parking lot. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
+**Status:** Phases 1–5 complete (`v0.1.0`–`v0.5.0`); Phase 6 underway — Sprint 23 done (market watchlists with Treasury/Coinbase/FRED snapshots from official no-key sources; 174 tests green, live-verified). No marketplace/storefront scraping anywhere. Next: Sprint 24 filtered official-RSS news. See [`sprint-roadmap.md`](sprint-roadmap.md) and [`architecture.md`](architecture.md) (source of truth).
 
 ## What it is / is not
 

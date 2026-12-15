@@ -226,7 +226,7 @@ Honest scope answer to "would this check marketplaces for underpriced items?": *
 Research only — never trading, never order execution. Data from official no-key APIs/RSS (Treasury, FRED, Coinbase, SEC, Federal Reserve/BLS) with per-source reviews; stock *quotes* have no no-key official source, so Sprint 23 covers series/crypto and user-entered stock prices feed simulations later.
 
 ## Sprint 23 — Market data foundation (watchlists + snapshots)
-**Status:** Active (2026-12-15) — Treasury yield CSV + Coinbase rates verified live; FRED CSV parser included. Defaults seeded: UST10Y + BTC.
+**Status:** ✅ Done 2026-12-15 — watchlists/snapshots (v9), Treasury/Coinbase/FRED parsers, seeded UST10Y+BTC, market refresh rides scheduled+manual runs. Verified: 174 tests; CDP live refresh recorded 2 snapshots.
 **Goal:** Auto-updating watchlist values from official no-key endpoints.
 - **In:** `market_watches` + `market_snapshots` (migration v9); parsers (Treasury CSV, Coinbase inverted rates, FRED CSV); polite client refresh (manual button + after scheduled refreshes when watches exist); latest-value UI panel; add/remove watches.
 - **Out:** Stock quotes (no official no-key source); news (Sprint 24); portfolio simulation (Sprint 25).
