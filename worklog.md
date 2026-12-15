@@ -30,6 +30,16 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 
 ---
 
+## 2026-12-14 — Sprint 3 planning: polite fetch layer + Federal Register pilot
+
+- **Why:** First real source, under the D7 protocol — prove the scraper interface (new source ≠ UI/DB changes) without hammering anyone or touching live sites in tests.
+- **Kickoff verification (live, read-only):** federalregister.gov `robots.txt` allows `/api/v1/*` for `*` (disallows only search/auth/my paths; no crawl-delay → our floor applies). API default JSON verified (results carry title/type/abstract/html_url/publication_date/agencies); `fields[]` selection returned 400, so we use default fields and read `comments_close_date`/`effective_on` opportunistically when present.
+- **Decision:** Three layers — robots parser + cached policy fetcher (fail-closed if robots unreachable except a clean 404 = no restrictions) · polite HTTP client (honest UA, per-host rate limit, conditional GET, typed errors on 403/429/5xx with Retry-After) · per-source parser (pure, fixture-tested). `scraper_logs` as migration v2 now (cheap, and manual-refresh observability matters). Manual refresh only; Electron rebuild/CDP live check at close-out, button-triggered by the user in the real app too.
+- **Alternatives considered:** RSS endpoint instead of JSON API (same data, worse structure — JSON wins); generic crawler framework (overkill, violates allowlist-only); headless browser (red/yellow, out of scope).
+- **Outcome:** _in progress_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Verify fields/robots live at kickoff — docs and third-party lists drift.
+
 ## 2026-12-14 — D7 resolved: automation policy + Sprint 3 pilot source
 
 - **Why:** Before any scraper work, define what Money OS may automate ("does it for us, we are the driver") without abusing ToS.
