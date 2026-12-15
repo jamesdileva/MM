@@ -2,12 +2,32 @@
 
 import type { Opportunity, OpportunityStatus } from './opportunity';
 import type { ScraperRunSummary } from './scraper';
+import type { AppSettings } from './settings';
 
 export const DbPingChannel = 'db:ping';
 export const OpportunitiesListChannel = 'opportunities:list';
 export const OpportunitiesSearchChannel = 'opportunities:search';
 export const OpportunitiesSetStatusChannel = 'opportunities:set-status';
 export const ScrapersRunChannel = 'scrapers:run';
+export const SettingsGetChannel = 'settings:get';
+export const SettingsSetChannel = 'settings:set';
+export const BackupExportChannel = 'backup:export-db';
+export const OpportunitiesExportChannel = 'opportunities:export-json';
+export const OpportunitiesImportChannel = 'opportunities:import-json';
+
+export interface FileActionResult {
+  cancelled: boolean;
+  path?: string;
+  exported?: number;
+}
+
+export interface ImportOpportunitiesResult {
+  cancelled: boolean;
+  path?: string;
+  inserted?: number;
+  duplicates?: number;
+  failures?: { title: string; error: string }[];
+}
 
 /**
  * Engine search filter (Sprint 2 semantics live in backend/engine.ts).
@@ -51,6 +71,11 @@ export interface MoneyOSBridge {
   searchOpportunities: (filter: OpportunityFilter) => Promise<Opportunity[]>;
   setOpportunityStatus: (id: string, status: OpportunityStatus) => Promise<Opportunity | null>;
   runScrapers: () => Promise<ScraperRunSummary[]>;
+  getSettings: () => Promise<AppSettings>;
+  setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
+  exportDatabaseBackup: () => Promise<FileActionResult>;
+  exportOpportunitiesJson: () => Promise<FileActionResult>;
+  importOpportunitiesJson: () => Promise<ImportOpportunitiesResult>;
 }
 
 declare global {

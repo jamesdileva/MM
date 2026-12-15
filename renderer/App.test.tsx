@@ -104,6 +104,21 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     searchOpportunities,
     setOpportunityStatus,
     runScrapers,
+    getSettings: async () => ({
+      theme: 'dark',
+      country: '',
+      currency: 'USD',
+      scraperFrequency: 'manual',
+    }),
+    setSettings: async () => ({
+      theme: 'dark',
+      country: '',
+      currency: 'USD',
+      scraperFrequency: 'manual',
+    }),
+    exportDatabaseBackup: async () => ({ cancelled: true }),
+    exportOpportunitiesJson: async () => ({ cancelled: true }),
+    importOpportunitiesJson: async () => ({ cancelled: true }),
     ...overrides,
   };
   return { searchOpportunities, setOpportunityStatus, runScrapers };

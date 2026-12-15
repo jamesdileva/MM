@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { getSchemaVersion, initializeDatabase } from '../backend/database';
@@ -10,13 +10,27 @@ import { createRobotPolicyFetcher } from '../backend/scrapers/robots';
 import { createFederalRegisterScraper } from '../backend/scrapers/federalRegister';
 import { runScrapers } from '../backend/scrapers/runner';
 import {
+  BackupExportChannel,
   DbPingChannel,
+  OpportunitiesExportChannel,
+  OpportunitiesImportChannel,
   OpportunitiesListChannel,
   OpportunitiesSearchChannel,
   OpportunitiesSetStatusChannel,
   ScrapersRunChannel,
+  SettingsGetChannel,
+  SettingsSetChannel,
+  type FileActionResult,
+  type ImportOpportunitiesResult,
   type OpportunityFilter,
 } from '../shared/ipc';
+import {
+  exportDatabaseBackup,
+  exportOpportunitiesJson,
+  importOpportunitiesJson,
+} from '../backend/backup';
+import { getSettings, setSettings } from '../backend/settings';
+import { DEFAULT_SETTINGS, type AppSettings } from '../shared/settings';
 import type { OpportunityStatus } from '../shared/opportunity';
 
 const OPPORTUNITY_STATUSES: OpportunityStatus[] = ['open', 'completed', 'ignored', 'favorite'];
@@ -62,6 +76,32 @@ function sanitizeStatus(value: unknown): OpportunityStatus {
     return value as OpportunityStatus;
   }
   throw new Error(`Invalid opportunity status: ${String(value)}`);
+}
+
+/** Validates a renderer settings payload; the service re-sanitizes values. */
+function sanitizeSettingsPartial(value: unknown): Partial<AppSettings> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return {};
+  }
+  const raw = value as Record<string, unknown>;
+  const partial: Partial<AppSettings> = {};
+  if (raw.theme === 'dark' || raw.theme === 'light') {
+    partial.theme = raw.theme;
+  }
+  if (typeof raw.country === 'string' && /^[A-Za-z]{0,2}$/.test(raw.country)) {
+    partial.country = raw.country.toUpperCase();
+  }
+  if (typeof raw.currency === 'string' && /^[A-Za-z]{3}$/.test(raw.currency)) {
+    partial.currency = raw.currency.toUpperCase();
+  }
+  if (
+    raw.scraperFrequency === 'manual' ||
+    raw.scraperFrequency === 'hourly' ||
+    raw.scraperFrequency === 'daily'
+  ) {
+    partial.scraperFrequency = raw.scraperFrequency;
+  }
+  return partial;
 }
 
 let db: Database.Database | null = null;
@@ -151,6 +191,68 @@ app.whenReady().then(() => {
     const summaries = await runScrapers(db, scrapers);
     rescoreAll(db);
     return summaries;
+  });
+
+  ipcMain.handle(SettingsGetChannel, () => (db ? getSettings(db) : { ...DEFAULT_SETTINGS }));
+
+  ipcMain.handle(SettingsSetChannel, (_event, partial: unknown) =>
+    db ? setSettings(db, sanitizeSettingsPartial(partial)) : { ...DEFAULT_SETTINGS },
+  );
+
+  ipcMain.handle(BackupExportChannel, async (): Promise<FileActionResult> => {
+    if (!db) {
+      return { cancelled: true };
+    }
+    const { canceled, filePath } = await dialog.showSaveDialog({
+      title: 'Export database backup',
+      defaultPath: 'money-os-backup.db',
+      filters: [{ name: 'SQLite database', extensions: ['db'] }],
+    });
+    if (canceled || !filePath) {
+      return { cancelled: true };
+    }
+    exportDatabaseBackup(db, filePath);
+    return { cancelled: false, path: filePath };
+  });
+
+  ipcMain.handle(OpportunitiesExportChannel, async (): Promise<FileActionResult> => {
+    if (!db) {
+      return { cancelled: true };
+    }
+    const { canceled, filePath } = await dialog.showSaveDialog({
+      title: 'Export opportunities JSON',
+      defaultPath: 'money-os-export.json',
+      filters: [{ name: 'JSON', extensions: ['json'] }],
+    });
+    if (canceled || !filePath) {
+      return { cancelled: true };
+    }
+    const { exported } = exportOpportunitiesJson(db, filePath);
+    return { cancelled: false, path: filePath, exported };
+  });
+
+  ipcMain.handle(OpportunitiesImportChannel, async (): Promise<ImportOpportunitiesResult> => {
+    if (!db) {
+      return { cancelled: true };
+    }
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      title: 'Import opportunities JSON',
+      properties: ['openFile'],
+      filters: [{ name: 'JSON', extensions: ['json'] }],
+    });
+    const filePath = filePaths[0];
+    if (canceled || !filePath) {
+      return { cancelled: true };
+    }
+    const summary = importOpportunitiesJson(db, filePath);
+    rescoreAll(db);
+    return {
+      cancelled: false,
+      path: filePath,
+      inserted: summary.inserted,
+      duplicates: summary.duplicates,
+      failures: summary.failures,
+    };
   });
 
   createWindow();
