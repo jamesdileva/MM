@@ -147,10 +147,7 @@ function sanitizeCreateMarketplace(value: unknown): CreateMarketplaceItemInput {
   const raw = value as Record<string, unknown>;
   const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 200) : '';
   const platform = raw.platform;
-  if (
-    typeof platform !== 'string' ||
-    !(platform in PLATFORM_FEES)
-  ) {
+  if (typeof platform !== 'string' || !(platform in PLATFORM_FEES)) {
     throw new Error(`Invalid platform: ${String(platform)}`);
   }
   const askingPrice = optionalMoney(raw.askingPrice, 'askingPrice');
@@ -167,7 +164,7 @@ function sanitizeCreateMarketplace(value: unknown): CreateMarketplaceItemInput {
     url: typeof raw.url === 'string' ? raw.url.trim().slice(0, 1000) : '',
     askingPrice,
     marketPrice:
-      raw.marketPrice === null ? null : optionalMoney(raw.marketPrice, 'marketPrice') ?? null,
+      raw.marketPrice === null ? null : (optionalMoney(raw.marketPrice, 'marketPrice') ?? null),
     buyShipping: optionalMoney(raw.buyShipping, 'buyShipping'),
     sellShipping: optionalMoney(raw.sellShipping, 'sellShipping'),
     feePercent,
@@ -203,7 +200,7 @@ function sanitizeUpdatePrices(value: unknown): UpdateMarketplacePricesInput {
   }
   if (raw.marketPrice !== undefined) {
     patch.marketPrice =
-      raw.marketPrice === null ? null : optionalMoney(raw.marketPrice, 'marketPrice') ?? null;
+      raw.marketPrice === null ? null : (optionalMoney(raw.marketPrice, 'marketPrice') ?? null);
   }
   if (raw.feePercent !== undefined) {
     const fee = optionalMoney(raw.feePercent, 'feePercent');
@@ -451,7 +448,10 @@ app.whenReady().then(() => {
     const title = typeof raw.title === 'string' ? raw.title.trim() : '';
     const description = typeof raw.description === 'string' ? raw.description.trim() : '';
     const tags = Array.isArray(raw.tags)
-      ? raw.tags.filter((t): t is string => typeof t === 'string' && t.trim() !== '').map((t) => t.trim().slice(0, 50)).slice(0, 10)
+      ? raw.tags
+          .filter((t): t is string => typeof t === 'string' && t.trim() !== '')
+          .map((t) => t.trim().slice(0, 50))
+          .slice(0, 10)
       : [];
     if (title === '' || title.length > 200 || description.length > 1000) {
       throw new Error('Invalid content candidate payload');
@@ -473,28 +473,22 @@ app.whenReady().then(() => {
     return createMarketplaceItem(db, sanitizeCreateMarketplace(input));
   });
 
-  ipcMain.handle(
-    MarketplaceUpdateStatusChannel,
-    (_event, id: unknown, status: unknown) => {
-      if (!db || typeof id !== 'string' || id === '') {
-        return null;
-      }
-      if (typeof status !== 'string' || !MARKETPLACE_STATUSES.includes(status as MarketplaceStatus)) {
-        throw new Error(`Invalid marketplace status: ${String(status)}`);
-      }
-      return updateMarketplaceStatus(db, id, status as MarketplaceStatus) ?? null;
-    },
-  );
+  ipcMain.handle(MarketplaceUpdateStatusChannel, (_event, id: unknown, status: unknown) => {
+    if (!db || typeof id !== 'string' || id === '') {
+      return null;
+    }
+    if (typeof status !== 'string' || !MARKETPLACE_STATUSES.includes(status as MarketplaceStatus)) {
+      throw new Error(`Invalid marketplace status: ${String(status)}`);
+    }
+    return updateMarketplaceStatus(db, id, status as MarketplaceStatus) ?? null;
+  });
 
-  ipcMain.handle(
-    MarketplaceUpdatePricesChannel,
-    (_event, id: unknown, patch: unknown) => {
-      if (!db || typeof id !== 'string' || id === '') {
-        return null;
-      }
-      return updateMarketplacePrices(db, id, sanitizeUpdatePrices(patch)) ?? null;
-    },
-  );
+  ipcMain.handle(MarketplaceUpdatePricesChannel, (_event, id: unknown, patch: unknown) => {
+    if (!db || typeof id !== 'string' || id === '') {
+      return null;
+    }
+    return updateMarketplacePrices(db, id, sanitizeUpdatePrices(patch)) ?? null;
+  });
 
   ipcMain.handle(MarketplaceDeleteChannel, (_event, id: unknown) => {
     if (!db || typeof id !== 'string') {

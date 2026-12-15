@@ -3,16 +3,9 @@
 import type { Opportunity, OpportunityStatus } from './opportunity';
 import type { AnalyticsSummary } from './analytics';
 import type { SchedulerStatus, ScraperRunSummary, ScraperSourceStatus } from './scraper';
-import type {
-  PossibleDuplicatePair,
-  RecommendationsSummary,
-} from './recommendations';
+import type { PossibleDuplicatePair, RecommendationsSummary } from './recommendations';
 import type { ContentCandidate, TrendsSummary } from './content';
-import type {
-  MarketplaceItem,
-  MarketplacePlatform,
-  MarketplaceStatus,
-} from './marketplace';
+import type { MarketplaceItem, MarketplacePlatform, MarketplaceStatus } from './marketplace';
 import type { AppSettings } from './settings';
 
 export const DbPingChannel = 'db:ping';
@@ -145,9 +138,7 @@ export interface MoneyOSBridge {
   getTrends: () => Promise<TrendsSummary>;
   createContentCandidate: (candidate: ContentCandidate) => Promise<CreateContentCandidateResult>;
   listMarketplaceItems: () => Promise<MarketplaceItem[]>;
-  createMarketplaceItem: (
-    input: CreateMarketplaceItemPayload,
-  ) => Promise<MarketplaceItem>;
+  createMarketplaceItem: (input: CreateMarketplaceItemPayload) => Promise<MarketplaceItem>;
   updateMarketplaceStatus: (
     id: string,
     status: MarketplaceStatus,

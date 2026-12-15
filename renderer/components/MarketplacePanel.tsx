@@ -1,5 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import type { CreateMarketplaceItemPayload, UpdateMarketplacePricesPayload } from '../../shared/ipc';
+import type {
+  CreateMarketplaceItemPayload,
+  UpdateMarketplacePricesPayload,
+} from '../../shared/ipc';
 import {
   PLATFORM_FEES,
   computeFlip,
@@ -122,7 +125,7 @@ function MarketplaceRow({
           if (askingValue !== undefined) {
             onUpdatePrices(item.id, {
               askingPrice: askingValue,
-              marketPrice: market.trim() === '' ? null : parseOptionalMoney(market) ?? null,
+              marketPrice: market.trim() === '' ? null : (parseOptionalMoney(market) ?? null),
             });
           }
         }}
@@ -202,13 +205,18 @@ export default function MarketplacePanel({
     <section className={styles.panel} aria-label="Marketplace watchlist">
       <h2 className={styles.title}>Marketplace watchlist</h2>
       <p className={styles.note}>
-        Money OS never scrapes marketplaces — add listings you find, estimate resale from sold
-        comps you trust, and open the official listing to act yourself.
+        Money OS never scrapes marketplaces — add listings you find, estimate resale from sold comps
+        you trust, and open the official listing to act yourself.
       </p>
       <form className={styles.form} onSubmit={handleSubmit}>
         <label className={styles.field}>
           <span>Listing title</span>
-          <input value={title} disabled={disabled} onChange={(e) => setTitle(e.target.value)} required />
+          <input
+            value={title}
+            disabled={disabled}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+          />
         </label>
         <label className={styles.field}>
           <span>Platform</span>
@@ -275,7 +283,12 @@ export default function MarketplacePanel({
         </label>
         <label className={styles.field}>
           <span>Expires</span>
-          <input type="date" value={expiresAt} disabled={disabled} onChange={(e) => setExpiresAt(e.target.value)} />
+          <input
+            type="date"
+            value={expiresAt}
+            disabled={disabled}
+            onChange={(e) => setExpiresAt(e.target.value)}
+          />
         </label>
         <button type="submit" className={styles.addButton} disabled={disabled}>
           Add watch

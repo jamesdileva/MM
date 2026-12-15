@@ -1,12 +1,7 @@
 /** Marketplace watchlist types + profit calculator shared by backend and renderer. */
 
 export type MarketplacePlatform =
-  | 'ebay'
-  | 'facebook-shipped'
-  | 'facebook-local'
-  | 'offerup'
-  | 'mercari'
-  | 'other';
+  'ebay' | 'facebook-shipped' | 'facebook-local' | 'offerup' | 'mercari' | 'other';
 
 export type MarketplaceStatus = 'watching' | 'bought' | 'passed' | 'sold';
 
@@ -25,8 +20,18 @@ export interface PlatformFeeSchedule {
  */
 export const PLATFORM_FEES: Record<MarketplacePlatform, PlatformFeeSchedule> = {
   ebay: { label: 'eBay', feePercent: 13.6, fixedFee: 0.4, minFee: 0 },
-  'facebook-shipped': { label: 'Facebook Marketplace (shipped)', feePercent: 10, fixedFee: 0, minFee: 0.8 },
-  'facebook-local': { label: 'Facebook Marketplace (local)', feePercent: 0, fixedFee: 0, minFee: 0 },
+  'facebook-shipped': {
+    label: 'Facebook Marketplace (shipped)',
+    feePercent: 10,
+    fixedFee: 0,
+    minFee: 0.8,
+  },
+  'facebook-local': {
+    label: 'Facebook Marketplace (local)',
+    feePercent: 0,
+    fixedFee: 0,
+    minFee: 0,
+  },
   offerup: { label: 'OfferUp (local)', feePercent: 0, fixedFee: 0, minFee: 0 },
   mercari: { label: 'Mercari', feePercent: 10, fixedFee: 0, minFee: 0 },
   other: { label: 'Other', feePercent: 10, fixedFee: 0, minFee: 0 },
@@ -111,12 +116,9 @@ export function computeFlip(input: FlipInput): FlipEstimate {
   const platformFee = round2(Math.max(minFee, (marketPrice * feePercent) / 100 + fixedFee));
   const totalCostsExcludingFee = round2(askingPrice + buyShipping + sellShipping + otherCosts);
   const netProfit = round2(marketPrice - platformFee - totalCostsExcludingFee);
-  const marginOnCost =
-    totalCostsExcludingFee > 0 ? netProfit / totalCostsExcludingFee : null;
+  const marginOnCost = totalCostsExcludingFee > 0 ? netProfit / totalCostsExcludingFee : null;
   const breakevenMarketPrice =
-    feePercent >= 100
-      ? null
-      : round2((totalCostsExcludingFee + fixedFee) / (1 - feePercent / 100));
+    feePercent >= 100 ? null : round2((totalCostsExcludingFee + fixedFee) / (1 - feePercent / 100));
 
   return { platformFee, totalCostsExcludingFee, netProfit, marginOnCost, breakevenMarketPrice };
 }

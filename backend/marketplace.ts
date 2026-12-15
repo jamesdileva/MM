@@ -128,13 +128,9 @@ export function createMarketplaceItem(
   return getMarketplaceItem(db, id) as MarketplaceItem;
 }
 
-export function getMarketplaceItem(
-  db: Database.Database,
-  id: string,
-): MarketplaceItem | undefined {
+export function getMarketplaceItem(db: Database.Database, id: string): MarketplaceItem | undefined {
   const row = db.prepare('SELECT * FROM marketplace_items WHERE id = ?').get(id) as
-    | MarketplaceRow
-    | undefined;
+    MarketplaceRow | undefined;
   return row ? rowToItem(row) : undefined;
 }
 
@@ -149,9 +145,7 @@ export function listMarketplaceItems(
             'SELECT * FROM marketplace_items WHERE status = ? ORDER BY updated_at DESC, rowid DESC',
           )
           .all(options.status)
-      : db
-          .prepare('SELECT * FROM marketplace_items ORDER BY updated_at DESC, rowid DESC')
-          .all()
+      : db.prepare('SELECT * FROM marketplace_items ORDER BY updated_at DESC, rowid DESC').all()
   ) as MarketplaceRow[];
   return rows.map(rowToItem);
 }

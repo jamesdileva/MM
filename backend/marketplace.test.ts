@@ -3,10 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type Database from 'better-sqlite3';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import {
-  PLATFORM_FEES,
-  computeFlip,
-} from '../shared/marketplace';
+import { PLATFORM_FEES, computeFlip } from '../shared/marketplace';
 import { initializeDatabase } from './database';
 import {
   createMarketplaceItem,
@@ -132,10 +129,7 @@ describe('marketplace service', () => {
       createMarketplaceItem(db, { title: 'X', platform: 'ebay', askingPrice: -5 }),
     ).toThrow(RangeError);
     expect(() =>
-      createMarketplaceItem(
-        db,
-        { title: 'X', platform: 'nope' as never, askingPrice: 1 },
-      ),
+      createMarketplaceItem(db, { title: 'X', platform: 'nope' as never, askingPrice: 1 }),
     ).toThrow(/Invalid platform/);
   });
 });
