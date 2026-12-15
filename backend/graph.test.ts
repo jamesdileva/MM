@@ -12,11 +12,7 @@ import { insertOpportunity } from './opportunities';
 
 const NOW = '2026-12-14T12:00:00.000Z';
 
-function insert(
-  db: Database.Database,
-  raw: Record<string, unknown>,
-  status = 'open',
-): void {
+function insert(db: Database.Database, raw: Record<string, unknown>, status = 'open'): void {
   const result = insertOpportunity(
     db,
     normalizeOpportunity({ ...raw, status, source: raw.source ?? 'seed' }, { now: () => NOW }),

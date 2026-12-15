@@ -699,9 +699,7 @@ app.whenReady().then(() => {
     return recordIncomeFromOpportunity(db, id);
   });
 
-  ipcMain.handle(GraphGetChannel, () =>
-    db ? getKnowledgeGraph(db) : { nodes: [], edges: [] },
-  );
+  ipcMain.handle(GraphGetChannel, () => (db ? getKnowledgeGraph(db) : { nodes: [], edges: [] }));
 
   ipcMain.handle(GraphGetEntityChannel, (_event, nodeId: unknown) => {
     if (!db || typeof nodeId !== 'string' || nodeId === '' || nodeId.length > 200) {

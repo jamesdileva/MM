@@ -115,10 +115,7 @@ export function getKnowledgeGraph(
   const preferred = allNodes.filter((n) => priorityKinds.includes(n.kind));
   const rest = allNodes
     .filter((n) => !priorityKinds.includes(n.kind))
-    .sort(
-      (a, b) =>
-        b.count - a.count || a.label.localeCompare(b.label),
-    );
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
   const nodes = [...preferred, ...rest].slice(0, limit);
   const selected = new Set(nodes.map((n) => n.id));
 
@@ -146,10 +143,7 @@ export function parseGraphNodeId(nodeId: string): { kind: GraphNodeKind; label: 
   return { kind: kind as GraphNodeKind, label };
 }
 
-export function getGraphEntityDetail(
-  db: Database.Database,
-  nodeId: string,
-): GraphEntityDetail {
+export function getGraphEntityDetail(db: Database.Database, nodeId: string): GraphEntityDetail {
   const { kind, label } = parseGraphNodeId(nodeId);
   const watches = listMarketWatches(db);
   const items = listAllOpportunities(db)
