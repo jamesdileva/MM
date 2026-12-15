@@ -47,6 +47,15 @@ Git history is the *what/list* (what changed, commit by commit). This file is th
 - **What held:** The honest-scope call — no marketplace scraping, ever — produced a useful product anyway: researched fee math, a manual watchlist that survives contact with reality, comp imports from data the user legitimately holds, and deduped expiry/stale alerts.
 - **What's next debt:** eBay Browse API (gated, above), installer signing, notification digest tuning across mixed alert types, audit-major cycle (builder/cheerio transitives), probability priors still guessed (Sprint 12) until personal history volume justifies learning.
 
+## 2026-12-15 — Phase 7 planning + Sprint 27 scope
+
+- **Why:** Phases 1–6 shipped every subsystem separately; Phase 7 unifies them into one operating picture and adds the missing ledgers (income), map (knowledge graph), curriculum (lessons), and voice (local assistant).
+- **Decision:** Sprints 27–30 as scoped in the roadmap. "AI recommendations/assistants" = deterministic local rules with reason strings (the Sprint 14 pattern) — no cloud LLM, no API keys, answers cite the user's own rows. Income is user-entered + record-from-completed (never auto-claimed from external accounts).
+- **Alternatives considered:** LLM chat API (credentials/cost/privacy gate — deferred by default, Sprint 22 precedent); bank aggregation (Plaid-style custody — out); graph/ML embeddings (explainability loss, oversized).
+- **Outcome:** _Sprint 27 in progress; 28–30 planned_
+- **Commits:** _pending_
+- **Lesson / follow-up:** Sprint 27 first because income-from-completed ties the ledger to existing status flows with zero new external surface.
+
 ## 2026-12-15 — Sprint 26: Phase 6 release (v0.6.0)
 
 - **Outcome:** ✅ Done — audit revisited (non-force fix no-op; residual 16 = tar high + cheerio/builder transitives, build-time/hardcoded-selector only, documented not silent), installer rebuilt at 0.6.0 (`Money OS Setup 0.6.0.exe`, unsigned, icon included), final CDP matrix: all panels render, 13 sources run (Fed +14, CoinDesk +10 first live news inserts; BLS 0 matched by filter), market snapshots recorded, notifications silent on unchanged data. 181/181 tests.

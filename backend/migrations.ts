@@ -216,4 +216,23 @@ export const migrations: Migration[] = [
         ON dividend_events (ex_date);
     `,
   },
+  {
+    version: 11,
+    name: 'create_income_entries',
+    sql: `
+      CREATE TABLE IF NOT EXISTS income_entries (
+        id TEXT PRIMARY KEY,
+        amount REAL NOT NULL CHECK (amount > 0),
+        currency TEXT NOT NULL DEFAULT 'USD',
+        label TEXT NOT NULL,
+        category TEXT NOT NULL DEFAULT 'Other',
+        opportunity_id TEXT,
+        occurred_at TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_income_occurred
+        ON income_entries (occurred_at DESC);
+    `,
+  },
 ];

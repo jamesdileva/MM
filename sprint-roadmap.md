@@ -255,6 +255,37 @@ Research only — never trading, never order execution. Data from official no-ke
 
 ---
 
+## Phase 7 — Money OS (planned 2026-12-15, after v0.6.0)
+
+Unification phase: the dashboard, analytics, recommendations, watchlists, and portfolio become one operating picture — plus the two genuinely new systems (income ledger, knowledge graph/learning) and a local assistant. "AI" here means deterministic, explainable local rules over the user's own data — no cloud model, no keys, no telemetry (local-first constraint unchanged).
+
+## Sprint 27 — Income tracking
+**Goal:** Record money actually earned and see it monthly/by category.
+- **In:** `income_entries` (migration v11); service (add/list/delete, summary: all-time + this-month + by-category + last-6-months buckets); record-from-completed-opportunity (reward as amount, linked); IPC (validated); Income panel (add form, totals, recent entries) + DetailsPanel "Record income" for completed items.
+- **Out:** Bank sync/plaid (credentials + cloud — out); tax reporting.
+- **Acceptance:** Service tests (validation, month buckets, record-from-opp incl. zero-reward rejection); UI test add/record flows; CDP live add + record-from-completed round-trip.
+- **Status:** Active (2026-12-15)
+
+## Sprint 28 — Knowledge graph + learning center
+**Goal:** See how your corpus connects, and learn the domain concepts behind your opportunities.
+- **In:** Graph service over local entities (categories, sources, tags, watch symbols, frequent title tokens) with co-occurrence edges; entity explorer UI (select entity → related entities + opportunities); static local lessons (scoring, settlements safety, rebates, automation ethics/D7, dividends basics) as expandable cards.
+- **Out:** External knowledge bases; ML embeddings.
+- **Acceptance:** Graph builder tests (counts, thresholds, empty DB); lessons render; CDP explorer spot-check.
+
+## Sprint 29 — Local assistant + unified today briefing
+**Goal:** Ask Money OS questions in plain words and get grounded answers with links to your data.
+- **In:** Deterministic assistant intents (expiring, best-in-category, completed/income totals, upcoming dividends, help) returning answer + opportunity ids; assistant panel (input, answer, clickable results); today briefing line (new this week, expiring ≤7d, top recommendation); command list in help.
+- **Out:** LLM/cloud AI (credentials + privacy gate; revisit only by explicit decision).
+- **Acceptance:** Intent unit tests incl. unknown queries; UI ask→answer→open-details flow; CDP spot-check.
+
+## Sprint 30 — Phase 7 release (v0.7.0)
+**Goal:** Unified Money OS tagged.
+- **In:** Full regression + CDP matrix (income, graph, lessons, assistant, refresh, notifications); audit revisit; installer rebuild; README Phase 7 docs; retrospective; tag `v0.7.0`.
+- **Out:** New external integrations.
+- **Acceptance:** All prior criteria pass; tag pushed.
+
+---
+
 ## Parking lot (do not scope until Phase 1 ships)
 
 | Phase (architecture.md) | Contents | Trigger to plan |
@@ -264,6 +295,6 @@ Research only — never trading, never order execution. Data from official no-ke
 | Phase 4 — Content Engine | **Done as Sprints 16–19 above** (content model, internal trend clustering, content scoring, v0.4.0) | Explicit go-ahead ✅ |
 | Phase 5 — Marketplace Intelligence | **Done as Sprints 20–22 above** (watchlist+profit calculator, user-exported comps/alerts, API gate deferred + v0.5.0). No marketplace scraping: eBay/FB/OfferUp are login/anti-automation surfaces. | Explicit go-ahead ✅ |
 | Phase 6 — Investment Research | **Planned as Sprints 23–26 above** (official-API watchlists/snapshots, filtered RSS news, paper simulation/dividends, v0.6.0; not trading) | Explicit go-ahead ✅ |
-| Phase 7 — Money OS | Unified dashboard, income tracking, learning center, knowledge graph, AI recommendations | Explicit go-ahead |
+| Phase 7 — Money OS | **Planned as Sprints 27–30 above** (income ledger, knowledge graph + lessons, local assistant + briefing, v0.7.0). Dashboard/analytics/recommendations already exist from earlier phases — this phase unifies and fills the gaps. | Explicit go-ahead ✅ |
 
 Rule: a parking-lot item becomes a sprint only by amending this file + a `worklog.md` *why* entry first.
