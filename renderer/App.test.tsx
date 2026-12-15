@@ -141,6 +141,10 @@ function installBridge(overrides: Partial<NonNullable<typeof window.moneyOS>> = 
     addPaperPosition: async () => [],
     removePaperPosition: async () => false,
     listDividends: async () => [],
+    listIncome: async () => [],
+    addIncome: async () => null as never,
+    deleteIncome: async () => false,
+    recordIncomeFromOpportunity: async () => null as never,
     addDividend: async () => [],
     listMarketplaceItems: async () => [],
     createMarketplaceItem: async () => null as never,
@@ -601,6 +605,57 @@ describe('Money OS dashboard', () => {
     expect(within(portfolioPanel).getByText(/\+25\.0%/)).toBeTruthy();
     expect(within(portfolioPanel).getByText(/100% of priced portfolio/)).toBeTruthy();
     expect(within(portfolioPanel).getByText(/ex 2026-12-17/)).toBeTruthy();
+  });
+
+  it('adds income and records income from a completed opportunity', async () => {
+    const dummyEntry = {
+      id: 'i-new',
+      amount: 40,
+      currency: 'USD',
+      label: 'Rebate received',
+      category: 'Other',
+      opportunityId: null,
+      occurredAt: '2026-12-14',
+      notes: '',
+      createdAt: '2026-12-14T00:00:00.000Z',
+    };
+    const addIncome = vi.fn(async () => dummyEntry);
+    const recordIncomeFromOpportunity = vi.fn(async () => dummyEntry);
+    installBridge({
+      listIncome: async () => [
+        {
+          id: 'i1',
+          amount: 25,
+          currency: 'USD',
+          label: 'Survey payout',
+          category: 'Survey',
+          opportunityId: null,
+          occurredAt: '2026-12-14',
+          notes: '',
+          createdAt: '2026-12-14T00:00:00.000Z',
+        },
+      ],
+      addIncome,
+      recordIncomeFromOpportunity,
+    });
+    render(<App />);
+    expect(await screen.findByText('Survey payout')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Amount ($)'), { target: { value: '40' } });
+    fireEvent.change(screen.getByLabelText('Label'), { target: { value: 'Rebate received' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add income' }));
+    await waitFor(() =>
+      expect(addIncome).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 40, label: 'Rebate received' }),
+      ),
+    );
+
+    const doneButtons = await screen.findAllByRole('button', { name: 'Finished cashback' });
+    fireEvent.click(doneButtons[0]);
+    fireEvent.click(await screen.findByRole('button', { name: /Record income/ }));
+    await waitFor(() =>
+      expect(recordIncomeFromOpportunity).toHaveBeenCalledWith('done'),
+    );
   });
 
   it('shows bridge-missing fallback outside Electron', async () => {

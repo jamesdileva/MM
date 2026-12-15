@@ -56,6 +56,10 @@ import {
   PortfolioRemoveChannel,
   DividendsListChannel,
   DividendsAddChannel,
+  IncomeListChannel,
+  IncomeAddChannel,
+  IncomeDeleteChannel,
+  IncomeRecordFromOpportunityChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -99,6 +103,12 @@ import {
   listPositions,
   removePaperPosition,
 } from '../backend/portfolio';
+import {
+  addIncomeEntry,
+  deleteIncomeEntry,
+  listIncomeEntries,
+  recordIncomeFromOpportunity,
+} from '../backend/income';
 import {
   PLATFORM_FEES,
   type MarketplacePlatform,
@@ -650,6 +660,40 @@ app.whenReady().then(() => {
       amountPerShare: raw.amountPerShare,
     });
     return listDividendEvents(db);
+  });
+
+  ipcMain.handle(IncomeListChannel, () => (db ? listIncomeEntries(db) : []));
+
+  ipcMain.handle(IncomeAddChannel, (_event, input: unknown) => {
+    if (!db || typeof input !== 'object' || input === null || Array.isArray(input)) {
+      throw new Error('Invalid income payload');
+    }
+    const raw = input as Record<string, unknown>;
+    if (typeof raw.amount !== 'number' || typeof raw.label !== 'string') {
+      throw new Error('Invalid income payload');
+    }
+    return addIncomeEntry(db, {
+      amount: raw.amount,
+      label: raw.label,
+      category: typeof raw.category === 'string' ? raw.category : undefined,
+      currency: typeof raw.currency === 'string' ? raw.currency : undefined,
+      occurredAt: typeof raw.occurredAt === 'string' ? raw.occurredAt : undefined,
+      notes: typeof raw.notes === 'string' ? raw.notes : undefined,
+    });
+  });
+
+  ipcMain.handle(IncomeDeleteChannel, (_event, id: unknown) => {
+    if (!db || typeof id !== 'string') {
+      return false;
+    }
+    return deleteIncomeEntry(db, id);
+  });
+
+  ipcMain.handle(IncomeRecordFromOpportunityChannel, (_event, id: unknown) => {
+    if (!db || typeof id !== 'string' || id === '') {
+      throw new Error('Invalid opportunity id');
+    }
+    return recordIncomeFromOpportunity(db, id);
   });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({

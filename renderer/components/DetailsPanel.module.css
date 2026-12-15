@@ -79,6 +79,18 @@
   font-size: 0.9rem;
 }
 
+.recordIncomeButton {
+  align-self: flex-start;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .noLink {
   color: var(--text-muted);
   font-size: 0.9rem;

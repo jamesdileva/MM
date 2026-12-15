@@ -16,6 +16,7 @@ interface DetailsPanelProps {
   onClose: () => void;
   onStatusChange?: (id: string, status: OpportunityStatus) => void;
   onProbabilityChange?: (id: string, probability: number | null) => void;
+  onRecordIncome?: (id: string) => void;
   currency?: string;
 }
 
@@ -33,6 +34,7 @@ export default function DetailsPanel({
   onClose,
   onStatusChange,
   onProbabilityChange,
+  onRecordIncome,
   currency = 'USD',
 }: DetailsPanelProps) {
   return (
@@ -106,6 +108,15 @@ export default function DetailsPanel({
       ) : (
         <p className={styles.noLink}>No source link recorded.</p>
       )}
+      {onRecordIncome && opportunity.status === 'completed' && opportunity.reward > 0 ? (
+        <button
+          type="button"
+          className={styles.recordIncomeButton}
+          onClick={() => onRecordIncome(opportunity.id)}
+        >
+          Record income ({formatReward(opportunity, currency)})
+        </button>
+      ) : null}
       {onStatusChange ? (
         <StatusButtons opportunity={opportunity} onStatusChange={onStatusChange} />
       ) : null}

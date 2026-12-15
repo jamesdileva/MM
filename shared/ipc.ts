@@ -11,6 +11,7 @@ import type {
   MarketWatchWithLatest,
   PositionView,
 } from './market';
+import type { IncomeEntry } from './income';
 import type { MarketplaceItem, MarketplacePlatform, MarketplaceStatus } from './marketplace';
 import type { AppSettings } from './settings';
 
@@ -44,6 +45,19 @@ export const PortfolioAddChannel = 'portfolio:add';
 export const PortfolioRemoveChannel = 'portfolio:remove';
 export const DividendsListChannel = 'dividends:list';
 export const DividendsAddChannel = 'dividends:add';
+export const IncomeListChannel = 'income:list';
+export const IncomeAddChannel = 'income:add';
+export const IncomeDeleteChannel = 'income:delete';
+export const IncomeRecordFromOpportunityChannel = 'income:record-from-opportunity';
+
+export interface AddIncomePayload {
+  amount: number;
+  label: string;
+  category?: string;
+  currency?: string;
+  occurredAt?: string;
+  notes?: string;
+}
 
 export interface RefreshMarketResult {
   recorded: number;
@@ -200,6 +214,10 @@ export interface MoneyOSBridge {
     payDate: string;
     amountPerShare: number;
   }) => Promise<DividendEvent[]>;
+  listIncome: () => Promise<IncomeEntry[]>;
+  addIncome: (input: AddIncomePayload) => Promise<IncomeEntry>;
+  deleteIncome: (id: string) => Promise<boolean>;
+  recordIncomeFromOpportunity: (opportunityId: string) => Promise<IncomeEntry>;
   getSettings: () => Promise<AppSettings>;
   setSettings: (partial: Partial<AppSettings>) => Promise<AppSettings>;
   exportDatabaseBackup: () => Promise<FileActionResult>;

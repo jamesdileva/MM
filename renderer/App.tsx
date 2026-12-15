@@ -9,7 +9,12 @@ import type {
   MarketWatchWithLatest,
   PositionView,
 } from '../shared/market';
-import type { CreateMarketplaceItemPayload, UpdateMarketplacePricesPayload } from '../shared/ipc';
+import type {
+  AddIncomePayload,
+  CreateMarketplaceItemPayload,
+  UpdateMarketplacePricesPayload,
+} from '../shared/ipc';
+import type { IncomeEntry } from '../shared/income';
 import type { MarketplaceItem, MarketplaceStatus } from '../shared/marketplace';
 import type { PossibleDuplicatePair, RecommendationsSummary } from '../shared/recommendations';
 import type { Opportunity, OpportunityStatus } from '../shared/opportunity';
@@ -22,6 +27,7 @@ import RecommendationsPanel from './components/RecommendationsPanel';
 import TrendsPanel from './components/TrendsPanel';
 import MarketPanel from './components/MarketPanel';
 import PortfolioPanel from './components/PortfolioPanel';
+import IncomePanel from './components/IncomePanel';
 import MarketplacePanel from './components/MarketplacePanel';
 import SettingsPanel from './components/SettingsPanel';
 import SourcesPanel from './components/SourcesPanel';
@@ -112,6 +118,7 @@ export default function App() {
   const [possibleDuplicates, setPossibleDuplicates] = useState<PossibleDuplicatePair[]>([]);
   const [trendsSummary, setTrendsSummary] = useState<TrendsSummary | null>(null);
   const [addedCandidateKeys, setAddedCandidateKeys] = useState<string[]>([]);
+  const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>([]);
   const [marketplaceItems, setMarketplaceItems] = useState<MarketplaceItem[]>([]);
   const [marketplaceMessage, setMarketplaceMessage] = useState<string | null>(null);
   const [marketWatches, setMarketWatches] = useState<MarketWatchWithLatest[]>([]);
@@ -139,6 +146,7 @@ export default function App() {
         loadedMarket,
         loadedPositions,
         loadedDividends,
+        loadedIncome,
       ] = await Promise.all([
         bridge.listScrapers(),
         bridge.getSchedulerStatus(),
@@ -150,6 +158,7 @@ export default function App() {
         bridge.listMarketWatches(),
         bridge.listPortfolio(),
         bridge.listDividends(),
+        bridge.listIncome(),
       ]);
       setScraperSources(loadedSources);
       setSchedulerStatus(loadedStatus);
@@ -161,6 +170,7 @@ export default function App() {
       setMarketWatches(loadedMarket);
       setPositions(loadedPositions);
       setDividends(loadedDividends);
+      setIncomeEntries(loadedIncome);
     } catch {
       // Status panel is best-effort; dashboard data errors surface separately.
     }
@@ -539,6 +549,39 @@ export default function App() {
     }
   }
 
+  async function handleAddIncome(input: AddIncomePayload): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.addIncome(input);
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleDeleteIncome(id: string): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.deleteIncome(id);
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  async function handleRecordIncome(opportunityId: string): Promise<void> {
+    const bridge = window.moneyOS;
+    if (!bridge) return;
+    try {
+      await bridge.recordIncomeFromOpportunity(opportunityId);
+      await loadSources();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   async function handleExportBackup(): Promise<void> {
     const bridge = window.moneyOS;
     if (!bridge) return;
@@ -719,6 +762,14 @@ export default function App() {
         onAddDividend={handleAddDividend}
       />
 
+      <IncomePanel
+        entries={incomeEntries}
+        currency={settings.currency}
+        disabled={status.state !== 'ready'}
+        onAdd={handleAddIncome}
+        onDelete={handleDeleteIncome}
+      />
+
       <FilterBar
         filter={filter}
         onChange={setFilter}
@@ -811,6 +862,7 @@ export default function App() {
             onClose={() => setSelectedId(null)}
             onStatusChange={handleStatusChange}
             onProbabilityChange={handleProbabilityChange}
+            onRecordIncome={handleRecordIncome}
             currency={settings.currency}
           />
         ) : null}
