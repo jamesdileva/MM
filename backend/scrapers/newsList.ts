@@ -1,9 +1,6 @@
 import { load } from 'cheerio';
 import type { RawOpportunityInput } from '../normalize';
-import {
-  createCuratedPageScraper,
-  type CuratedPageScraperOptions,
-} from './curatedPage';
+import { createCuratedPageScraper, type CuratedPageScraperOptions } from './curatedPage';
 
 const IRS_NAV_SLUGS = new Set([
   'working-families-tax-cuts',
@@ -79,8 +76,10 @@ export function parseNewsroomList(
   return items;
 }
 
-export interface NewsroomListScraperOptions
-  extends Omit<CuratedPageScraperOptions, 'pages' | 'parsePage'> {
+export interface NewsroomListScraperOptions extends Omit<
+  CuratedPageScraperOptions,
+  'pages' | 'parsePage'
+> {
   pageUrl: string;
   limit?: number;
 }

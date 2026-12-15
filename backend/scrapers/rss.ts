@@ -1,9 +1,6 @@
 import { load } from 'cheerio';
 import type { RawOpportunityInput } from '../normalize';
-import {
-  createCuratedPageScraper,
-  type CuratedPageScraperOptions,
-} from './curatedPage';
+import { createCuratedPageScraper, type CuratedPageScraperOptions } from './curatedPage';
 
 export interface RssFeedConfig {
   category?: string;
@@ -34,17 +31,13 @@ export function parseRssFeed(xml: string, config: RssFeedConfig = {}): RawOpport
   $('item').each((_, el) => {
     const title = clean($(el).find('title').first().text());
     const link =
-      clean($(el).find('link').first().text()) ||
-      clean($(el).find('guid').first().text());
+      clean($(el).find('link').first().text()) || clean($(el).find('guid').first().text());
     if (!title || !link) {
       return;
     }
     items.push({
       title,
-      description: truncate(
-        stripTags($(el).find('description').first().text()),
-        500,
-      ),
+      description: truncate(stripTags($(el).find('description').first().text()), 500),
       category: config.category,
       reward: 0,
       rewardType: 'information',
@@ -64,10 +57,7 @@ export function parseRssFeed(xml: string, config: RssFeedConfig = {}): RawOpport
       items.push({
         title,
         description: truncate(
-          stripTags(
-            $(el).find('summary').first().text() ||
-              $(el).find('content').first().text(),
-          ),
+          stripTags($(el).find('summary').first().text() || $(el).find('content').first().text()),
           500,
         ),
         category: config.category,
@@ -83,8 +73,7 @@ export function parseRssFeed(xml: string, config: RssFeedConfig = {}): RawOpport
   return items;
 }
 
-export interface RssScraperOptions
-  extends Omit<CuratedPageScraperOptions, 'pages' | 'parsePage'> {
+export interface RssScraperOptions extends Omit<CuratedPageScraperOptions, 'pages' | 'parsePage'> {
   feedUrl: string;
   category?: string;
   country?: string;

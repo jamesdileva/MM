@@ -1,11 +1,7 @@
 import type { RawOpportunityInput } from '../normalize';
-import {
-  createCuratedPageScraper,
-  type CuratedPageScraperOptions,
-} from './curatedPage';
+import { createCuratedPageScraper, type CuratedPageScraperOptions } from './curatedPage';
 
-export const STEAM_FEATURED_URL =
-  'https://store.steampowered.com/api/featuredcategories/';
+export const STEAM_FEATURED_URL = 'https://store.steampowered.com/api/featuredcategories/';
 export const STEAM_SPECIAL_LIMIT = 10;
 
 type UnknownRecord = Record<string, unknown>;
@@ -59,9 +55,7 @@ export function parseSteamSpecials(
     const discountPercent = asNumber(item.discount_percent);
     const expirationEpoch = asNumber(item.discount_expiration);
     const priceText =
-      originalCents > 0
-        ? `${formatDollars(originalCents)} → ${formatDollars(finalCents)}`
-        : 'Free';
+      originalCents > 0 ? `${formatDollars(originalCents)} → ${formatDollars(finalCents)}` : 'Free';
 
     items.push({
       title: name,
@@ -69,8 +63,7 @@ export function parseSteamSpecials(
       category: 'Software',
       reward: savings,
       rewardType: savings > 0 ? 'cash' : 'information',
-      expiration:
-        expirationEpoch > 0 ? new Date(expirationEpoch * 1000).toISOString() : null,
+      expiration: expirationEpoch > 0 ? new Date(expirationEpoch * 1000).toISOString() : null,
       url: `https://store.steampowered.com/app/${id}/`,
       tags: ['steam', 'specials'],
     });
@@ -92,7 +85,11 @@ export function createSteamSpecialsScraper(
         tags: ['steam', 'specials'],
       },
     ],
-    parsePage: (html, page) => parseSteamSpecials(JSON.parse(html), STEAM_SPECIAL_LIMIT)
-      .map((item) => ({ ...item, category: page.category, tags: page.tags })),
+    parsePage: (html, page) =>
+      parseSteamSpecials(JSON.parse(html), STEAM_SPECIAL_LIMIT).map((item) => ({
+        ...item,
+        category: page.category,
+        tags: page.tags,
+      })),
   });
 }
