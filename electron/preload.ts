@@ -37,6 +37,8 @@ import {
   IncomeAddChannel,
   IncomeDeleteChannel,
   IncomeRecordFromOpportunityChannel,
+  GraphGetChannel,
+  GraphGetEntityChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type MoneyOSBridge,
@@ -84,6 +86,8 @@ const bridge: MoneyOSBridge = {
   deleteIncome: (id) => ipcRenderer.invoke(IncomeDeleteChannel, id),
   recordIncomeFromOpportunity: (id) =>
     ipcRenderer.invoke(IncomeRecordFromOpportunityChannel, id),
+  getKnowledgeGraph: () => ipcRenderer.invoke(GraphGetChannel),
+  getGraphEntity: (nodeId) => ipcRenderer.invoke(GraphGetEntityChannel, nodeId),
   getSettings: () => ipcRenderer.invoke(SettingsGetChannel),
   setSettings: (partial) => ipcRenderer.invoke(SettingsSetChannel, partial),
   exportDatabaseBackup: () => ipcRenderer.invoke(BackupExportChannel),

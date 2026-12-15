@@ -60,6 +60,8 @@ import {
   IncomeAddChannel,
   IncomeDeleteChannel,
   IncomeRecordFromOpportunityChannel,
+  GraphGetChannel,
+  GraphGetEntityChannel,
   SettingsGetChannel,
   SettingsSetChannel,
   type FileActionResult,
@@ -109,6 +111,7 @@ import {
   listIncomeEntries,
   recordIncomeFromOpportunity,
 } from '../backend/income';
+import { getGraphEntityDetail, getKnowledgeGraph } from '../backend/graph';
 import {
   PLATFORM_FEES,
   type MarketplacePlatform,
@@ -694,6 +697,17 @@ app.whenReady().then(() => {
       throw new Error('Invalid opportunity id');
     }
     return recordIncomeFromOpportunity(db, id);
+  });
+
+  ipcMain.handle(GraphGetChannel, () =>
+    db ? getKnowledgeGraph(db) : { nodes: [], edges: [] },
+  );
+
+  ipcMain.handle(GraphGetEntityChannel, (_event, nodeId: unknown) => {
+    if (!db || typeof nodeId !== 'string' || nodeId === '' || nodeId.length > 200) {
+      throw new Error('Invalid graph node id');
+    }
+    return getGraphEntityDetail(db, nodeId);
   });
 
   ipcMain.handle(SchedulerStatusChannel, () => ({
